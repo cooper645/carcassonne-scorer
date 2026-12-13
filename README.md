@@ -10,12 +10,13 @@
 - **Pick your expansions** at setup (or change them mid-game _{not recommended though}_), and the scoring and tracking adapt.
 - **Photo scoring board:** your own `board.jpg` with meeple, messenger and robber tokens drawn on top, plus a one-time 50-space calibration. This can be hidden to make using this on smaller screens easier.
 - **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Each player card shows a bar and chips as you play, and a full results table appears at Final Scoring.
-- **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn and Pig modifiers.
+- **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn, Pig, Mage and Witch modifiers.
 - **Trade goods:** Cloth, Barrel and Wheat counters, with a 10-point end bonus for whoever holds the most of each (ties all get it).
 - **Gold:** gold bar counter, scored at the end by tier.
-- **Messengers:** separate Meeple and Messenger tracks, with dark-space alerts every 5 points.
-- **Turn tracker (Messengers):** shows whose turn it is, so Message tile draws only trigger for the active player.
-- **Robbers:** attach to an opponent's track and steal half the points (rounded up) when it next scores.
+- **Messengers:** separate Meeple and Messenger tracks. When a piece lands on a dark space, a popup asks whether it is that player's turn, so there is no turn tracking to keep up with. Only one Message tile is drawn per turn.
+- **Auto-pick piece (optional, Messengers):** moves the Messenger when you score a multiple of 5 and the Meeple otherwise, or turn it off to choose each time.
+- **Score queue (Messengers):** score several features in one turn (for example City 8 and Road 2), then move one piece by the total while each feature is still credited to its own source.
+- **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
 - **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses and shows the winner.
 - Undo, a collapsible game log (collapsed by default to save screen space), and automatic saving in your browser.
 
@@ -29,11 +30,11 @@
 | Inns & Cathedrals | Inn and Cathedral options in the Score helper |
 | Traders & Builders | 🧵Cloth, 🛢️Barrel and 🌾Wheat counters, end bonus, 🐷Pig in the Score helper |
 | The Flying Machines | No scoring, nothing tracked |
-| The Messengers | Second track and dark-space Message draws |
+| The Messengers | Second track, dark-space popup and Message draws (one per turn), optional Auto-pick and score queue |
 | The Ferries | No scoring, nothing tracked |
 | The Gold Mines | 🪙Gold bar counter, added at Final Scoring |
 | Magician & Witch | Mage (+1 per tile) and Witch (halves, rounded up) options in the Score helper for cities and roads, plus a manual +/- source |
-| The Robbers | 🦹Robber placement and point stealing |
+| The Robbers | 🦹Robber placement through a popup, stealing half of the robbed player's next score |
 | The Crop Circles | No scoring, nothing tracked |
 
 ## How to use
@@ -42,17 +43,21 @@
 2. First time only: click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
 3. Choose a player, choose where the points came from, enter the points (or tap a quick button or use the Score helper), then click **Add Points**.
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on each player card as they are collected.
-5. Use **Place Robber** on a player card to attach a robber to an opponent's track. A panel appears above the Game Log where you choose which track to target. Use **Recall** if you place one in error.
+5. Use **Place Robber** on a player card to attach a robber to an opponent. A popup asks who to rob, and you tap their name. Use **Recall** if you place one in error.
 6. At the end of the game, click **Final Scoring**. The confirmation lists the bonuses that will be added.
 7. Enter any remaining end-game points (fields, unfinished features), then check the results table.
-8. **Messengers only:** use **Next turn ▶** to move the turn marker around the table. A Message tile is only drawn when the player whose turn it is lands on a dark space. With Messengers off, turn tracking isn't shown, because nothing depends on it.
+8. **Messengers only:** when a score lands a piece on a dark space, a popup asks whether it is that player's turn. Tap **Yes** to draw a Message tile (the Message source is pre-selected for any points it gives) or **No** to carry on. Only one Message tile is drawn per turn, so points from a Message tile landing on another dark space don't draw again.
+9. **Messengers only, several features in one turn:** enter each feature with **+ Queue** (for example City 8, then Road 2), then click **Apply** to move one piece by the total. Each feature is still credited to its own source.
+10. **Messengers only, choosing the piece:** tick **Auto-pick piece** to have the Messenger move when you score 5, 10, 15 and so on, and the Meeple for everything else. Leave it off to choose the piece yourself each time.
 
 ## Scoring rules used
 
 - **Trade goods:** 10 points to the player with the most Cloth, 10 for Barrels and 10 for Wheat. Tied players each get the 10. Nothing is awarded if nobody holds any.
 - **Gold bars:** 1-3 bars score 1 point each, 4-6 score 2 each, 7-9 score 3 each, 10+ score 4 each.
-- **Robbers:** steal half the points scored (rounded up) on the track they sit on, then return to their owner.
-- **Dark spaces (Messengers only):** landing on a multiple of 5 during your own turn means drawing a Message tile. The app works this out from the turn marker.
+- **Robbers (house rule):** a robber follows a player, not a piece. It steals half of that player's next score (rounded up) whichever piece they move, then returns to its owner. The official rules tie a robber to a piece, so this is simpler to track.
+- **Dark spaces (Messengers only):** landing on a multiple of 5 during your own turn means drawing a Message tile. The app asks whether it is the player's turn each time, rather than tracking turns.
+- **Message tiles:** only one is drawn and resolved per turn. If points from a Message tile land you on another dark space, you don't draw again.
+- **Auto-pick piece (optional):** scoring a multiple of 5 moves the Messenger, so it always sits on a dark space. Any other score moves the Meeple.
 - **Mage:** adds 1 point per tile in the city or road (pennants don't count). Applies to unfinished features at the end of the game too.
 - **Witch:** halves the feature's total, rounded up, after any Cathedral or Inn bonus has been added.
 
@@ -124,7 +129,7 @@ carcassonne-scorer/
 ## Notes
 
 - Game data and board calibration live in your browser's local storage, so they are not shared between devices. Everyone should watch one screen.
-- Scoring rules are based on the Big Box rulebook (C3 edition) and may differ slightly from older versions.
+- Scoring rules are based on the Big Box rulebook (C3 edition) and may differ slightly from older versions. Robbers are played as a house rule, as described above.
 
 > [!WARNING]
 > Clearing your browser's site data will delete active games and wipe your saved board calibration.
