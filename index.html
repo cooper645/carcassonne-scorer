@@ -139,10 +139,18 @@
   .board-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .board-tools button { padding: 9px 14px; font-size: 0.95rem; }
   .board-extra { display: contents; }
-  .turn-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; background: rgba(59,130,246,0.12); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
-  .turn-bar small { color: var(--muted); flex-basis: 100%; }
-  .player-card.turn { box-shadow: 0 0 0 2px var(--accent); }
-  .turn-tag { font-size: 0.7rem; background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 6px; }
+  .auto-label { display: flex; align-items: center; gap: 7px; font-size: 0.95rem; cursor: pointer; }
+  .auto-label input { width: 20px; height: 20px; padding: 0; }
+  .auto-hint { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+  .auto-hint strong { color: var(--text); }
+  .queue-box { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-top: 12px; background: rgba(59,130,246,0.12); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+  .queue-btns { display: flex; gap: 8px; }
+  .robber-modal { border-color: var(--robber); }
+  .choice-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); }
+  .choice-btn small { color: var(--muted); font-weight: 400; }
+  .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal { background: var(--card); border: 2px solid var(--dark-space); border-radius: 12px; padding: 20px; max-width: 420px; width: 100%; }
+  .modal .btn-col { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
   a.btn-link { display: inline-block; background: var(--border); color: white; text-decoration: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 1rem; }
   a.btn-link:hover { opacity: 0.9; }
   footer { margin: 24px 0 8px; text-align: center; font-size: 0.85rem; color: var(--muted); }
@@ -178,7 +186,7 @@
 
   <div id="bannerMessage" class="banner message">
     <span id="bannerMessageText"></span>
-    <button class="warning" style="padding:8px 14px;" onclick="hideBanner('bannerMessage')">Dismiss</button>
+    <button class="warning" style="padding:8px 14px;" onclick="dismissMessageBanner()">Done</button>
   </div>
   <div id="bannerRobbery" class="banner robbery">
     <span id="bannerRobberyText"></span>
@@ -217,22 +225,20 @@
     </div>
 
     <div class="score-panel">
-      <div id="turnBar" class="turn-bar hidden">
-        <span>🎯 Turn: <strong id="turnName"></strong></span>
-        <span style="display:flex; gap:6px;">
-          <button class="secondary" onclick="changeTurn(-1)" title="Previous player">◀</button>
-          <button onclick="changeTurn(1)">Next turn ▶</button>
-        </span>
-        <small>Message tiles are only drawn when the player whose turn it is lands on a dark space.</small>
-      </div>
       <div class="controls-row">
         <select id="scorePlayer"></select>
         <select id="scoreCat" title="Where did the points come from?"></select>
-        <select id="scorePiece"></select>
-        <input type="number" id="scorePoints" placeholder="Points" style="width:95px;">
+        <select id="scorePiece" onchange="renderQueue()"></select>
+        <label id="autoPieceWrap" class="auto-label" title="Messenger moves when you score 5, 10, 15 and so on. Everything else moves the Meeple.">
+          <input type="checkbox" id="autoPiece" onchange="setAutoPiece(this.checked)"> Auto-pick piece
+        </label>
+        <input type="number" id="scorePoints" placeholder="Points" style="width:95px;" oninput="updateAutoHint()">
         <button onclick="applyScore()">Add Points</button>
+        <button id="queueBtn" class="secondary" onclick="addToQueue()" title="Add this score to a queue, then apply the whole turn together">+ Queue</button>
         <button class="secondary" onclick="toggleHelper()">🧮 Score helper</button>
       </div>
+      <div id="autoHint" class="auto-hint hidden"></div>
+      <div id="queueBox" class="queue-box hidden"></div>
 
       <div id="helper" class="helper hidden">
         <div class="controls-row">
@@ -302,12 +308,12 @@
 
     <div id="results" class="results"></div>
 
-    <div id="robberModal" class="setup-box hidden" style="border-color: var(--robber);">
-      <h3 style="margin-top:0; font-size:1rem; color:#fca5a5;">Place <span id="robberOwnerName"></span>'s Robber</h3>
-      <div class="controls-row">
-        <select id="robberTargetSelect"></select>
-        <button class="danger" onclick="confirmPlaceRobber()">Attach Robber</button>
-        <button class="secondary" onclick="closeRobberModal()">Cancel</button>
+    <div id="robberModal" class="modal-back hidden" onclick="if (event.target === this) closeRobberModal()">
+      <div class="modal robber-modal">
+        <h3 style="margin:0 0 6px;">🦹 Place <span id="robberOwnerName"></span>'s Robber</h3>
+        <p style="margin:0; color:var(--muted);">Who should it rob? It steals half of their next score, whichever piece moves.</p>
+        <div id="robberChoices" class="btn-col"></div>
+        <button class="secondary" style="margin-top:10px; width:100%;" onclick="closeRobberModal()">Cancel</button>
       </div>
     </div>
 
@@ -315,6 +321,17 @@
       <summary>Game Log <span id="logCount"></span></summary>
       <div id="gameLog" class="log"></div>
     </details>
+  </div>
+
+  <div id="darkModal" class="modal-back hidden">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">📜 Dark space!</h3>
+      <p id="darkModalText" style="margin:0; color:var(--muted);"></p>
+      <div class="btn-col">
+        <button id="darkYes" style="background:var(--success);" onclick="answerDark(true)">Yes</button>
+        <button id="darkNo" class="secondary" onclick="answerDark(false)">No, not their turn</button>
+      </div>
+    </div>
   </div>
 
   <footer>
@@ -338,7 +355,7 @@
     { id: 'ferries',   name: 'The Ferries',         note: 'No scoring. Nothing tracked.' },
     { id: 'gold',      name: 'The Gold Mines',      note: 'Tracks gold bars per player (1-3 = 1 pt each, 4-6 = 2, 7-9 = 3, 10+ = 4) and adds it at Final Scoring.' },
     { id: 'magician',  name: 'Magician & Witch',    note: 'Mage (+1 per tile) and Witch (halves) options in the Score helper for cities and roads. Manual +/- source also available.' },
-    { id: 'robbers',   name: 'The Robbers',         note: 'Robbers steal half of the next points scored on a track.' },
+    { id: 'robbers',   name: 'The Robbers',         note: 'A Robber follows a player and steals half of their next score, whichever piece moves.' },
     { id: 'crop',      name: 'The Crop Circles',    note: 'No scoring. Nothing tracked.' }
   ];
 
@@ -374,7 +391,7 @@
   /* ---------- State ---------- */
 
   function freshState() {
-    return { started: false, finalScoring: false, turn: 0, expansions: {}, players: [], logs: [] };
+    return { started: false, finalScoring: false, drew: null, queue: emptyQueue(), expansions: {}, players: [], logs: [] };
   }
 
   let state = freshState();
@@ -388,6 +405,8 @@
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+
+  function emptyQueue() { return { playerId: null, items: [] }; }
 
   function emptyCats() {
     const c = {};
@@ -411,7 +430,10 @@
       return p;
     });
     s.logs = s.logs || [];
-    s.turn = (Number.isInteger(s.turn) && s.turn >= 0 && s.turn < s.players.length) ? s.turn : 0;
+    delete s.turn;
+    delete s.chain;
+    if (typeof s.drew !== 'string') s.drew = null;
+    if (!s.queue || !Array.isArray(s.queue.items)) s.queue = emptyQueue();
     return s;
   }
 
@@ -498,7 +520,7 @@
       return;
     }
     state.started = true;
-    state.turn = 0;
+    state.drew = null;
     $('logDetails').open = false;
     const on =EXPANSIONS.filter(e => exp(e.id)).map(e => e.name);
     log('Game started with ' + state.players.map(p => p.name).join(', ') + '.');
@@ -516,6 +538,8 @@
     hideBanner('bannerMessage');
     hideBanner('bannerRobbery');
     closeRobberModal();
+    $('darkModal').classList.add('hidden');
+    pendingDark = null;
     $('expPanel').classList.add('hidden');
     $('helper').classList.add('hidden');
     $('logDetails').open = false;
@@ -541,9 +565,6 @@
 
   function toggleExpansion(id, on) {
     state.expansions[id] = !!on;
-    if (id === 'messengers' && !on) {
-      state.players.forEach(p => { if (p.robberTarget && p.robberTarget.piece === 'messenger') p.robberTarget.piece = 'meeple'; });
-    }
     if (state.started) log((on ? 'Enabled ' : 'Disabled ') + EXPANSIONS.find(e => e.id === id).name + '.');
     saveState();
     render();
@@ -551,7 +572,6 @@
 
   function setAllExpansions(on) {
     EXPANSIONS.forEach(e => state.expansions[e.id] = on);
-    if (!on) state.players.forEach(p => { if (p.robberTarget) p.robberTarget.piece = 'meeple'; });
     saveState();
     render();
   }
@@ -569,16 +589,86 @@
     return c;
   }
 
-  function changeTurn(d) {
-    const n = state.players.length;
-    if (!n) return;
-    pushHistory();
-    state.turn = (state.turn + d + n) % n;
-    const p = state.players[state.turn];
-    $('scorePlayer').value = p.id;
-    log('🎯 ' + p.name + "'s turn.");
+  /* ---------- Dark space: ask whether it is their turn ---------- */
+
+  let pendingDark = null;
+
+  /* ---------- Auto-pick which piece moves ---------- */
+
+  // Preference is kept per browser, not per game.
+  let autoPiece = false;
+  try { autoPiece = localStorage.getItem('carcassonne_mr_autopiece') === '1'; } catch (e) {}
+
+  // Messenger only moves when the points scored are a multiple of 5 (so it always sits on a dark space). Everything else moves the Meeple.
+  function pickPiece(points) {
+    return (points > 0 && points % 5 === 0) ? 'messenger' : 'meeple';
+  }
+
+  function setAutoPiece(on) {
+    autoPiece = !!on;
+    try { localStorage.setItem('carcassonne_mr_autopiece', autoPiece ? '1' : '0'); } catch (e) {}
+    render();
+  }
+
+  function updateAutoHint() {
+    const el = $('autoHint');
+    const on = autoPiece && exp('messengers') && !state.finalScoring;
+    el.classList.toggle('hidden', !on);
+    if (!on) return;
+    const pts = parseInt($('scorePoints').value, 10);
+    if (isNaN(pts) || pts === 0) {
+      el.innerHTML = 'Auto-pick: scoring <strong>5, 10, 15…</strong> moves the Messenger. Anything else moves the Meeple.';
+    } else {
+      el.innerHTML = 'Auto-pick: <strong>' + (pickPiece(pts) === 'messenger' ? 'Messenger' : 'Meeple') + '</strong> will move.';
+    }
+  }
+
+  // Only one Message tile is drawn and resolved per turn. state.drew remembers who drew last.
+  function grantMessage(p, space) {
+    state.drew = p.id;
+    showBanner('bannerMessage', '📜 DARK SPACE (' + space + ')! ' + p.name + ' draws a Message tile! Score any points it gives using the Message source, or press Done.');
+    log('📜 ' + p.name + ' landed on Dark Space ' + space + ' and draws a Message tile.');
+  }
+
+  function preselectMessage(pid) {
+    $('scorePlayer').value = pid;
+    if (availableCats().indexOf('message') !== -1) $('scoreCat').value = 'message';
+  }
+
+  function askDark(pid, space, piece) {
+    const p = state.players.find(x => x.id === pid);
+    if (!p) return;
+    const again = state.drew === pid;
+    pendingDark = { playerId: pid, space: space, piece: piece, again: again };
+    const where = ' landed on dark space ' + space + ' (' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + ' track). ';
+    if (again) {
+      $('darkModalText').textContent = p.name + where + 'They have already drawn a Message tile, and only one is drawn per turn. Is this a new turn?';
+      $('darkYes').textContent = 'Yes, new turn: draw a Message tile';
+      $('darkNo').textContent = 'No: same turn or not their turn';
+    } else {
+      $('darkModalText').textContent = p.name + where + 'Is it ' + p.name + "'s turn?";
+      $('darkYes').textContent = "Yes, it's " + p.name + "'s turn: draw a Message tile";
+      $('darkNo').textContent = "No, not their turn";
+    }
+    $('darkModal').classList.remove('hidden');
+  }
+
+  function answerDark(yes) {
+    const d = pendingDark;
+    pendingDark = null;
+    $('darkModal').classList.add('hidden');
+    if (!d) return;
+    const p = state.players.find(x => x.id === d.playerId);
+    if (!p) return;
+    if (yes) grantMessage(p, d.space);
+    else log('Dark space ' + d.space + ': no Message draw for ' + p.name + (d.again ? ' (already drew this turn, or not their turn).' : " (not their turn)."));
     saveState();
     render();
+    if (yes) preselectMessage(p.id);
+  }
+
+  function dismissMessageBanner() {
+    hideBanner('bannerMessage');
   }
 
   function quickScore(pts) {
@@ -590,29 +680,34 @@
     const playerId = $('scorePlayer').value;
     const cat = $('scoreCat').value || 'other';
     const twoTracks = exp('messengers') && !state.finalScoring;
-    const piece = twoTracks ? $('scorePiece').value : 'meeple';
     const points = parseInt($('scorePoints').value, 10);
+    const piece = !twoTracks ? 'meeple' : (autoPiece ? pickPiece(points) : $('scorePiece').value);
     if (!playerId || isNaN(points) || points === 0) return;
     if (points < 0 && cat !== 'magic' && cat !== 'other') {
       alert('Negative points are only allowed for the Magician/Witch or Other source.');
       return;
     }
+    commitScore(playerId, [{ cat: cat, pts: points }], piece, twoTracks, false);
+  }
+
+  // Moves ONE piece by the total of all items, but credits each item to its own source.
+  function commitScore(playerId, items, piece, twoTracks, fromQueue) {
+    const points = items.reduce((sum, i) => sum + i.pts, 0);
 
     pushHistory();
     hideBanner('bannerMessage');
     hideBanner('bannerRobbery');
 
     const scorer = state.players.find(p => p.id === playerId);
-    const turnPlayer = state.players[state.turn];
-    const isActiveTurn = !!turnPlayer && turnPlayer.id === scorer.id;
+    // Points from the Message tile they just drew are part of the same turn, so no second tile and no question.
+    const sameTurnMessage = !!state.drew && state.drew === scorer.id && items.some(i => i.cat === 'message');
     const oldScore = scorer[piece];
     const newScore = Math.max(0, oldScore + points);
     const delta = newScore - oldScore;
 
+    // Robbers are tied to the player, whichever piece moves: the thief takes half of what was scored.
     if (delta > 0 && exp('robbers')) {
-      const attachedRobbers = state.players.filter(
-        p => p.robberTarget && p.robberTarget.playerId === scorer.id && p.robberTarget.piece === piece
-      );
+      const attachedRobbers = state.players.filter(p => p.robberTarget && p.robberTarget.playerId === scorer.id);
       if (attachedRobbers.length > 0) {
         const stolenPoints = Math.ceil(delta / 2);
         const msgs = [];
@@ -620,27 +715,92 @@
           thief.meeple += stolenPoints;
           thief.cats.stolen += stolenPoints;
           thief.robberTarget = null;
-          msgs.push(thief.name + ' stole ' + stolenPoints + ' pts & recovered their Robber!');
-          log('🦹 ' + thief.name + "'s robber stole " + stolenPoints + ' pts from ' + scorer.name + "'s " + piece + '!');
+          msgs.push(thief.name + ' stole ' + stolenPoints + ' pts from ' + scorer.name + ' & recovered their Robber!');
+          log('🦹 ' + thief.name + "'s robber stole " + stolenPoints + ' pts from ' + scorer.name + '!');
         });
         showBanner('bannerRobbery', msgs.join(' | '));
       }
     }
 
     scorer[piece] = newScore;
-    scorer.cats[cat] += delta;
+    items.forEach(i => { scorer.cats[i.cat] += (items.length === 1 ? delta : i.pts); });
+    if (fromQueue) state.queue = emptyQueue();
 
     const pieceLabel = state.finalScoring ? 'Total' : (twoTracks ? (piece === 'meeple' ? 'Meeple' : 'Messenger') : 'Score');
-    log(scorer.name + ' ' + (delta >= 0 ? '+' : '') + delta + ' ' + CATS[cat].label + ' on ' + pieceLabel + ' (' + oldScore + ' → ' + newScore + ').');
+    const srcText = items.length === 1 ? CATS[items[0].cat].label : '(' + items.map(i => CATS[i.cat].label + ' ' + i.pts).join(', ') + ')';
+    log(scorer.name + ' ' + (delta >= 0 ? '+' : '') + delta + ' ' + srcText + ' on ' + pieceLabel + ' (' + oldScore + ' → ' + newScore + ').');
 
-    if (twoTracks && isActiveTurn && delta > 0 && newScore % 5 === 0) {
-      showBanner('bannerMessage', '📜 DARK SPACE (' + newScore + ')! ' + scorer.name + ' draws a Message tile!');
-      log('📜 ' + scorer.name + ' landed on Dark Space ' + newScore + ' and triggered a Message draw.');
+    const darkLanding = twoTracks && delta > 0 && newScore % 5 === 0;
+    if (darkLanding && sameTurnMessage) {
+      log('📜 ' + scorer.name + ' landed on Dark Space ' + newScore + ' from a Message tile. Only one Message tile is drawn per turn, so no extra draw.');
     }
 
+    if (!fromQueue) $('scorePoints').value = '';
+    saveState();
+    render();
+
+    if (darkLanding && !sameTurnMessage) askDark(scorer.id, newScore, piece);
+  }
+
+  /* ---------- Queue several scores from one turn, then move one piece ---------- */
+
+  function addToQueue() {
+    const playerId = $('scorePlayer').value;
+    const cat = $('scoreCat').value || 'other';
+    const points = parseInt($('scorePoints').value, 10);
+    if (!playerId || isNaN(points) || points <= 0) {
+      alert('Enter a positive score to queue. Use Add Points for deductions.');
+      return;
+    }
+    const q = state.queue;
+    if (q.items.length && q.playerId !== playerId) {
+      const who = state.players.find(p => p.id === q.playerId);
+      alert('Apply or clear ' + (who ? who.name : "the other player") + "'s queue first.");
+      return;
+    }
+    pushHistory();
+    state.queue.playerId = playerId;
+    state.queue.items.push({ cat: cat, pts: points });
     $('scorePoints').value = '';
     saveState();
     render();
+  }
+
+  function clearQueue() {
+    if (!state.queue.items.length) return;
+    pushHistory();
+    state.queue = emptyQueue();
+    saveState();
+    render();
+  }
+
+  function queuePiece(total) {
+    return autoPiece ? pickPiece(total) : $('scorePiece').value;
+  }
+
+  function applyQueue() {
+    const q = state.queue;
+    if (!q.items.length) return;
+    const twoTracks = exp('messengers') && !state.finalScoring;
+    const total = q.items.reduce((sum, i) => sum + i.pts, 0);
+    const piece = twoTracks ? queuePiece(total) : 'meeple';
+    commitScore(q.playerId, q.items.slice(), piece, twoTracks, true);
+  }
+
+  function renderQueue() {
+    const box = $('queueBox');
+    const q = state.queue;
+    const twoTracks = exp('messengers') && !state.finalScoring;
+    const p = state.players.find(x => x.id === q.playerId);
+    if (!twoTracks || !q.items.length || !p) { box.classList.add('hidden'); return; }
+    const total = q.items.reduce((sum, i) => sum + i.pts, 0);
+    const piece = queuePiece(total);
+    box.innerHTML = '<span>🧾 Queued for <strong>' + esc(p.name) + '</strong>: ' +
+      q.items.map(i => esc(CATS[i.cat].label) + ' ' + i.pts).join(' · ') +
+      ' = <strong>' + total + '</strong> → ' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + '</span>' +
+      '<span class="queue-btns"><button onclick="applyQueue()">Apply ' + total + ' pts</button>' +
+      '<button class="secondary" onclick="clearQueue()">Clear</button></span>';
+    box.classList.remove('hidden');
   }
 
   /* ---------- Score helper ---------- */
@@ -728,6 +888,7 @@
     $('scorePoints').value = r.pts;
     $('hMagic').value = 'none';
     helperUpdate();
+    updateAutoHint();
   }
 
   /* ---------- Goods & gold ---------- */
@@ -808,12 +969,8 @@
 
     pushHistory();
     state.finalScoring = true;
+    state.queue = emptyQueue();
     state.players.forEach(p => {
-      state.players.forEach(other => {
-        if (other.robberTarget && other.robberTarget.playerId === p.id && other.robberTarget.piece === 'messenger') {
-          other.robberTarget.piece = 'meeple';
-        }
-      });
       p.meeple += p.messenger;
       p.messenger = 0;
     });
@@ -841,24 +998,11 @@
     activeRobberPlacerId = ownerId;
     const owner = state.players.find(p => p.id === ownerId);
     $('robberOwnerName').textContent = owner.name;
-    const select = $('robberTargetSelect');
-    select.innerHTML = '';
-    const twoTracks = exp('messengers') && !state.finalScoring;
-    state.players.forEach(target => {
-      if (target.id === ownerId) return;
-      const add = (value, label) => {
-        const opt = document.createElement('option');
-        opt.value = value;
-        opt.textContent = label;
-        select.appendChild(opt);
-      };
-      if (!twoTracks) {
-        add(target.id + ':meeple', target.name + ' (Score: ' + target.meeple + ')');
-      } else {
-        add(target.id + ':meeple', target.name + ' — Meeple (at ' + target.meeple + ')');
-        add(target.id + ':messenger', target.name + ' — Messenger (at ' + target.messenger + ')');
-      }
-    });
+    $('robberChoices').innerHTML = state.players.filter(t => t.id !== ownerId).map(t =>
+      '<button class="choice-btn" onclick="confirmPlaceRobber(\'' + t.id + '\')">' +
+      '<span style="display:flex; align-items:center; gap:8px;"><span class="dot" style="background:' + t.color + '"></span>' + esc(t.name) + '</span>' +
+      '<small>' + (exp('messengers') && !state.finalScoring ? 'Meeple at ' : 'Score ') + t.meeple + '</small></button>'
+    ).join('');
     $('robberModal').classList.remove('hidden');
   }
 
@@ -867,16 +1011,14 @@
     $('robberModal').classList.add('hidden');
   }
 
-  function confirmPlaceRobber() {
-    if (!activeRobberPlacerId) return;
-    const val = $('robberTargetSelect').value;
-    if (!val) return;
+  function confirmPlaceRobber(targetId) {
+    if (!activeRobberPlacerId || !targetId) return;
+    if (!state.players.some(p => p.id === targetId)) return;
     pushHistory();
-    const [targetId, piece] = val.split(':');
     const owner = state.players.find(p => p.id === activeRobberPlacerId);
     const target = state.players.find(p => p.id === targetId);
-    owner.robberTarget = { playerId: targetId, piece };
-    log('🦹 ' + owner.name + ' placed their Robber on ' + target.name + "'s " + piece + ' (at ' + target[piece] + ').');
+    owner.robberTarget = { playerId: targetId };
+    log('🦹 ' + owner.name + ' placed their Robber on ' + target.name + ' (Meeple at ' + target.meeple + ').');
     closeRobberModal();
     saveState();
     render();
@@ -943,9 +1085,9 @@
         const victim = state.players.find(v => v.id === thief.robberTarget.playerId);
         if (!victim) return;
         out.push({
-          space: victim[thief.robberTarget.piece] % TRACK_LEN,
+          space: victim.meeple % TRACK_LEN,
           svg: robberSVG(thief.color),
-          title: thief.name + "'s Robber on " + victim.name + "'s " + thief.robberTarget.piece
+          title: thief.name + "'s Robber on " + victim.name + "'s Meeple"
         });
       });
     }
@@ -1192,7 +1334,7 @@
     const twoTracks = exp('messengers') && !state.finalScoring;
     const total = playerTotal(p);
     const robbersOn = piece => exp('robbers')
-      ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id && t.robberTarget.piece === piece)
+      ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id && piece === 'meeple')
       : [];
     const robberTags = piece => robbersOn(piece).map(t => '<span class="robber-tag">🦹 ' + esc(t.name) + "'s Robber here</span>").join('');
     const dark = v => (exp('messengers') && !state.finalScoring && v % 5 === 0) ? '<span class="dark-tag">DARK</span>' : '';
@@ -1201,9 +1343,8 @@
     if (exp('robbers')) {
       if (p.robberTarget) {
         const victim = state.players.find(v => v.id === p.robberTarget.playerId);
-        const targetLabel = twoTracks ? p.robberTarget.piece : 'Score';
         robberStatusHTML =
-          '<div class="robber-status"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong> (' + targetLabel + ')</span>' +
+          '<div class="robber-status"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span>' +
           '<button class="secondary" style="padding:8px 13px; font-size:0.9rem;" onclick="recallRobber(\'' + p.id + '\')">Recall</button></div>';
       } else {
         robberStatusHTML =
@@ -1223,7 +1364,7 @@
       '<div class="piece-row"><div class="piece-info">' +
       '<span class="piece-label">Messenger Track</span>' +
       '<div><span class="piece-score">' + p.messenger + '</span>' + dark(p.messenger) + '</div>' +
-      robberTags('messenger') + '</div></div>';
+      '</div></div>';
 
     let goodsRow = '';
     if (exp('traders')) {
@@ -1244,10 +1385,9 @@
         '<button class="mini" ' + (state.finalScoring ? 'disabled ' : '') + 'onclick="adjGold(\'' + p.id + '\',1)">+</button></span></div>';
     }
 
-    const isTurn = twoTracks && state.players[state.turn] && state.players[state.turn].id === p.id;
-    return '<div class="player-card' + (isTurn ? ' turn' : '') + '" style="border-color:' + p.color + '">' +
+    return '<div class="player-card" style="border-color:' + p.color + '">' +
       '<div class="player-header">' +
-      '<div class="player-name"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + (isTurn ? '<span class="turn-tag">TURN</span>' : '') + '</div>' +
+      '<div class="player-name"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + '</div>' +
       '<div class="total-badge">' + total + '</div></div>' +
       meepleRow + messengerRow + catBreakdownHTML(p) + goodsRow + goldRow + robberStatusHTML +
       '</div>';
@@ -1311,9 +1451,10 @@
 
     // Score panel controls
     const twoTracks = exp('messengers') && !state.finalScoring;
-    $('scorePiece').classList.toggle('hidden', !twoTracks);
-    $('turnBar').classList.toggle('hidden', !twoTracks);
-    if (twoTracks && state.players[state.turn]) $('turnName').textContent = state.players[state.turn].name;
+    $('scorePiece').classList.toggle('hidden', !twoTracks || autoPiece);
+    $('autoPieceWrap').classList.toggle('hidden', !twoTracks);
+    $('queueBtn').classList.toggle('hidden', !twoTracks);
+    $('autoPiece').checked = autoPiece;
 
     const playerSelect = $('scorePlayer');
     const prevPlayer = playerSelect.value;
@@ -1332,6 +1473,8 @@
     if (avail.indexOf(prevCat) !== -1) catSelect.value = prevCat;
 
     if (!$('helper').classList.contains('hidden')) helperRefresh();
+    updateAutoHint();
+    renderQueue();
 
     renderBoardArea();
 
