@@ -9,14 +9,15 @@
 
 - **Pick your expansions** at setup (or change them mid-game _{not recommended though}_), and the scoring and tracking adapt.
 - **Photo scoring board:** your own `board.jpg` with meeple, messenger and robber tokens drawn on top, plus a one-time 50-space calibration. This can be hidden to make using this on smaller screens easier.
-- **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other, with a bar and chips on each player card and a results table.
+- **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Each player card shows a bar and chips as you play, and a full results table appears at Final Scoring.
 - **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn and Pig modifiers.
 - **Trade goods:** Cloth, Barrel and Wheat counters, with a 10-point end bonus for whoever holds the most of each (ties all get it).
 - **Gold:** gold bar counter, scored at the end by tier.
 - **Messengers:** separate Meeple and Messenger tracks, with dark-space alerts every 5 points.
+- **Turn tracker (Messengers):** shows whose turn it is, so Message tile draws only trigger for the active player.
 - **Robbers:** attach to an opponent's track and steal half the points (rounded up) when it next scores.
 - **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses and shows the winner.
-- Undo, a game log, and automatic saving in your browser
+- Undo, a collapsible game log (collapsed by default to save screen space), and automatic saving in your browser.
 
 
 ## Supported expansions
@@ -41,10 +42,10 @@
 2. First time only: click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
 3. Choose a player, choose where the points came from, enter the points (or tap a quick button or use the Score helper), then click **Add Points**.
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on each player card as they are collected.
-5. Use **Place Robber** on a player card to attach a robber to an opponent's track. New banner above the Game Log to select meeple to stalk (can be recalled if placed in error).
+5. Use **Place Robber** on a player card to attach a robber to an opponent's track. A panel appears above the Game Log where you choose which track to target. Use **Recall** if you place one in error.
 6. At the end of the game, click **Final Scoring**. The confirmation lists the bonuses that will be added.
 7. Enter any remaining end-game points (fields, unfinished features), then check the results table.
-8. 8. **Messengers only:** use **Next turn ▶** to move the turn marker around the table. A Message tile is only drawn when the player whose turn it is lands on a dark space. With Messengers off, turn tracking isn't shown, because nothing depends on it.
+8. **Messengers only:** use **Next turn ▶** to move the turn marker around the table. A Message tile is only drawn when the player whose turn it is lands on a dark space. With Messengers off, turn tracking isn't shown, because nothing depends on it.
 
 ## Scoring rules used
 
@@ -52,6 +53,8 @@
 - **Gold bars:** 1-3 bars score 1 point each, 4-6 score 2 each, 7-9 score 3 each, 10+ score 4 each.
 - **Robbers:** steal half the points scored (rounded up) on the track they sit on, then return to their owner.
 - **Dark spaces (Messengers only):** landing on a multiple of 5 during your own turn means drawing a Message tile. The app works this out from the turn marker.
+- **Mage:** adds 1 point per tile in the city or road (pennants don't count). Applies to unfinished features at the end of the game too.
+- **Witch:** halves the feature's total, rounded up, after any Cathedral or Inn bonus has been added.
 
 ## Fork and host your own
 
@@ -107,7 +110,7 @@ carcassonne-scorer/
 ├── manifest.webmanifest       Lets the site be installed to a home screen or dock
 ├── Dockerfile                 Builds a small Nginx container serving the app
 ├── docker-compose.yml         Runs the container on port 8085
-├── LICENSE                    Licence for reuse
+├── LICENSE                    MIT License
 ├── README.md                  This file
 └── .github/
     ├── ISSUE_TEMPLATE/        Templates for bug reports and feature requests
