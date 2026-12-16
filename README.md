@@ -41,13 +41,13 @@
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
 2. First time only: click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
-3. Choose a player, choose where the points came from, enter the points (or tap a quick button or use the Score helper), then click **Add Points**.
-4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on each player card as they are collected.
-5. Use **Place Robber** on a player card to attach a robber to an opponent. A popup asks who to rob, and you tap their name. Use **Recall** if you place one in error.
+3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **− Deduct** for deductions, or the **Score helper** at the bottom of the popup to work a value out.
+4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons in the same popup as they are collected. The popup stays open so you can change several things at once.
+5. Use **Place Robber** in the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
 6. At the end of the game, click **Final Scoring**. The confirmation lists the bonuses that will be added.
 7. Enter any remaining end-game points (fields, unfinished features), then check the results table.
 8. **Messengers only:** when a score lands a piece on a dark space, a popup asks whether it is that player's turn. Tap **Yes** to draw a Message tile (the Message source is pre-selected for any points it gives) or **No** to carry on. Only one Message tile is drawn per turn, so points from a Message tile landing on another dark space don't draw again.
-9. **Messengers only, several features in one turn:** enter each feature with **+ Queue** (for example City 8, then Road 2), then click **Apply** to move one piece by the total. Each feature is still credited to its own source.
+9. **Messengers only, several features in one turn:** enter each feature with **+ Queue** in the popup (for example City 8, then Road 2), then tap **Apply queue** to move one piece by the total. A queued score also shows above the player cards so it can't be forgotten. Each feature is still credited to its own source.
 10. **Messengers only, choosing the piece:** tick **Auto-pick piece** to have the Messenger move when you score 5, 10, 15 and so on, and the Meeple for everything else. Leave it off to choose the piece yourself each time.
 
 ## Scoring rules used
