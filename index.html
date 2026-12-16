@@ -330,19 +330,6 @@
           <button class="fn" onclick="pressBack()" aria-label="Backspace">⌫</button>
         </div>
         <div class="sm-sec"><div class="sm-sec-title">Where did the points come from?</div><div id="smSources" class="src-grid"></div></div>
-        <div id="smMagicWrap" class="sm-sec hidden">
-          <div class="sm-sec-title">Magician / Witch on this feature?</div>
-          <div class="seg">
-            <button id="smMagNone" onclick="setMagic('none')">None</button>
-            <button id="smMagMage" onclick="setMagic('mage')">🧙 Mage</button>
-            <button id="smMagWitch" onclick="setMagic('witch')">🧹 Witch</button>
-          </div>
-          <div id="smTilesRow" class="rob-row hidden" style="margin-top:8px;">
-            <span>Tiles in the feature<br><small style="color:var(--muted);">Starts at the points you typed. Change it if the feature is completed or has pennants.</small></span>
-            <span class="trk-ctl"><button class="step" onclick="adjTiles(-1)" aria-label="Fewer tiles">−</button><b id="smTiles">0</b><button class="step" onclick="adjTiles(1)" aria-label="More tiles">+</button></span>
-          </div>
-          <div id="smMagicNote" class="auto-hint" style="margin-top:8px;"></div>
-        </div>
         <div id="smPieceWrap" class="sm-sec">
           <div class="sm-sec-title">Which piece moves?</div>
           <div id="smPiece" class="seg">
@@ -758,20 +745,10 @@
 
   /* ---------- Score popup (tap a player's card) ---------- */
 
-  let entry = { pid: null, digits: '', sign: 1, cat: 'city', piece: 'meeple', magic: 'none', tiles: null };
+  let entry = { pid: null, digits: '', sign: 1, cat: 'city', piece: 'meeple' };
   let messagePreset = null;
 
-  function entryBase() { return entry.sign * (parseInt(entry.digits, 10) || 0); }
-  // Mage / Witch only apply to cities and roads, and only when adding points.
-  function magicAvailable() { return exp('magician') && entry.sign > 0 && (entry.cat === 'city' || entry.cat === 'road'); }
-  function magicOn() { return magicAvailable() && entry.magic !== 'none'; }
-  function mageTiles() { return entry.tiles === null ? Math.max(0, entryBase()) : entry.tiles; }
-  // The typed number is the base score. Mage adds 1 per tile, Witch halves it (rounded up).
-  function entryValue() {
-    const b = entryBase();
-    if (!magicOn() || b <= 0) return b;
-    return entry.magic === 'mage' ? b + mageTiles() : Math.ceil(b / 2);
-  }
+  function entryValue() { return entry.sign * (parseInt(entry.digits, 10) || 0); }
   function scoreModalOpen() { return !$('scoreModal').classList.contains('hidden'); }
   function negativeOk(cat) { return cat === 'magic' || cat === 'other'; }
 
@@ -780,8 +757,6 @@
     entry.pid = pid;
     entry.digits = '';
     entry.sign = 1;
-    entry.magic = 'none';
-    entry.tiles = null;
     const avail = availableCats();
     if (messagePreset === pid && avail.indexOf('message') !== -1) entry.cat = 'message';
     if (messagePreset === pid) messagePreset = null;
@@ -797,13 +772,10 @@
     entry.pid = null;
     entry.digits = '';
     entry.sign = 1;
-    entry.magic = 'none';
-    entry.tiles = null;
   }
 
   function setSign(sign) {
     entry.sign = sign;
-    if (sign < 0) { entry.magic = 'none'; entry.tiles = null; }
     if (sign < 0 && !negativeOk(entry.cat)) {
       entry.cat = availableCats().indexOf('magic') !== -1 ? 'magic' : 'other';
     }
@@ -813,18 +785,6 @@
   function setCat(cat) {
     if (entry.sign < 0 && !negativeOk(cat)) return;
     entry.cat = cat;
-    if (cat !== 'city' && cat !== 'road') { entry.magic = 'none'; entry.tiles = null; }
-    renderScoreModal();
-  }
-
-  function setMagic(m) {
-    entry.magic = m;
-    if (m !== 'mage') entry.tiles = null;
-    renderScoreModal();
-  }
-
-  function adjTiles(d) {
-    entry.tiles = Math.max(0, Math.min(99, mageTiles() + d));
     renderScoreModal();
   }
 
@@ -839,7 +799,7 @@
     renderScoreModal();
   }
   function pressBack() { entry.digits = entry.digits.slice(0, -1); renderScoreModal(); }
-  function pressClear() { entry.digits = ''; entry.tiles = null; renderScoreModal(); }
+  function pressClear() { entry.digits = ''; renderScoreModal(); }
 
   function queueForEntry() {
     return state.queue.items.length && state.queue.playerId === entry.pid;
@@ -908,21 +868,6 @@
     $('smMinus').classList.toggle('on', entry.sign < 0);
     $('smValue').textContent = (entry.sign < 0 && v !== 0 ? '−' : '') + Math.abs(v);
     $('smSources').innerHTML = sourceBtnsHTML();
-
-    const mAvail = magicAvailable();
-    $('smMagicWrap').classList.toggle('hidden', !mAvail);
-    if (mAvail) {
-      $('smMagNone').classList.toggle('on', entry.magic === 'none');
-      $('smMagMage').classList.toggle('on', entry.magic === 'mage');
-      $('smMagWitch').classList.toggle('on', entry.magic === 'witch');
-      $('smTilesRow').classList.toggle('hidden', entry.magic !== 'mage');
-      $('smTiles').textContent = mageTiles();
-      const base = entryBase();
-      let note = '';
-      if (entry.magic === 'mage') note = base > 0 ? 'Base ' + base + ' + Mage ' + mageTiles() + ' (1 per tile) = ' + v : 'Type the base score first.';
-      else if (entry.magic === 'witch') note = base > 0 ? 'Base ' + base + ', Witch halves it (rounded up) = ' + v : 'Type the base score first.';
-      $('smMagicNote').textContent = note;
-    }
 
     $('smPieceWrap').classList.toggle('hidden', !twoTracks);
     $('smPiece').classList.toggle('hidden', autoPiece);
@@ -1042,8 +987,6 @@
     state.queue.playerId = playerId;
     state.queue.items.push({ cat: cat, pts: points });
     entry.digits = '';
-    entry.magic = 'none';
-    entry.tiles = null;
     saveState();
     render();
   }
@@ -1187,8 +1130,6 @@
     entry.sign = 1;
     entry.cat = avail.indexOf(r.f) !== -1 ? r.f : entry.cat;
     entry.digits = String(Math.min(999, Math.max(0, r.pts)));
-    entry.magic = 'none';
-    entry.tiles = null;
     $('hMagic').value = 'none';
     $('helper').classList.add('hidden');
     renderScoreModal();
