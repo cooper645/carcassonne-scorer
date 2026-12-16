@@ -41,7 +41,7 @@
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
 2. First time only: click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
-3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **− Deduct** for deductions, or the **Score helper** at the bottom of the popup to work a value out.
+3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **− Deduct** for deductions, or the **Score helper** at the bottom of the popup to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons in the same popup as they are collected. The popup stays open so you can change several things at once.
 5. Use **Place Robber** in the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
 6. At the end of the game, click **Final Scoring**. The confirmation lists the bonuses that will be added.
