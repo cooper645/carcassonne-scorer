@@ -169,6 +169,56 @@
   .cmark.first { background: var(--success); }
   .img-error { padding: 14px; color: #fca5a5; font-size: 0.9rem; }
   .photo-legend { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 20px; font-size: 0.9rem; }
+
+  /* ---------- Tap-a-card score popup ---------- */
+  .tap-note { margin: 0 0 12px; font-size: 0.9rem; color: var(--muted); }
+  .player-card.tappable { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.08s; }
+  .player-card.tappable:active { transform: scale(0.99); }
+  .player-card.tappable:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tap-hint { margin-top: 10px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+  .readout { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .readout span { white-space: nowrap; }
+
+  /* Light backdrop so the cards stay visible behind; the panel itself is solid so it is easy to read. */
+  .score-back { background: rgba(0,0,0,0.4); align-items: flex-end; padding: 0; }
+  .score-modal { max-width: 520px; max-height: 94vh; max-height: 94dvh; overflow-y: auto; border-radius: 18px 18px 0 0; border-width: 3px; padding: 14px 14px 0; background: var(--card); overscroll-behavior: contain; }
+  @media (min-width: 600px) {
+    .score-back { align-items: center; padding: 16px; }
+    .score-modal { border-radius: 16px; max-height: 92vh; }
+  }
+  .sm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sm-title { display: flex; flex-direction: column; gap: 2px; font-weight: 700; font-size: 1.2rem; min-width: 0; }
+  .sm-title .nm { display: flex; align-items: center; gap: 8px; }
+  .sm-title small { font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+  .sm-x { padding: 8px 14px; flex-shrink: 0; }
+  .sm-warn { background: rgba(239,68,68,0.18); border: 1px solid var(--robber); color: #fca5a5; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.9rem; }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; background: transparent; color: var(--muted); padding: 10px 8px; border-radius: 8px; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg button.on.neg { background: var(--robber); }
+  .sm-display { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 6px 0 6px; }
+  .sm-display .lbl { color: var(--muted); font-size: 0.95rem; }
+  .sm-display .val { font-size: 2.3rem; font-weight: 800; min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .keypad button { background: var(--bg); border: 1px solid var(--border); font-size: 1.4rem; padding: 0; height: 48px; }
+  .keypad button.fn { color: var(--muted); font-size: 1.2rem; }
+  .sm-sec { margin-bottom: 14px; }
+  .sm-sec-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
+  .src-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg); border: 2px solid var(--border); padding: 7px 2px; font-size: 0.78rem; }
+  .src-btn .ic { font-size: 1.35rem; line-height: 1.1; }
+  .src-btn.on { border-color: var(--accent); background: rgba(59,130,246,0.2); }
+  .src-btn:disabled { opacity: 0.3; }
+  .trk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .trk { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .trk-name { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  .trk-ctl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .trk-ctl b { font-size: 1.4rem; min-width: 2ch; text-align: center; }
+  .step { background: var(--border); width: 46px; height: 42px; padding: 0; font-size: 1.4rem; line-height: 1; }
+  .rob-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .sm-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); margin-top: 6px; background: var(--card); border-top: 1px solid var(--border); }
+  .sm-foot button { padding: 14px 10px; }
+  .sm-foot .go { flex: 1; background: var(--success); font-size: 1.1rem; }
 </style>
 </head>
 <body>
@@ -224,57 +274,9 @@
       <strong>Final Scoring Mode:</strong> tracks are combined and trade-goods / gold bonuses have been added. Enter any remaining end-game points (fields, unfinished features) with the right source. Dark-space draws are off; Robbers still trigger if attached.
     </div>
 
-    <div class="score-panel">
-      <div class="controls-row">
-        <select id="scorePlayer"></select>
-        <select id="scoreCat" title="Where did the points come from?"></select>
-        <select id="scorePiece" onchange="renderQueue()"></select>
-        <label id="autoPieceWrap" class="auto-label" title="Messenger moves when you score 5, 10, 15 and so on. Everything else moves the Meeple.">
-          <input type="checkbox" id="autoPiece" onchange="setAutoPiece(this.checked)"> Auto-pick piece
-        </label>
-        <input type="number" id="scorePoints" placeholder="Points" style="width:95px;" oninput="updateAutoHint()">
-        <button onclick="applyScore()">Add Points</button>
-        <button id="queueBtn" class="secondary" onclick="addToQueue()" title="Add this score to a queue, then apply the whole turn together">+ Queue</button>
-        <button class="secondary" onclick="toggleHelper()">🧮 Score helper</button>
-      </div>
-      <div id="autoHint" class="auto-hint hidden"></div>
-      <div id="queueBox" class="queue-box hidden"></div>
-
-      <div id="helper" class="helper hidden">
-        <div class="controls-row">
-          <select id="hFeature" onchange="helperUpdate()"></select>
-          <label id="hTilesWrap"><span id="hTilesLabel">Tiles</span> <input type="number" id="hTiles" min="0" value="2" oninput="helperUpdate()"></label>
-          <label id="hPennantsWrap">Pennants <input type="number" id="hPennants" min="0" value="0" oninput="helperUpdate()"></label>
-          <label id="hCitiesWrap">Completed cities <input type="number" id="hCities" min="0" value="1" oninput="helperUpdate()"></label>
-          <label id="hCompleteWrap"><input type="checkbox" id="hComplete" checked onchange="helperUpdate()"> Completed</label>
-          <label id="hCathWrap"><input type="checkbox" id="hCath" onchange="helperUpdate()"> Cathedral</label>
-          <label id="hInnWrap"><input type="checkbox" id="hInn" onchange="helperUpdate()"> Inn</label>
-          <label id="hPigWrap"><input type="checkbox" id="hPig" onchange="helperUpdate()"> Pig (4 per city)</label>
-          <label id="hMagicWrap">Magic pawn
-            <select id="hMagic" onchange="helperUpdate()">
-              <option value="none">None</option>
-              <option value="mage">Mage (+1 per tile)</option>
-              <option value="witch">Witch (halves)</option>
-            </select>
-          </label>
-        </div>
-        <div class="helper-result">
-          <span>= <strong id="hResult">0</strong> pts</span>
-          <small id="hExplain"></small>
-          <button onclick="useHelper()">Use this value</button>
-        </div>
-      </div>
-
-      <div class="quick-btns">
-        <span style="font-size:0.8rem; color:var(--muted); align-self:center;">Quick:</span>
-        <button onclick="quickScore(2)">+2</button>
-        <button onclick="quickScore(3)">+3</button>
-        <button onclick="quickScore(4)">+4</button>
-        <button onclick="quickScore(6)">+6</button>
-        <button onclick="quickScore(8)">+8</button>
-        <button onclick="quickScore(9)">+9</button>
-      </div>
-    </div>
+    <p class="tap-note">👆 Tap a player's card to add points, trade goods, gold or a Robber.</p>
+    <div id="queueBox" class="queue-box hidden" style="margin:0 0 14px;"></div>
+    <div id="playerGrid" class="grid"></div>
 
     <div class="board-tools">
       <button id="btnHideBoard" class="secondary" onclick="toggleBoardVisible()">🙈 Hide board</button>
@@ -304,9 +306,78 @@
 
     <div id="board" class="board"></div>
 
-    <div id="playerGrid" class="grid"></div>
-
     <div id="results" class="results"></div>
+
+    <div id="scoreModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeScoreModal()">
+      <div id="smPanel" class="modal score-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+        <div class="sm-head">
+          <div id="smTitle" class="sm-title"></div>
+          <button class="secondary sm-x" onclick="closeScoreModal()" aria-label="Close">✕</button>
+        </div>
+        <div id="smWarn"></div>
+        <div class="seg">
+          <button id="smPlus" onclick="setSign(1)">＋ Add</button>
+          <button id="smMinus" class="neg" onclick="setSign(-1)">− Deduct</button>
+        </div>
+        <div class="sm-display"><span class="lbl">Points</span><span id="smValue" class="val">0</span></div>
+        <div id="smSplit" class="auto-hint hidden" style="margin:0 0 10px; text-align:center;"></div>
+        <div id="autoHint" class="auto-hint hidden" style="margin:0 0 10px; text-align:center;"></div>
+        <div class="keypad">
+          <button onclick="pressKey('1')">1</button><button onclick="pressKey('2')">2</button><button onclick="pressKey('3')">3</button>
+          <button onclick="pressKey('4')">4</button><button onclick="pressKey('5')">5</button><button onclick="pressKey('6')">6</button>
+          <button onclick="pressKey('7')">7</button><button onclick="pressKey('8')">8</button><button onclick="pressKey('9')">9</button>
+          <button class="fn" onclick="pressClear()" aria-label="Clear">C</button>
+          <button onclick="pressKey('0')">0</button>
+          <button class="fn" onclick="pressBack()" aria-label="Backspace">⌫</button>
+        </div>
+        <div class="sm-sec"><div class="sm-sec-title">Where did the points come from?</div><div id="smSources" class="src-grid"></div></div>
+        <div id="smPieceWrap" class="sm-sec">
+          <div class="sm-sec-title">Which piece moves?</div>
+          <div id="smPiece" class="seg">
+            <button id="smMeeple" onclick="setPiece('meeple')">Meeple</button>
+            <button id="smMessenger" onclick="setPiece('messenger')">Messenger</button>
+          </div>
+          <label id="autoPieceWrap" class="auto-label" style="margin-top:8px;" title="Messenger moves when you score 5, 10, 15 and so on. Everything else moves the Meeple.">
+            <input type="checkbox" id="autoPiece" onchange="setAutoPiece(this.checked)"> Auto-pick piece
+          </label>
+        </div>
+        <div id="smQueue"></div>
+        <div id="smTrackWrap" class="sm-sec"><div class="sm-sec-title">Trade goods &amp; gold</div><div id="smTrack"></div></div>
+        <div id="smRobberWrap" class="sm-sec"><div class="sm-sec-title">Robber</div><div id="smRobber"></div></div>
+        <div class="sm-sec">
+          <button class="secondary" style="width:100%;" onclick="toggleHelper()">🧮 Score helper</button>
+      <div id="helper" class="helper hidden">
+      <div class="controls-row">
+        <select id="hFeature" onchange="helperUpdate()"></select>
+        <label id="hTilesWrap"><span id="hTilesLabel">Tiles</span> <input type="number" id="hTiles" min="0" value="2" oninput="helperUpdate()"></label>
+        <label id="hPennantsWrap">Pennants <input type="number" id="hPennants" min="0" value="0" oninput="helperUpdate()"></label>
+        <label id="hCitiesWrap">Completed cities <input type="number" id="hCities" min="0" value="1" oninput="helperUpdate()"></label>
+        <label id="hCompleteWrap"><input type="checkbox" id="hComplete" checked onchange="helperUpdate()"> Completed</label>
+        <label id="hCathWrap"><input type="checkbox" id="hCath" onchange="helperUpdate()"> Cathedral</label>
+        <label id="hInnWrap"><input type="checkbox" id="hInn" onchange="helperUpdate()"> Inn</label>
+        <label id="hPigWrap"><input type="checkbox" id="hPig" onchange="helperUpdate()"> Pig (4 per city)</label>
+        <label id="hMagicWrap">Magic pawn
+          <select id="hMagic" onchange="helperUpdate()">
+            <option value="none">None</option>
+            <option value="mage">Mage (+1 per tile)</option>
+            <option value="witch">Witch (halves)</option>
+          </select>
+        </label>
+      </div>
+      <div class="helper-result">
+        <span>= <strong id="hResult">0</strong> pts</span>
+        <small id="hExplain"></small>
+        <button onclick="useHelper()">Use this value</button>
+      </div>
+    </div>
+        </div>
+        <div class="sm-foot">
+          <button class="secondary" onclick="closeScoreModal()">Close</button>
+          <button id="smQueueBtn" class="secondary" onclick="addToQueue()" title="Queue this score, then apply the whole turn together">+ Queue</button>
+          <button id="smAdd" class="go" onclick="primaryAction()">Add</button>
+        </div>
+      </div>
+    </div>
 
     <div id="robberModal" class="modal-back hidden" onclick="if (event.target === this) closeRobberModal()">
       <div class="modal robber-modal">
@@ -334,6 +405,18 @@
     </div>
   </div>
 
+  <div id="msgModal" class="modal-back hidden" style="z-index:60;">
+    <div id="msgBox" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="msgTitle">
+      <h3 id="msgTitle" style="margin:0 0 8px;"></h3>
+      <p id="msgText" style="margin:0; color:var(--muted); white-space:pre-line;"></p>
+      <textarea id="msgArea" class="hidden" readonly rows="4" style="width:100%; margin-top:10px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font-size:0.8rem;" onfocus="this.select()"></textarea>
+      <div class="btn-col">
+        <button id="msgOk" onclick="closeMsg(true)">OK</button>
+        <button id="msgCancel" class="secondary" onclick="closeMsg(false)">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <a href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 README &amp; help</a> ·
     <a href="https://github.com/cooper645/carcassonne-scorer" target="_blank" rel="noopener">GitHub repo</a>
@@ -342,6 +425,38 @@
 
 <script>
   const $ = id => document.getElementById(id);
+
+  /* ---------- In-app messages (replace alert/confirm, which some browsers and previews block) ---------- */
+
+  let msgOk = null;
+
+  function showMsg(title, text, opts) {
+    opts = opts || {};
+    msgOk = opts.onOk || null;
+    $('msgTitle').textContent = title;
+    $('msgText').textContent = text;
+    $('msgArea').classList.toggle('hidden', opts.area === undefined);
+    if (opts.area !== undefined) $('msgArea').value = opts.area;
+    const ok = $('msgOk');
+    ok.textContent = opts.okLabel || 'OK';
+    ok.className = opts.danger ? 'danger' : '';
+    $('msgCancel').classList.toggle('hidden', !opts.onOk);
+    $('msgModal').classList.remove('hidden');
+    if (opts.area !== undefined) { $('msgArea').focus(); $('msgArea').select(); }
+  }
+
+  function notify(text, title) { showMsg(title || 'Heads up', text); }
+
+  function askConfirm(title, text, okLabel, onOk, danger) {
+    showMsg(title, text, { okLabel: okLabel, onOk: onOk, danger: danger });
+  }
+
+  function closeMsg(ok) {
+    const fn = msgOk;
+    msgOk = null;
+    $('msgModal').classList.add('hidden');
+    if (ok && fn) fn();
+  }
 
   /* ---------- Static data ---------- */
 
@@ -516,7 +631,7 @@
 
   function startGame() {
     if (state.players.length < 2) {
-      alert('Add at least 2 players to start.');
+      notify('Add at least 2 players to start.');
       return;
     }
     state.started = true;
@@ -530,7 +645,10 @@
   }
 
   function resetGame() {
-    if (!confirm('Reset the entire game and clear all scores? (Your board calibration is kept.)')) return;
+    askConfirm('Reset the game?', 'This clears all scores and players. Your board calibration is kept.', 'Reset', doReset, true);
+  }
+
+  function doReset() {
     try { localStorage.removeItem('carcassonne_mr_state'); } catch (e) {}
     state = freshState();
     historyStack = [];
@@ -538,10 +656,11 @@
     hideBanner('bannerMessage');
     hideBanner('bannerRobbery');
     closeRobberModal();
+    closeScoreModal();
+    messagePreset = null;
     $('darkModal').classList.add('hidden');
     pendingDark = null;
     $('expPanel').classList.add('hidden');
-    $('helper').classList.add('hidden');
     $('logDetails').open = false;
     calibrating = false;
     calibSpots = [];
@@ -612,11 +731,11 @@
 
   function updateAutoHint() {
     const el = $('autoHint');
-    const on = autoPiece && exp('messengers') && !state.finalScoring;
+    const on = autoPiece && exp('messengers') && !state.finalScoring && scoreModalOpen();
     el.classList.toggle('hidden', !on);
     if (!on) return;
-    const pts = parseInt($('scorePoints').value, 10);
-    if (isNaN(pts) || pts === 0) {
+    const pts = entryValue();
+    if (pts === 0) {
       el.innerHTML = 'Auto-pick: scoring <strong>5, 10, 15…</strong> moves the Messenger. Anything else moves the Meeple.';
     } else {
       el.innerHTML = 'Auto-pick: <strong>' + (pickPiece(pts) === 'messenger' ? 'Messenger' : 'Meeple') + '</strong> will move.';
@@ -630,9 +749,9 @@
     log('📜 ' + p.name + ' landed on Dark Space ' + space + ' and draws a Message tile.');
   }
 
+  // The next time this player's card is tapped, the popup opens on the Message source.
   function preselectMessage(pid) {
-    $('scorePlayer').value = pid;
-    if (availableCats().indexOf('message') !== -1) $('scoreCat').value = 'message';
+    messagePreset = pid;
   }
 
   function askDark(pid, space, piece) {
@@ -668,26 +787,188 @@
   }
 
   function dismissMessageBanner() {
+    messagePreset = null;
     hideBanner('bannerMessage');
   }
 
-  function quickScore(pts) {
-    $('scorePoints').value = pts;
-    applyScore();
+  /* ---------- Score popup (tap a player's card) ---------- */
+
+  let entry = { pid: null, digits: '', sign: 1, cat: 'city', piece: 'meeple', split: null };
+  let messagePreset = null;
+
+  function entryValue() { return entry.sign * (parseInt(entry.digits, 10) || 0); }
+  function scoreModalOpen() { return !$('scoreModal').classList.contains('hidden'); }
+  function negativeOk(cat) { return cat === 'magic' || cat === 'other'; }
+
+  function openScoreModal(pid) {
+    if (!state.started || !state.players.some(p => p.id === pid)) return;
+    entry.pid = pid;
+    entry.digits = '';
+    entry.sign = 1;
+    entry.split = null;
+    const avail = availableCats();
+    if (messagePreset === pid && avail.indexOf('message') !== -1) entry.cat = 'message';
+    if (messagePreset === pid) messagePreset = null;
+    if (avail.indexOf(entry.cat) === -1) entry.cat = avail[0];
+    $('scoreModal').classList.remove('hidden');
+    renderScoreModal();
+    $('smPanel').scrollTop = 0;
+  }
+
+  function closeScoreModal() {
+    $('scoreModal').classList.add('hidden');
+    $('helper').classList.add('hidden');
+    entry.pid = null;
+    entry.digits = '';
+    entry.sign = 1;
+    entry.split = null;
+  }
+
+  function setSign(sign) {
+    entry.sign = sign;
+    entry.split = null;
+    if (sign < 0 && !negativeOk(entry.cat)) {
+      entry.cat = availableCats().indexOf('magic') !== -1 ? 'magic' : 'other';
+    }
+    renderScoreModal();
+  }
+
+  function setCat(cat) {
+    if (entry.sign < 0 && !negativeOk(cat)) return;
+    if (cat !== entry.cat) entry.split = null;
+    entry.cat = cat;
+    renderScoreModal();
+  }
+
+  function setPiece(piece) {
+    entry.piece = piece;
+    renderScoreModal();
+  }
+
+  function pressKey(d) {
+    if (entry.digits.length >= 3) return;
+    entry.split = null;
+    entry.digits = entry.digits === '0' ? d : entry.digits + d;
+    renderScoreModal();
+  }
+  function pressBack() { entry.split = null; entry.digits = entry.digits.slice(0, -1); renderScoreModal(); }
+  function pressClear() { entry.split = null; entry.digits = ''; renderScoreModal(); }
+
+  function queueForEntry() {
+    return state.queue.items.length && state.queue.playerId === entry.pid;
+  }
+
+  // The big green button: add the typed score, or apply this player's queue if nothing is typed.
+  function primaryAction() {
+    if (entryValue() !== 0) applyScore();
+    else if (queueForEntry()) applyQueue();
+  }
+
+  function sourceBtnsHTML() {
+    return availableCats().map(k => {
+      const off = entry.sign < 0 && !negativeOk(k);
+      return '<button class="src-btn' + (entry.cat === k ? ' on' : '') + '"' + (off ? ' disabled' : '') +
+        ' onclick="setCat(\'' + k + '\')"><span class="ic">' + CATS[k].icon + '</span>' + esc(k === 'magic' ? 'Mage/Witch' : CATS[k].label) + '</button>';
+    }).join('');
+  }
+
+  function trackHTML(p) {
+    const lock = state.finalScoring ? ' disabled' : '';
+    let h = '';
+    if (exp('traders')) {
+      h += '<div class="trk-grid">' + GOODS.map(g =>
+        '<div class="trk"><div class="trk-name">' + g.icon + ' ' + g.label + '</div><div class="trk-ctl">' +
+        '<button class="step"' + lock + ' onclick="adjGood(\'' + p.id + '\',\'' + g.id + '\',-1)" aria-label="Remove ' + g.label + '">−</button>' +
+        '<b>' + p.goods[g.id] + '</b>' +
+        '<button class="step"' + lock + ' onclick="adjGood(\'' + p.id + '\',\'' + g.id + '\',1)" aria-label="Add ' + g.label + '">+</button></div></div>'
+      ).join('') + '</div>';
+    }
+    if (exp('gold')) {
+      h += '<div class="trk"><div class="trk-name">🪙 Gold bars <small>(' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at the end)</small></div><div class="trk-ctl">' +
+        '<button class="step"' + lock + ' onclick="adjGold(\'' + p.id + '\',-1)" aria-label="Remove gold">−</button>' +
+        '<b>' + p.gold + '</b>' +
+        '<button class="step"' + lock + ' onclick="adjGold(\'' + p.id + '\',1)" aria-label="Add gold">+</button></div></div>';
+    }
+    return h;
+  }
+
+  function robberHTML(p) {
+    if (p.robberTarget) {
+      const victim = state.players.find(v => v.id === p.robberTarget.playerId);
+      return '<div class="rob-row"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span>' +
+        '<button class="secondary" onclick="recallRobber(\'' + p.id + '\')">Recall</button></div>';
+    }
+    return '<div class="rob-row"><span style="color:var(--muted);">🦹 Robber in supply</span>' +
+      '<button class="danger" onclick="openRobberModal(\'' + p.id + '\')">Place Robber</button></div>';
+  }
+
+  function renderScoreModal() {
+    const p = state.players.find(x => x.id === entry.pid);
+    if (!p) { closeScoreModal(); return; }
+    const twoTracks = exp('messengers') && !state.finalScoring;
+    const v = entryValue();
+    const total = playerTotal(p);
+
+    $('smPanel').style.borderColor = p.color;
+    $('smTitle').innerHTML = '<span class="nm"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + '</span>' +
+      '<small>' + (twoTracks ? 'Meeple ' + p.meeple + ' · Messenger ' + p.messenger + ' · ' : '') + 'Total ' + total + '</small>';
+
+    const thieves = exp('robbers') ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id) : [];
+    $('smWarn').innerHTML = thieves.map(t =>
+      '<div class="sm-warn">🦹 ' + esc(t.name) + "'s Robber is on " + esc(p.name) + '. It steals half of the next score.</div>').join('');
+
+    $('smPlus').classList.toggle('on', entry.sign > 0);
+    $('smMinus').classList.toggle('on', entry.sign < 0);
+    $('smValue').textContent = (entry.sign < 0 && v !== 0 ? '−' : '') + Math.abs(v);
+    $('smSources').innerHTML = sourceBtnsHTML();
+    const splitEl = $('smSplit');
+    splitEl.classList.toggle('hidden', !entry.split);
+    if (entry.split) splitEl.innerHTML = 'From the helper: ' + entry.split.map(i => esc(CATS[i.cat].label) + ' <strong>' + (i.pts > 0 && i.cat === 'magic' ? '+' : '') + i.pts + '</strong>').join(' · ');
+
+    $('smPieceWrap').classList.toggle('hidden', !twoTracks);
+    $('smPiece').classList.toggle('hidden', autoPiece);
+    $('smMeeple').classList.toggle('on', entry.piece !== 'messenger');
+    $('smMessenger').classList.toggle('on', entry.piece === 'messenger');
+    $('autoPiece').checked = autoPiece;
+
+    const track = trackHTML(p);
+    $('smTrack').innerHTML = track;
+    $('smTrackWrap').classList.toggle('hidden', !track);
+    $('smRobberWrap').classList.toggle('hidden', !exp('robbers'));
+    if (exp('robbers')) $('smRobber').innerHTML = robberHTML(p);
+
+    $('smQueueBtn').classList.toggle('hidden', !twoTracks);
+    $('smQueueBtn').disabled = v <= 0;
+    const add = $('smAdd');
+    if (v !== 0) {
+      add.textContent = (v > 0 ? 'Add ' : 'Deduct ') + Math.abs(v) + ' pts';
+      add.disabled = false;
+    } else if (queueForEntry()) {
+      add.textContent = 'Apply queue';
+      add.disabled = false;
+    } else {
+      add.textContent = 'Add points';
+      add.disabled = true;
+    }
+
+    if (!$('helper').classList.contains('hidden')) helperRefresh();
+    updateAutoHint();
+    renderQueue();
   }
 
   function applyScore() {
-    const playerId = $('scorePlayer').value;
-    const cat = $('scoreCat').value || 'other';
+    const points = entryValue();
     const twoTracks = exp('messengers') && !state.finalScoring;
-    const points = parseInt($('scorePoints').value, 10);
-    const piece = !twoTracks ? 'meeple' : (autoPiece ? pickPiece(points) : $('scorePiece').value);
-    if (!playerId || isNaN(points) || points === 0) return;
-    if (points < 0 && cat !== 'magic' && cat !== 'other') {
-      alert('Negative points are only allowed for the Magician/Witch or Other source.');
+    const piece = !twoTracks ? 'meeple' : (autoPiece ? pickPiece(points) : entry.piece);
+    if (!entry.pid || points === 0) return;
+    if (points < 0 && !negativeOk(entry.cat)) {
+      notify('Negative points are only allowed for the Magician/Witch or Other source.');
       return;
     }
-    commitScore(playerId, [{ cat: cat, pts: points }], piece, twoTracks, false);
+    const pid = entry.pid;
+    const items = entry.split ? entry.split.map(i => ({ cat: i.cat, pts: i.pts })) : [{ cat: entry.cat, pts: points }];
+    closeScoreModal();
+    commitScore(pid, items, piece, twoTracks, false);
   }
 
   // Moves ONE piece by the total of all items, but credits each item to its own source.
@@ -735,7 +1016,7 @@
       log('📜 ' + scorer.name + ' landed on Dark Space ' + newScore + ' from a Message tile. Only one Message tile is drawn per turn, so no extra draw.');
     }
 
-    if (!fromQueue) $('scorePoints').value = '';
+    messagePreset = null;
     saveState();
     render();
 
@@ -745,23 +1026,25 @@
   /* ---------- Queue several scores from one turn, then move one piece ---------- */
 
   function addToQueue() {
-    const playerId = $('scorePlayer').value;
-    const cat = $('scoreCat').value || 'other';
-    const points = parseInt($('scorePoints').value, 10);
-    if (!playerId || isNaN(points) || points <= 0) {
-      alert('Enter a positive score to queue. Use Add Points for deductions.');
+    const playerId = entry.pid;
+    const cat = entry.cat;
+    const points = entryValue();
+    if (!playerId || points <= 0) {
+      notify('Enter a positive score to queue. Use Deduct for deductions.');
       return;
     }
     const q = state.queue;
     if (q.items.length && q.playerId !== playerId) {
       const who = state.players.find(p => p.id === q.playerId);
-      alert('Apply or clear ' + (who ? who.name : "the other player") + "'s queue first.");
+      notify('Apply or clear ' + (who ? who.name : "the other player") + "'s queue first.");
       return;
     }
     pushHistory();
     state.queue.playerId = playerId;
-    state.queue.items.push({ cat: cat, pts: points });
-    $('scorePoints').value = '';
+    if (entry.split) entry.split.forEach(i => state.queue.items.push({ cat: i.cat, pts: i.pts }));
+    else state.queue.items.push({ cat: cat, pts: points });
+    entry.split = null;
+    entry.digits = '';
     saveState();
     render();
   }
@@ -775,7 +1058,7 @@
   }
 
   function queuePiece(total) {
-    return autoPiece ? pickPiece(total) : $('scorePiece').value;
+    return autoPiece ? pickPiece(total) : entry.piece;
   }
 
   function applyQueue() {
@@ -784,23 +1067,40 @@
     const twoTracks = exp('messengers') && !state.finalScoring;
     const total = q.items.reduce((sum, i) => sum + i.pts, 0);
     const piece = twoTracks ? queuePiece(total) : 'meeple';
+    closeScoreModal();
     commitScore(q.playerId, q.items.slice(), piece, twoTracks, true);
   }
 
+  // Shown on the main screen (so a queue is never forgotten) and inside the popup for the same player.
   function renderQueue() {
     const box = $('queueBox');
     const q = state.queue;
     const twoTracks = exp('messengers') && !state.finalScoring;
     const p = state.players.find(x => x.id === q.playerId);
-    if (!twoTracks || !q.items.length || !p) { box.classList.add('hidden'); return; }
+    const inModal = scoreModalOpen();
+    const modalBox = $('smQueue');
+    if (!twoTracks || !q.items.length || !p) {
+      box.classList.add('hidden');
+      modalBox.innerHTML = '';
+      return;
+    }
     const total = q.items.reduce((sum, i) => sum + i.pts, 0);
     const piece = queuePiece(total);
-    box.innerHTML = '<span>🧾 Queued for <strong>' + esc(p.name) + '</strong>: ' +
+    const html = '<span>🧾 Queued for <strong>' + esc(p.name) + '</strong>: ' +
       q.items.map(i => esc(CATS[i.cat].label) + ' ' + i.pts).join(' · ') +
       ' = <strong>' + total + '</strong> → ' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + '</span>' +
       '<span class="queue-btns"><button onclick="applyQueue()">Apply ' + total + ' pts</button>' +
       '<button class="secondary" onclick="clearQueue()">Clear</button></span>';
+    box.innerHTML = html;
     box.classList.remove('hidden');
+    if (inModal && q.playerId === entry.pid) {
+      modalBox.innerHTML = '<div class="queue-box" style="margin:0 0 14px;">' + html + '</div>';
+    } else if (inModal) {
+      modalBox.innerHTML = '<div class="queue-box" style="margin:0 0 14px;"><span>🧾 ' + esc(p.name) + ' has a queued score. Apply or clear it before queueing for someone else.</span>' +
+        '<span class="queue-btns"><button class="secondary" onclick="clearQueue()">Clear</button></span></div>';
+    } else {
+      modalBox.innerHTML = '';
+    }
   }
 
   /* ---------- Score helper ---------- */
@@ -854,6 +1154,7 @@
     // Mage / Witch: only on cities and roads. Mage adds 1 per tile (not per pennant).
     // Witch halves the total after cathedral / inn bonuses, rounded up. Both apply to unfinished features at game end.
     const magic = (exp('magician') && (f === 'city' || f === 'road')) ? $('hMagic').value : 'none';
+    const base = pts;
     if (magic === 'mage') {
       pts += tiles;
       why += ' + mage ' + tiles + ' (1 per tile)';
@@ -862,7 +1163,7 @@
       pts = Math.ceil(pts / 2);
       why += ', witch halves ' + before + ' to ' + pts + ' (rounded up)';
     }
-    return { f, pts, why };
+    return { f, pts, why, base, magicDelta: pts - base };
   }
 
   function helperUpdate() {
@@ -884,11 +1185,16 @@
 
   function useHelper() {
     const r = helperCalc();
-    $('scoreCat').value = r.f;
-    $('scorePoints').value = r.pts;
+    const avail = availableCats();
+    entry.sign = 1;
+    entry.cat = avail.indexOf(r.f) !== -1 ? r.f : entry.cat;
+    entry.digits = String(Math.min(999, Math.max(0, r.pts)));
+    // Keep the breakdown: base points to the City/Road, Mage/Witch change to its own source.
+    entry.split = (r.magicDelta !== 0 && avail.indexOf('magic') !== -1 && r.pts <= 999)
+      ? [{ cat: r.f, pts: r.base }, { cat: 'magic', pts: r.magicDelta }] : null;
     $('hMagic').value = 'none';
-    helperUpdate();
-    updateAutoHint();
+    $('helper').classList.add('hidden');
+    renderScoreModal();
   }
 
   /* ---------- Goods & gold ---------- */
@@ -962,11 +1268,13 @@
   function toggleFinalScoring() {
     if (state.finalScoring) return;
     const bonus = computeEndBonuses();
-    let msg = "Enter Final Scoring?\n\nThis combines each player's tracks into one total and turns off Message draws.";
+    let msg = "This combines each player's tracks into one total and turns off Message draws.";
     if (bonus.lines.length) msg += '\n\nThese end-game bonuses will be added:\n• ' + bonus.lines.join('\n• ');
     else if (exp('traders') || exp('gold')) msg += '\n\nNo trade-goods or gold bonuses to add.';
-    if (!confirm(msg)) return;
+    askConfirm('Enter Final Scoring?', msg, 'Enter Final Scoring', () => enterFinalScoring(bonus));
+  }
 
+  function enterFinalScoring(bonus) {
     pushHistory();
     state.finalScoring = true;
     state.queue = emptyQueue();
@@ -1185,7 +1493,11 @@
   }
 
   function startCalibration() {
-    if (spots && !confirm('Replace your saved board positions and start again?')) return;
+    if (spots) askConfirm('Recalibrate the board?', 'This replaces your saved board positions and starts again.', 'Start again', beginCalibration);
+    else beginCalibration();
+  }
+
+  function beginCalibration() {
     boardHidden = false;
     saveBoardHidden();
     calibrating = true;
@@ -1227,15 +1539,16 @@
   }
 
   function copySpots() {
-    if (!spots) { alert('No board positions saved yet. Click "Calibrate photo board" first.'); return; }
+    if (!spots) { notify('No board positions saved yet. Click "Calibrate photo board" first.'); return; }
     const json = JSON.stringify(spots);
+    const manual = () => showMsg('Copy these positions', 'Select all and copy, then paste into BAKED_SPOTS in index.html to share them across devices.', { area: json });
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(json).then(
-        () => alert('Positions copied. You can paste them into BAKED_SPOTS in index.html to share them across devices.'),
-        () => prompt('Copy these positions:', json)
+        () => notify('Positions copied. You can paste them into BAKED_SPOTS in index.html to share them across devices.', 'Copied'),
+        manual
       );
     } else {
-      prompt('Copy these positions:', json);
+      manual();
     }
   }
 
@@ -1343,13 +1656,9 @@
     if (exp('robbers')) {
       if (p.robberTarget) {
         const victim = state.players.find(v => v.id === p.robberTarget.playerId);
-        robberStatusHTML =
-          '<div class="robber-status"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span>' +
-          '<button class="secondary" style="padding:8px 13px; font-size:0.9rem;" onclick="recallRobber(\'' + p.id + '\')">Recall</button></div>';
+        robberStatusHTML = '<div class="robber-status"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span></div>';
       } else {
-        robberStatusHTML =
-          '<div class="robber-status"><span style="color:var(--muted);">🦹 Robber in supply</span>' +
-          '<button class="danger" style="padding:8px 13px; font-size:0.9rem;" onclick="openRobberModal(\'' + p.id + '\')">Place Robber</button></div>';
+        robberStatusHTML = '<div class="robber-status"><span style="color:var(--muted);">🦹 Robber in supply</span></div>';
       }
     }
 
@@ -1368,29 +1677,23 @@
 
     let goodsRow = '';
     if (exp('traders')) {
-      goodsRow = '<div class="piece-row"><span class="piece-label">Trade goods</span><div class="goods">' +
-        GOODS.map(g =>
-          '<span class="good" title="' + g.label + '">' + g.icon +
-          '<button class="mini" ' + (state.finalScoring ? 'disabled ' : '') + 'onclick="adjGood(\'' + p.id + '\',\'' + g.id + '\',-1)">−</button>' +
-          '<b>' + p.goods[g.id] + '</b>' +
-          '<button class="mini" ' + (state.finalScoring ? 'disabled ' : '') + 'onclick="adjGood(\'' + p.id + '\',\'' + g.id + '\',1)">+</button></span>'
-        ).join('') + '</div></div>';
+      goodsRow = '<div class="piece-row"><span class="piece-label">Trade goods</span><div class="readout">' +
+        GOODS.map(g => '<span title="' + g.label + '">' + g.icon + ' <b>' + p.goods[g.id] + '</b></span>').join('') + '</div></div>';
     }
 
     let goldRow = '';
     if (exp('gold')) {
-      goldRow = '<div class="piece-row"><span class="piece-label">🪙 Gold bars <small>(' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at end)</small></span><span class="good">' +
-        '<button class="mini" ' + (state.finalScoring ? 'disabled ' : '') + 'onclick="adjGold(\'' + p.id + '\',-1)">−</button>' +
-        '<b>' + p.gold + '</b>' +
-        '<button class="mini" ' + (state.finalScoring ? 'disabled ' : '') + 'onclick="adjGold(\'' + p.id + '\',1)">+</button></span></div>';
+      goldRow = '<div class="piece-row"><span class="piece-label">🪙 Gold bars <small>(' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at end)</small></span><b>' + p.gold + '</b></div>';
     }
 
-    return '<div class="player-card" style="border-color:' + p.color + '">' +
+    return '<div class="player-card tappable" style="border-color:' + p.color + '" role="button" tabindex="0" ' +
+      'aria-label="Score for ' + esc(p.name) + '" onclick="openScoreModal(\'' + p.id + '\')" ' +
+      'onkeydown="if (event.key === \'Enter\' || event.key === \' \') { event.preventDefault(); openScoreModal(\'' + p.id + '\'); }">' +
       '<div class="player-header">' +
       '<div class="player-name"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + '</div>' +
       '<div class="total-badge">' + total + '</div></div>' +
       meepleRow + messengerRow + catBreakdownHTML(p) + goodsRow + goldRow + robberStatusHTML +
-      '</div>';
+      '<div class="tap-hint">👆 Tap to add points</div></div>';
   }
 
   function resultsHTML() {
@@ -1449,32 +1752,8 @@
     $('phaseNotice').classList.toggle('hidden', !state.finalScoring);
     $('expPickerGame').innerHTML = expPickerHTML();
 
-    // Score panel controls
-    const twoTracks = exp('messengers') && !state.finalScoring;
-    $('scorePiece').classList.toggle('hidden', !twoTracks || autoPiece);
-    $('autoPieceWrap').classList.toggle('hidden', !twoTracks);
-    $('queueBtn').classList.toggle('hidden', !twoTracks);
-    $('autoPiece').checked = autoPiece;
-
-    const playerSelect = $('scorePlayer');
-    const prevPlayer = playerSelect.value;
-    playerSelect.innerHTML = state.players.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('');
-    if (prevPlayer && state.players.some(p => p.id === prevPlayer)) playerSelect.value = prevPlayer;
-
-    const pieceSelect = $('scorePiece');
-    const prevPiece = pieceSelect.value;
-    pieceSelect.innerHTML = '<option value="meeple">Move Meeple</option><option value="messenger">Move Messenger</option>';
-    if (prevPiece === 'messenger' || prevPiece === 'meeple') pieceSelect.value = prevPiece;
-
-    const catSelect = $('scoreCat');
-    const prevCat = catSelect.value;
-    const avail = availableCats();
-    catSelect.innerHTML = avail.map(k => '<option value="' + k + '">' + CATS[k].icon + ' ' + CATS[k].label + '</option>').join('');
-    if (avail.indexOf(prevCat) !== -1) catSelect.value = prevCat;
-
-    if (!$('helper').classList.contains('hidden')) helperRefresh();
-    updateAutoHint();
-    renderQueue();
+    if (scoreModalOpen()) renderScoreModal();
+    else renderQueue();
 
     renderBoardArea();
 
@@ -1484,6 +1763,11 @@
     $('gameLog').innerHTML = state.logs.map(l => '<div>' + esc(l) + '</div>').join('');
     $('logCount').textContent = '(' + state.logs.length + ')';
   }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('msgModal').classList.contains('hidden')) { closeMsg(false); return; }
+    if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
+  });
 
   render();
 </script>
