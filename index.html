@@ -345,36 +345,48 @@
         <div id="smTrackWrap" class="sm-sec"><div class="sm-sec-title">Trade goods &amp; gold</div><div id="smTrack"></div></div>
         <div id="smRobberWrap" class="sm-sec"><div class="sm-sec-title">Robber</div><div id="smRobber"></div></div>
         <div class="sm-sec">
-          <button class="secondary" style="width:100%;" onclick="toggleHelper()">🧮 Score helper</button>
-      <div id="helper" class="helper hidden">
-      <div class="controls-row">
-        <select id="hFeature" onchange="helperUpdate()"></select>
-        <label id="hTilesWrap"><span id="hTilesLabel">Tiles</span> <input type="number" id="hTiles" min="0" value="2" oninput="helperUpdate()"></label>
-        <label id="hPennantsWrap">Pennants <input type="number" id="hPennants" min="0" value="0" oninput="helperUpdate()"></label>
-        <label id="hCitiesWrap">Completed cities <input type="number" id="hCities" min="0" value="1" oninput="helperUpdate()"></label>
-        <label id="hCompleteWrap"><input type="checkbox" id="hComplete" checked onchange="helperUpdate()"> Completed</label>
-        <label id="hCathWrap"><input type="checkbox" id="hCath" onchange="helperUpdate()"> Cathedral</label>
-        <label id="hInnWrap"><input type="checkbox" id="hInn" onchange="helperUpdate()"> Inn</label>
-        <label id="hPigWrap"><input type="checkbox" id="hPig" onchange="helperUpdate()"> Pig (4 per city)</label>
-        <label id="hMagicWrap">Magic pawn
-          <select id="hMagic" onchange="helperUpdate()">
-            <option value="none">None</option>
-            <option value="mage">Mage (+1 per tile)</option>
-            <option value="witch">Witch (halves)</option>
-          </select>
-        </label>
-      </div>
-      <div class="helper-result">
-        <span>= <strong id="hResult">0</strong> pts</span>
-        <small id="hExplain"></small>
-        <button onclick="useHelper()">Use this value</button>
-      </div>
-    </div>
+          <button class="secondary" style="width:100%;" onclick="openHelper()">🧮 Score helper</button>
         </div>
         <div class="sm-foot">
           <button class="secondary" onclick="closeScoreModal()">Close</button>
           <button id="smQueueBtn" class="secondary" onclick="addToQueue()" title="Queue this score, then apply the whole turn together">+ Queue</button>
           <button id="smAdd" class="go" onclick="primaryAction()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="helper" class="modal-back score-back hidden" style="z-index:55;" onclick="if (event.target === this) closeHelper()">
+      <div class="modal score-modal" style="border-color:var(--accent); padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+        <div class="sm-head">
+          <div id="hTitle" class="sm-title">🧮 Score helper<small id="hFor"></small></div>
+          <button class="secondary sm-x" onclick="closeHelper()" aria-label="Close helper">✕</button>
+        </div>
+        <div class="helper" style="margin-top:0;">
+      <div class="controls-row">
+            <select id="hFeature" onchange="helperUpdate()"></select>
+            <label id="hTilesWrap"><span id="hTilesLabel">Tiles</span> <input type="number" id="hTiles" min="0" value="2" oninput="helperUpdate()"></label>
+            <label id="hPennantsWrap">Pennants <input type="number" id="hPennants" min="0" value="0" oninput="helperUpdate()"></label>
+            <label id="hCitiesWrap">Completed cities <input type="number" id="hCities" min="0" value="1" oninput="helperUpdate()"></label>
+            <label id="hCompleteWrap"><input type="checkbox" id="hComplete" checked onchange="helperUpdate()"> Completed</label>
+            <label id="hCathWrap"><input type="checkbox" id="hCath" onchange="helperUpdate()"> Cathedral</label>
+            <label id="hInnWrap"><input type="checkbox" id="hInn" onchange="helperUpdate()"> Inn</label>
+            <label id="hPigWrap"><input type="checkbox" id="hPig" onchange="helperUpdate()"> Pig (4 per city)</label>
+            <label id="hMagicWrap">Magic pawn
+              <select id="hMagic" onchange="helperUpdate()">
+                <option value="none">None</option>
+                <option value="mage">Mage (+1 per tile)</option>
+                <option value="witch">Witch (halves)</option>
+              </select>
+            </label>
+          </div>
+          <div class="helper-result">
+            <span>= <strong id="hResult">0</strong> pts</span>
+            <small id="hExplain"></small>
+              </div>
+        </div>
+        <div class="sm-foot" style="position:static; margin-top:12px; padding-bottom:0;">
+          <button class="secondary" onclick="closeHelper()">Back</button>
+          <button class="go" onclick="useHelper()">Use this value</button>
         </div>
       </div>
     </div>
@@ -939,7 +951,7 @@
     $('smRobberWrap').classList.toggle('hidden', !exp('robbers'));
     if (exp('robbers')) $('smRobber').innerHTML = robberHTML(p);
 
-    $('smQueueBtn').classList.toggle('hidden', !twoTracks);
+    $('smQueueBtn').classList.toggle('hidden', state.finalScoring);
     $('smQueueBtn').disabled = v <= 0;
     const add = $('smAdd');
     if (v !== 0) {
@@ -1081,16 +1093,16 @@
     const p = state.players.find(x => x.id === q.playerId);
     const inModal = scoreModalOpen();
     const modalBox = $('smQueue');
-    if (!twoTracks || !q.items.length || !p) {
+    if (state.finalScoring || !q.items.length || !p) {
       box.classList.add('hidden');
       modalBox.innerHTML = '';
       return;
     }
     const total = q.items.reduce((sum, i) => sum + i.pts, 0);
-    const piece = queuePiece(total);
+    const piece = twoTracks ? queuePiece(total) : 'meeple';
     const html = '<span>🧾 Queued for <strong>' + esc(p.name) + '</strong>: ' +
       q.items.map(i => esc(CATS[i.cat].label) + ' ' + i.pts).join(' · ') +
-      ' = <strong>' + total + '</strong> → ' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + '</span>' +
+      ' = <strong>' + total + '</strong>' + (twoTracks ? ' → ' + (piece === 'messenger' ? 'Messenger' : 'Meeple') : '') + '</span>' +
       '<span class="queue-btns"><button onclick="applyQueue()">Apply ' + total + ' pts</button>' +
       '<button class="secondary" onclick="clearQueue()">Clear</button></span>';
     box.innerHTML = html;
@@ -1107,9 +1119,15 @@
 
   /* ---------- Score helper ---------- */
 
-  function toggleHelper() {
-    $('helper').classList.toggle('hidden');
+  function openHelper() {
+    const p = state.players.find(x => x.id === entry.pid);
+    $('hFor').textContent = p ? 'Working out a score for ' + p.name : '';
+    $('helper').classList.remove('hidden');
     helperRefresh();
+  }
+
+  function closeHelper() {
+    $('helper').classList.add('hidden');
   }
 
   function helperRefresh() {
@@ -1782,6 +1800,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('msgModal').classList.contains('hidden')) { closeMsg(false); return; }
+    if (e.key === 'Escape' && !$('helper').classList.contains('hidden')) { closeHelper(); return; }
     if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
   });
 

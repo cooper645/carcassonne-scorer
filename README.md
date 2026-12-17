@@ -15,7 +15,7 @@
 - **Gold:** gold bar counter, scored at the end by tier.
 - **Messengers:** separate Meeple and Messenger tracks. When a piece lands on a dark space, a popup asks whether it is that player's turn, so there is no turn tracking to keep up with. Only one Message tile is drawn per turn.
 - **Auto-pick piece (optional, Messengers):** moves the Messenger when you score a multiple of 5 and the Meeple otherwise, or turn it off to choose each time.
-- **Score queue (Messengers):** score several features in one turn (for example City 8 and Road 2), then move one piece by the total while each feature is still credited to its own source.
+- **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
 - **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
 - **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses and shows the winner.
 - Undo, a collapsible game log (collapsed by default to save screen space), and automatic saving in your browser.
@@ -30,7 +30,7 @@
 | Inns & Cathedrals | Inn and Cathedral options in the Score helper |
 | Traders & Builders | 🧵Cloth, 🛢️Barrel and 🌾Wheat counters, end bonus, 🐷Pig in the Score helper |
 | The Flying Machines | No scoring, nothing tracked |
-| The Messengers | Second track, dark-space popup and Message draws (one per turn), optional Auto-pick and score queue |
+| The Messengers | Second track, dark-space popup and Message draws (one per turn), optional Auto-pick |
 | The Ferries | No scoring, nothing tracked |
 | The Gold Mines | 🪙Gold bar counter, added at Final Scoring |
 | Magician & Witch | Mage (+1 per tile) and Witch (halves, rounded up) options in the Score helper for cities and roads, plus a manual +/- source |
@@ -41,13 +41,13 @@
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
 2. First time only: click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
-3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **− Deduct** for deductions, or the **Score helper** at the bottom of the popup to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
+3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **− Deduct** for deductions, or the **Score helper** button at the bottom of the popup, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons in the same popup as they are collected. The popup stays open so you can change several things at once.
 5. Use **Place Robber** in the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
 6. At the end of the game, click **Final Scoring**. The confirmation lists the bonuses that will be added.
 7. Enter any remaining end-game points (fields, unfinished features), then check the results table.
 8. **Messengers only:** when a score lands a piece on a dark space, a popup asks whether it is that player's turn. Tap **Yes** to draw a Message tile (the Message source is pre-selected for any points it gives) or **No** to carry on. Only one Message tile is drawn per turn, so points from a Message tile landing on another dark space don't draw again.
-9. **Messengers only, several features in one turn:** enter each feature with **+ Queue** in the popup (for example City 8, then Road 2), then tap **Apply queue** to move one piece by the total. A queued score also shows above the player cards so it can't be forgotten. Each feature is still credited to its own source.
+9. **Several features in one turn:** enter each feature with **+ Queue** in the popup (for example City 8, then Road 2), then tap **Apply queue** to score them together (with Messengers, one piece moves by the total). A queued score also shows above the player cards so it can't be forgotten. Each feature is still credited to its own source.
 10. **Messengers only, choosing the piece:** tick **Auto-pick piece** to have the Messenger move when you score 5, 10, 15 and so on, and the Meeple for everything else. Leave it off to choose the piece yourself each time.
 
 ## Scoring rules used
