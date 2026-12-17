@@ -55,7 +55,7 @@
 - **Trade goods:** 10 points to the player with the most Cloth, 10 for Barrels and 10 for Wheat. Tied players each get the 10. Nothing is awarded if nobody holds any.
 - **Gold bars:** 1-3 bars score 1 point each, 4-6 score 2 each, 7-9 score 3 each, 10+ score 4 each.
 - **Robbers (house rule):** a robber follows a player, not a piece. It steals half of that player's next score (rounded up) whichever piece they move, then returns to its owner. The official rules tie a robber to a piece, so this is simpler to track.
-- **Dark spaces (Messengers only):** landing on a multiple of 5 during your own turn means drawing a Message tile. The app asks whether it is the player's turn each time, rather than tracking turns.
+- **Dark spaces (Messengers only):** landing on a multiple of 5 during your own turn means drawing a Message tile. The app asks whether it is the player's turn each time, rather than tracking turns. Points stolen by a Robber never draw a Message tile, even if they move the thief's meeple onto a dark space.
 - **Message tiles:** only one is drawn and resolved per turn. If points from a Message tile land you on another dark space, you don't draw again.
 - **Auto-pick piece (optional):** scoring a multiple of 5 moves the Messenger, so it always sits on a dark space. Any other score moves the Meeple.
 - **Mage:** adds 1 point per tile in the city or road (pennants don't count). Applies to unfinished features at the end of the game too.
@@ -130,6 +130,7 @@ carcassonne-scorer/
 
 - Game data and board calibration live in your browser's local storage, so they are not shared between devices. Everyone should watch one screen.
 - Scoring rules are based on the Big Box rulebook (C3 edition) and may differ slightly from older versions. Robbers are played as a house rule, as described above.
+- **Official rules:** if a ruling needs checking during play, the publisher hosts the Big Box rulebook on its [Carcassonne Big Box page](https://www.hans-im-glueck.de/en/game/carcassonne-big-box-3/) (also linked in the app footer). The rulebook is the publisher's copyright, so it is not included in this repository. The copy they host may be an older edition than yours.
 
 > [!WARNING]
 > Clearing your browser's site data will delete active games and wipe your saved board calibration.
