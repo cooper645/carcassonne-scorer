@@ -495,6 +495,7 @@
     { id: 'wheat',  label: 'Wheat',  icon: '🌾' }
   ];
   const GOODS_BONUS = 10;
+  const ROBBER_END_BONUS = 3; // a Robber still on the board at the end scores this for its owner
 
   const TRACK_LEN = 50;
   const BOARD_W = 15;
@@ -1239,7 +1240,7 @@
 
   function computeEndBonuses() {
     const res = {};
-    state.players.forEach(p => res[p.id] = { goods: 0, gold: 0 });
+    state.players.forEach(p => res[p.id] = { goods: 0, gold: 0, robber: 0 });
     const lines = [];
     if (exp('traders')) {
       GOODS.forEach(g => {
@@ -1260,6 +1261,14 @@
         }
       });
     }
+    if (exp('robbers')) {
+      state.players.forEach(p => {
+        if (p.robberTarget) {
+          res[p.id].robber = ROBBER_END_BONUS;
+          lines.push(p.name + ': Robber still on the board +' + ROBBER_END_BONUS + ' (returned to supply)');
+        }
+      });
+    }
     return { res, lines };
   }
 
@@ -1270,7 +1279,7 @@
     const bonus = computeEndBonuses();
     let msg = "This combines each player's tracks into one total and turns off Message draws.";
     if (bonus.lines.length) msg += '\n\nThese end-game bonuses will be added:\n• ' + bonus.lines.join('\n• ');
-    else if (exp('traders') || exp('gold')) msg += '\n\nNo trade-goods or gold bonuses to add.';
+    else if (exp('traders') || exp('gold') || exp('robbers')) msg += '\n\nNo end-game bonuses to add.';
     askConfirm('Enter Final Scoring?', msg, 'Enter Final Scoring', () => enterFinalScoring(bonus));
   }
 
@@ -1294,6 +1303,12 @@
         p.meeple += b.gold;
         p.cats.gold += b.gold;
         log('🪙 ' + p.name + ' +' + b.gold + ' for ' + p.gold + ' gold.');
+      }
+      if (b.robber) {
+        p.meeple += b.robber;
+        p.cats.other += b.robber;
+        p.robberTarget = null;
+        log('🦹 ' + p.name + ' +' + b.robber + ' for a Robber still on the board (returned to supply).');
       }
     });
     saveState();
