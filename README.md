@@ -54,7 +54,7 @@
 
 - **Trade goods:** 10 points to the player with the most Cloth, 10 for Barrels and 10 for Wheat. Tied players each get the 10. Nothing is awarded if nobody holds any.
 - **Gold bars:** 1-3 bars score 1 point each, 4-6 score 2 each, 7-9 score 3 each, 10+ score 4 each.
-- **Robbers (house rule):** a robber follows a player, not a piece. It steals half of that player's next score (rounded up) whichever piece they move, then returns to its owner. The official rules tie a robber to a piece, so this is simpler to track.
+- **Robbers (house rule):** a robber follows a player, not a piece. It steals half of that player's next score (rounded up) whichever piece they move, then returns to its owner. The official rules tie a robber to a piece, so this is simpler to track. At Final Scoring, a robber still on the board scores 3 points for its owner (shown under Other) and returns to their supply.
 - **Dark spaces (Messengers only):** landing on a multiple of 5 during your own turn means drawing a Message tile. The app asks whether it is the player's turn each time, rather than tracking turns. Points stolen by a Robber never draw a Message tile, even if they move the thief's meeple onto a dark space.
 - **Message tiles:** only one is drawn and resolved per turn. If points from a Message tile land you on another dark space, you don't draw again.
 - **Auto-pick piece (optional):** scoring a multiple of 5 moves the Messenger, so it always sits on a dark space. Any other score moves the Meeple.
