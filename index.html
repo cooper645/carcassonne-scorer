@@ -219,6 +219,11 @@
   .sm-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); margin-top: 6px; background: var(--card); border-top: 1px solid var(--border); }
   .sm-foot button { padding: 14px 10px; }
   .sm-foot .go { flex: 1; background: var(--success); font-size: 1.1rem; }
+  .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile-grid button { background: var(--bg); border: 2px solid var(--border); font-size: 0.82rem; padding: 9px 6px; text-align: left; }
+  .tile-grid button.on { border-color: var(--accent); background: rgba(59,130,246,0.2); }
+  .tile-help { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); }
+  #tileInput { width: 90px; text-align: center; font-size: 1.3rem; }
 </style>
 </head>
 <body>
@@ -236,7 +241,7 @@
 
   <div id="bannerMessage" class="banner message">
     <span id="bannerMessageText"></span>
-    <button class="warning" style="padding:8px 14px;" onclick="dismissMessageBanner()">Done</button>
+    <button class="warning" style="padding:8px 14px;" onclick="openTileModal()">Resolve tile</button>
   </div>
   <div id="bannerRobbery" class="banner robbery">
     <span id="bannerRobberyText"></span>
@@ -417,6 +422,39 @@
     </div>
   </div>
 
+  <div id="tileModal" class="modal-back score-back hidden">
+      <div class="modal score-modal" style="border-color:var(--dark-space); padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="tileTitle">
+        <div class="sm-head">
+          <div class="sm-title"><span id="tileTitle">📜 Message tile</span><small id="tileWho"></small></div>
+          <button class="secondary sm-x" onclick="closeTileModal()" aria-label="Resolve later">✕</button>
+        </div>
+        <div class="sm-sec"><div class="sm-sec-title">Which tile was drawn?</div><div id="tileList" class="tile-grid"></div></div>
+        <div id="tileDetail" class="hidden">
+          <p id="tileHelp" class="tile-help"></p>
+          <div id="tileAmount" class="trk" style="margin-bottom:10px;">
+            <div id="tileAmountLabel" class="trk-name"></div>
+            <div class="trk-ctl">
+              <button class="step" onclick="adjTile(-1)" aria-label="Less">−</button>
+              <input id="tileInput" type="number" inputmode="numeric" min="0" max="999" oninput="setTileValue(this.value)">
+              <button class="step" onclick="adjTile(1)" aria-label="More">+</button>
+            </div>
+          </div>
+        </div>
+        <div id="tilePieceWrap" class="sm-sec">
+          <div class="sm-sec-title">Which piece moves?</div>
+          <div id="tilePiece" class="seg">
+            <button id="tileMeeple" onclick="setTilePiece('meeple')">Meeple</button>
+            <button id="tileMessenger" onclick="setTilePiece('messenger')">Messenger</button>
+          </div>
+        </div>
+        <div id="tilePreview" class="auto-hint" style="margin:0 0 10px; text-align:center;"></div>
+        <div class="btn-col" style="margin-top:0;">
+          <button id="tileResolve" class="hidden" style="background:var(--success);" onclick="resolveTile(false)"></button>
+          <button id="tileTwo" class="secondary" onclick="resolveTile(true)">Take 2 points instead</button>
+        </div>
+      </div>
+    </div>
+
   <div id="msgModal" class="modal-back hidden" style="z-index:60;">
     <div id="msgBox" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="msgTitle">
       <h3 id="msgTitle" style="margin:0 0 8px;"></h3>
@@ -520,7 +558,7 @@
   /* ---------- State ---------- */
 
   function freshState() {
-    return { started: false, finalScoring: false, drew: null, queue: emptyQueue(), expansions: {}, players: [], logs: [] };
+    return { started: false, finalScoring: false, drew: null, draws: 0, tile: null, queue: emptyQueue(), expansions: {}, players: [], logs: [] };
   }
 
   let state = freshState();
@@ -562,6 +600,8 @@
     delete s.turn;
     delete s.chain;
     if (typeof s.drew !== 'string') s.drew = null;
+    if (typeof s.draws !== 'number') s.draws = s.drew ? 1 : 0;
+    if (!s.tile || typeof s.tile.playerId !== 'string') s.tile = null;
     if (!s.queue || !Array.isArray(s.queue.items)) s.queue = emptyQueue();
     return s;
   }
@@ -650,6 +690,8 @@
     }
     state.started = true;
     state.drew = null;
+    state.draws = 0;
+    state.tile = null;
     $('logDetails').open = false;
     const on =EXPANSIONS.filter(e => exp(e.id)).map(e => e.name);
     log('Game started with ' + state.players.map(p => p.name).join(', ') + '.');
@@ -671,7 +713,7 @@
     hideBanner('bannerRobbery');
     closeRobberModal();
     closeScoreModal();
-    messagePreset = null;
+    closeTileModal();
     $('darkModal').classList.add('hidden');
     pendingDark = null;
     $('expPanel').classList.add('hidden');
@@ -756,16 +798,129 @@
     }
   }
 
-  // Only one Message tile is drawn and resolved per turn. state.drew remembers who drew last.
-  function grantMessage(p, space) {
+  /* ---------- Message tiles ---------- */
+
+  // A turn allows one Message tile, plus a second if the first tile's points reach another free dark space.
+  function grantMessage(p, space, second) {
+    state.draws = second ? 2 : 1;
     state.drew = p.id;
-    showBanner('bannerMessage', '📜 DARK SPACE (' + space + ')! ' + p.name + ' draws a Message tile! Score any points it gives using the Message source, or press Done.');
-    log('📜 ' + p.name + ' landed on Dark Space ' + space + ' and draws a Message tile.');
+    state.tile = { playerId: p.id, space: space };
+    log('📜 ' + p.name + ' draws a ' + (second ? 'second ' : '') + 'Message tile (dark space ' + space + ').');
   }
 
-  // The next time this player's card is tapped, the popup opens on the Message source.
-  function preselectMessage(pid) {
-    messagePreset = pid;
+  // A space is taken if any other piece is on it, including the player's own other piece.
+  // The track has 50 spaces, so scores 5 and 55 are the same space.
+  function spaceTaken(playerId, piece, score) {
+    return state.players.some(p => ['meeple', 'messenger'].some(k =>
+      !(p.id === playerId && k === piece) && p[k] % 50 === score % 50));
+  }
+
+  const TILES = [
+    { n: 1, name: 'Shortest road', help: 'Score your lowest-value road with a traveller, as at final scoring.', label: 'Points for that road' },
+    { n: 2, name: 'Smallest city', help: 'Score your lowest-value city with a knight, as at final scoring.', label: 'Points for that city' },
+    { n: 3, name: 'Smallest monastery', help: 'Score your lowest-value monastery with a monk, as at final scoring.', label: 'Points for that monastery' },
+    { n: 4, name: 'Extra turn', help: 'Draw and place another tile as usual. No points from this tile.', none: true },
+    { n: 5, name: 'Coats of arms', help: '2 points for each coat of arms in every city where you have a knight.', label: 'How many coats of arms?', per: 2 },
+    { n: 6, name: 'Knights', help: '2 points for each of your knights. They stay where they are.', label: 'How many knights?', per: 2 },
+    { n: 7, name: 'Farmers', help: '2 points for each of your farmers. They stay where they are.', label: 'How many farmers?', per: 2 },
+    { n: 8, name: 'Score & return', help: 'Score one feature with your meeple, as at final scoring, and take it back. Leave at 0 to take a meeple back without scoring.', label: 'Points for that feature' }
+  ];
+
+  let tileEntry = { n: null, value: 0, piece: 'meeple' };
+
+  function tileModalOpen() { return !$('tileModal').classList.contains('hidden'); }
+  function tileDef() { return TILES.find(t => t.n === tileEntry.n); }
+  function tilePoints() {
+    const t = tileDef();
+    return !t || t.none ? 0 : tileEntry.value * (t.per || 1);
+  }
+
+  function openTileModal() {
+    if (!state.tile || state.finalScoring || !exp('messengers')) return;
+    closeScoreModal();
+    tileEntry = { n: null, value: 0, piece: 'meeple' };
+    $('tileInput').value = 0;
+    $('tileModal').classList.remove('hidden');
+    renderTileModal();
+  }
+
+  function closeTileModal() { $('tileModal').classList.add('hidden'); }
+  function pickTile(n) { tileEntry.n = n; tileEntry.value = 0; $('tileInput').value = 0; renderTileModal(); }
+  function setTileValue(v) { tileEntry.value = Math.min(999, Math.max(0, parseInt(v, 10) || 0)); renderTileModal(); }
+  function adjTile(d) { setTileValue(tileEntry.value + d); $('tileInput').value = tileEntry.value; }
+  function setTilePiece(p) { tileEntry.piece = p; renderTileModal(); }
+  function tileMover(pts) { return autoPiece ? pickPiece(pts) : tileEntry.piece; }
+
+  function tileOutcome(p, pts) {
+    const piece = tileMover(pts);
+    const to = p[piece] + pts;
+    let text = pts + ' pts: ' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + ' to ' + to;
+    if (to % 5 === 0) {
+      if (spaceTaken(p.id, piece, to)) text += ' (dark space, but taken: no tile)';
+      else text += state.draws < 2 ? ' (free dark space: second tile)' : ' (dark space, but two tiles already drawn)';
+    }
+    return text;
+  }
+
+  function renderTileModal() {
+    const p = state.tile && state.players.find(x => x.id === state.tile.playerId);
+    if (!p) { closeTileModal(); return; }
+    $('tileWho').textContent = p.name + (state.draws > 1 ? ' · second tile' : '');
+    $('tileList').innerHTML = TILES.map(t =>
+      '<button class="' + (tileEntry.n === t.n ? 'on' : '') + '" onclick="pickTile(' + t.n + ')">' + t.n + '. ' + esc(t.name) + '</button>').join('');
+    const t = tileDef();
+    $('tileDetail').classList.toggle('hidden', !t);
+    if (t) {
+      $('tileHelp').textContent = t.help;
+      $('tileAmount').classList.toggle('hidden', !!t.none);
+      $('tileAmountLabel').textContent = t.label || '';
+    }
+    const pts = tilePoints();
+    const btn = $('tileResolve');
+    btn.classList.toggle('hidden', !t);
+    if (t) btn.textContent = t.none ? 'Take the extra turn' : (pts > 0 ? 'Add ' + pts + ' pts' : 'Done, no points');
+    $('tilePieceWrap').classList.toggle('hidden', autoPiece);
+    $('tileMeeple').classList.toggle('on', tileEntry.piece === 'meeple');
+    $('tileMessenger').classList.toggle('on', tileEntry.piece === 'messenger');
+    const lines = [];
+    if (pts > 0) lines.push('Tile: ' + tileOutcome(p, pts));
+    lines.push('Instead: ' + tileOutcome(p, 2));
+    $('tilePreview').innerHTML = lines.map(esc).join('<br>');
+  }
+
+  function resolveTile(takeTwo) {
+    if (!state.tile) return;
+    const p = state.players.find(x => x.id === state.tile.playerId);
+    const t = tileDef();
+    if (!p || (!takeTwo && !t)) return;
+    const pts = takeTwo ? 2 : tilePoints();
+    const piece = tileMover(pts);
+    closeTileModal();
+    if (pts > 0) {
+      commitScore(p.id, [{ cat: 'message', pts: pts }], piece, true, false);
+      return;
+    }
+    pushHistory();
+    state.tile = null;
+    if (t.none) {
+      // The extra turn is a new turn, so it gets its own Message allowance.
+      state.drew = null;
+      state.draws = 0;
+      log('📜 ' + p.name + ' takes an extra turn (Message tile).');
+    } else {
+      log('📜 ' + p.name + ' resolves "' + t.name + '" for no points.');
+    }
+    saveState();
+    render();
+  }
+
+  function renderTileBanner() {
+    const p = state.tile && state.players.find(x => x.id === state.tile.playerId);
+    if (p && exp('messengers') && !state.finalScoring) {
+      showBanner('bannerMessage', '📜 ' + p.name + ' has a Message tile to resolve (dark space ' + state.tile.space + ').');
+    } else {
+      hideBanner('bannerMessage');
+    }
   }
 
   function askDark(pid, space, piece) {
@@ -775,7 +930,7 @@
     pendingDark = { playerId: pid, space: space, piece: piece, again: again };
     const where = ' landed on dark space ' + space + ' (' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + ' track). ';
     if (again) {
-      $('darkModalText').textContent = p.name + where + 'They have already drawn a Message tile, and only one is drawn per turn. Is this a new turn?';
+      $('darkModalText').textContent = p.name + where + 'They have already drawn a Message tile this turn. Is this a new turn?';
       $('darkYes').textContent = 'Yes, new turn: draw a Message tile';
       $('darkNo').textContent = 'No: same turn or not their turn';
     } else {
@@ -793,22 +948,16 @@
     if (!d) return;
     const p = state.players.find(x => x.id === d.playerId);
     if (!p) return;
-    if (yes) grantMessage(p, d.space);
+    if (yes) grantMessage(p, d.space, false);
     else log('Dark space ' + d.space + ': no Message draw for ' + p.name + (d.again ? ' (already drew this turn, or not their turn).' : " (not their turn)."));
     saveState();
     render();
-    if (yes) preselectMessage(p.id);
-  }
-
-  function dismissMessageBanner() {
-    messagePreset = null;
-    hideBanner('bannerMessage');
+    if (yes) openTileModal();
   }
 
   /* ---------- Score popup (tap a player's card) ---------- */
 
   let entry = { pid: null, digits: '', sign: 1, cat: 'city', piece: 'meeple', split: null };
-  let messagePreset = null;
 
   function entryValue() { return entry.sign * (parseInt(entry.digits, 10) || 0); }
   function scoreModalOpen() { return !$('scoreModal').classList.contains('hidden'); }
@@ -821,8 +970,6 @@
     entry.sign = 1;
     entry.split = null;
     const avail = availableCats();
-    if (messagePreset === pid && avail.indexOf('message') !== -1) entry.cat = 'message';
-    if (messagePreset === pid) messagePreset = null;
     if (avail.indexOf(entry.cat) === -1) entry.cat = avail[0];
     $('scoreModal').classList.remove('hidden');
     renderScoreModal();
@@ -994,8 +1141,9 @@
     hideBanner('bannerRobbery');
 
     const scorer = state.players.find(p => p.id === playerId);
-    // Points from the Message tile they just drew are part of the same turn, so no second tile and no question.
-    const sameTurnMessage = !!state.drew && state.drew === scorer.id && items.some(i => i.cat === 'message');
+    // Are these the points from the Message tile this player is holding?
+    const fromTile = !!state.tile && state.tile.playerId === scorer.id && items.some(i => i.cat === 'message');
+    if (fromTile) state.tile = null;
     const oldScore = scorer[piece];
     const newScore = Math.max(0, oldScore + points);
     const delta = newScore - oldScore;
@@ -1026,15 +1174,23 @@
     log(scorer.name + ' ' + (delta >= 0 ? '+' : '') + delta + ' ' + srcText + ' on ' + pieceLabel + ' (' + oldScore + ' → ' + newScore + ').');
 
     const darkLanding = twoTracks && delta > 0 && newScore % 5 === 0;
-    if (darkLanding && sameTurnMessage) {
-      log('📜 ' + scorer.name + ' landed on Dark Space ' + newScore + ' from a Message tile. Only one Message tile is drawn per turn, so no extra draw.');
+    const taken = darkLanding && spaceTaken(scorer.id, piece, newScore);
+    let ask = false, second = false;
+    if (taken) {
+      log('📜 Dark space ' + newScore + ' is already occupied: no Message tile for ' + scorer.name + '.');
+    } else if (darkLanding && fromTile) {
+      if (state.draws < 2) second = true;
+      else log('📜 ' + scorer.name + ' reached dark space ' + newScore + ', but has already drawn two Message tiles this turn.');
+    } else if (darkLanding) {
+      ask = true;
     }
+    if (second) grantMessage(scorer, newScore, true);
 
-    messagePreset = null;
     saveState();
     render();
 
-    if (darkLanding && !sameTurnMessage) askDark(scorer.id, newScore, piece);
+    if (second) openTileModal();
+    else if (ask) askDark(scorer.id, newScore, piece);
   }
 
   /* ---------- Queue several scores from one turn, then move one piece ---------- */
@@ -1786,6 +1942,7 @@
     $('phaseNotice').classList.toggle('hidden', !state.finalScoring);
     $('expPickerGame').innerHTML = expPickerHTML();
 
+    renderTileBanner();
     if (scoreModalOpen()) renderScoreModal();
     else renderQueue();
 
@@ -1802,6 +1959,7 @@
     if (e.key === 'Escape' && !$('msgModal').classList.contains('hidden')) { closeMsg(false); return; }
     if (e.key === 'Escape' && !$('helper').classList.contains('hidden')) { closeHelper(); return; }
     if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
+    else if (e.key === 'Escape' && tileModalOpen() && $('msgModal').classList.contains('hidden')) closeTileModal();
   });
 
   render();
