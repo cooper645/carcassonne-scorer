@@ -222,6 +222,9 @@
   .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .tile-grid button { background: var(--bg); border: 2px solid var(--border); font-size: 0.82rem; padding: 9px 6px; text-align: left; }
   .tile-grid button.on { border-color: var(--accent); background: rgba(59,130,246,0.2); }
+  .tile-drawn { border: 2px solid var(--dark-space); border-radius: 8px; padding: 12px; margin-bottom: 10px; text-align: center; }
+  .tile-drawn small { display: block; color: var(--muted); }
+  .tile-drawn b { font-size: 1.2rem; }
   .tile-help { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); }
   #tileInput { width: 90px; text-align: center; font-size: 1.3rem; }
 </style>
@@ -266,6 +269,13 @@
     <div id="setupPlayerList" style="margin-bottom:18px; display:flex; flex-wrap:wrap; gap:8px;"></div>
     <h3 style="font-size:0.95rem; color:var(--muted); margin:0 0 8px;">2. Expansions in this game</h3>
     <div id="expPickerSetup"></div>
+    <div class="sm-sec deck-wrap">
+          <div class="sm-sec-title">Message tiles</div>
+          <div class="seg">
+            <button class="deck-app" onclick="setAppDeck(true)">App shuffles &amp; draws</button>
+            <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
+          </div>
+        </div>
     <button onclick="startGame()" style="background:var(--success); width:100%; padding:10px; margin-top:6px;">Start Game</button>
   </div>
 
@@ -273,6 +283,13 @@
     <div id="expPanel" class="setup-box hidden">
       <h3 style="margin:0 0 10px; font-size:1rem;">Expansions in this game</h3>
       <div id="expPickerGame"></div>
+      <div class="sm-sec deck-wrap">
+          <div class="sm-sec-title">Message tiles</div>
+          <div class="seg">
+            <button class="deck-app" onclick="setAppDeck(true)">App shuffles &amp; draws</button>
+            <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
+          </div>
+        </div>
     </div>
 
     <div id="phaseNotice" class="hidden" style="background:rgba(16,185,129,0.15); border:1px solid var(--success); padding:10px 14px; border-radius:8px; margin-bottom:14px; color:#6ee7b7; font-size:0.9rem;">
@@ -428,7 +445,15 @@
           <div class="sm-title"><span id="tileTitle">📜 Message tile</span><small id="tileWho"></small></div>
           <button class="secondary sm-x" onclick="closeTileModal()" aria-label="Resolve later">✕</button>
         </div>
-        <div class="sm-sec"><div class="sm-sec-title">Which tile was drawn?</div><div id="tileList" class="tile-grid"></div></div>
+        <div class="sm-sec deck-wrap">
+          <div class="sm-sec-title">Message tiles</div>
+          <div class="seg">
+            <button class="deck-app" onclick="setAppDeck(true)">App shuffles &amp; draws</button>
+            <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
+          </div>
+        </div>
+        <div id="tileDrawn" class="tile-drawn hidden"><small>You drew</small><b id="tileDrawnName"></b></div>
+        <div id="tilePick" class="sm-sec"><div class="sm-sec-title">Which tile was drawn?</div><div id="tileList" class="tile-grid"></div></div>
         <div id="tileDetail" class="hidden">
           <p id="tileHelp" class="tile-help"></p>
           <div id="tileAmount" class="trk" style="margin-bottom:10px;">
@@ -558,7 +583,7 @@
   /* ---------- State ---------- */
 
   function freshState() {
-    return { started: false, finalScoring: false, drew: null, draws: 0, tile: null, queue: emptyQueue(), expansions: {}, players: [], logs: [] };
+    return { started: false, finalScoring: false, drew: null, draws: 0, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
   }
 
   let state = freshState();
@@ -602,6 +627,7 @@
     if (typeof s.drew !== 'string') s.drew = null;
     if (typeof s.draws !== 'number') s.draws = s.drew ? 1 : 0;
     if (!s.tile || typeof s.tile.playerId !== 'string') s.tile = null;
+    if (!Array.isArray(s.deck) || s.deck.length !== 8) s.deck = [];
     if (!s.queue || !Array.isArray(s.queue.items)) s.queue = emptyQueue();
     return s;
   }
@@ -692,6 +718,7 @@
     state.drew = null;
     state.draws = 0;
     state.tile = null;
+    state.deck = shuffledDeck();
     $('logDetails').open = false;
     const on =EXPANSIONS.filter(e => exp(e.id)).map(e => e.name);
     log('Game started with ' + state.players.map(p => p.name).join(', ') + '.');
@@ -808,12 +835,58 @@
 
   /* ---------- Message tiles ---------- */
 
+  // The app can stand in for the physical stack: shuffled once per game, drawn from the top, returned to the bottom.
+  let appDeck = false;
+  try { appDeck = localStorage.getItem('carcassonne_mr_appdeck') === '1'; } catch (e) {}
+
+  function shuffledDeck() {
+    const d = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  function drawFromDeck() {
+    if (!appDeck || !state.tile || state.tile.n) return;
+    if (!state.deck.length) state.deck = shuffledDeck();
+    const n = state.deck.shift();
+    state.deck.push(n);
+    state.tile.n = n;
+    const p = state.players.find(x => x.id === state.tile.playerId);
+    log('📜 ' + (p ? p.name : '') + ' draws "' + TILES[n - 1].name + '".');
+  }
+
+  function setAppDeck(on) {
+    appDeck = !!on;
+    try { localStorage.setItem('carcassonne_mr_appdeck', appDeck ? '1' : '0'); } catch (e) {}
+    drawFromDeck();
+    if (tileModalOpen()) {
+      tileEntry.n = appDeck && state.tile ? state.tile.n : null;
+      tileEntry.value = 0;
+      $('tileInput').value = 0;
+    }
+    saveState();
+    render();
+    if (tileModalOpen()) renderTileModal();
+  }
+
+  function renderDeckSwitch() {
+    document.querySelectorAll('.deck-wrap').forEach(w => {
+      w.classList.toggle('hidden', !exp('messengers'));
+      w.querySelector('.deck-app').classList.toggle('on', appDeck);
+      w.querySelector('.deck-own').classList.toggle('on', !appDeck);
+    });
+  }
+
   // A turn allows one Message tile, plus a second if the first tile's points reach another free dark space.
   function grantMessage(p, space, second) {
     state.draws = second ? 2 : 1;
     state.drew = p.id;
     state.tile = { playerId: p.id, space: space };
     log('📜 ' + p.name + ' draws a ' + (second ? 'second ' : '') + 'Message tile (dark space ' + space + ').');
+    drawFromDeck();
   }
 
   // A space is taken if any other piece is on it, including the player's own other piece.
@@ -846,7 +919,8 @@
   function openTileModal() {
     if (!state.tile || state.finalScoring || !exp('messengers')) return;
     closeScoreModal();
-    tileEntry = { n: null, value: 0, piece: 'meeple' };
+    if (appDeck && !state.tile.n) { drawFromDeck(); saveState(); render(); }
+    tileEntry = { n: appDeck ? state.tile.n : null, value: 0, piece: 'meeple' };
     $('tileInput').value = 0;
     $('tileModal').classList.remove('hidden');
     renderTileModal();
@@ -877,6 +951,10 @@
     $('tileList').innerHTML = TILES.map(t =>
       '<button class="' + (tileEntry.n === t.n ? 'on' : '') + '" onclick="pickTile(' + t.n + ')">' + t.n + '. ' + esc(t.name) + '</button>').join('');
     const t = tileDef();
+    const drawn = appDeck && !!t;
+    $('tilePick').classList.toggle('hidden', drawn);
+    $('tileDrawn').classList.toggle('hidden', !drawn);
+    if (drawn) $('tileDrawnName').textContent = t.n + '. ' + t.name;
     $('tileDetail').classList.toggle('hidden', !t);
     if (t) {
       $('tileHelp').textContent = t.help;
@@ -1925,6 +2003,7 @@
   function render() {
     const setupView = $('setupView');
     const gameView = $('gameView');
+    renderDeckSwitch();
 
     if (!state.started) {
       setupView.classList.remove('hidden');
