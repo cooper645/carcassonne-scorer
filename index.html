@@ -283,13 +283,6 @@
     <div id="expPanel" class="setup-box hidden">
       <h3 style="margin:0 0 10px; font-size:1rem;">Expansions in this game</h3>
       <div id="expPickerGame"></div>
-      <div class="sm-sec deck-wrap">
-          <div class="sm-sec-title">Message tiles</div>
-          <div class="seg">
-            <button class="deck-app" onclick="setAppDeck(true)">App shuffles &amp; draws</button>
-            <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
-          </div>
-        </div>
     </div>
 
     <div id="phaseNotice" class="hidden" style="background:rgba(16,185,129,0.15); border:1px solid var(--success); padding:10px 14px; border-radius:8px; margin-bottom:14px; color:#6ee7b7; font-size:0.9rem;">
@@ -444,13 +437,6 @@
         <div class="sm-head">
           <div class="sm-title"><span id="tileTitle">📜 Message tile</span><small id="tileWho"></small></div>
           <button class="secondary sm-x" onclick="closeTileModal()" aria-label="Resolve later">✕</button>
-        </div>
-        <div class="sm-sec deck-wrap">
-          <div class="sm-sec-title">Message tiles</div>
-          <div class="seg">
-            <button class="deck-app" onclick="setAppDeck(true)">App shuffles &amp; draws</button>
-            <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
-          </div>
         </div>
         <div id="tileDrawn" class="tile-drawn hidden"><small>You drew</small><b id="tileDrawnName"></b></div>
         <div id="tilePick" class="sm-sec"><div class="sm-sec-title">Which tile was drawn?</div><div id="tileList" class="tile-grid"></div></div>
@@ -861,15 +847,8 @@
   function setAppDeck(on) {
     appDeck = !!on;
     try { localStorage.setItem('carcassonne_mr_appdeck', appDeck ? '1' : '0'); } catch (e) {}
-    drawFromDeck();
-    if (tileModalOpen()) {
-      tileEntry.n = appDeck && state.tile ? state.tile.n : null;
-      tileEntry.value = 0;
-      $('tileInput').value = 0;
-    }
     saveState();
     render();
-    if (tileModalOpen()) renderTileModal();
   }
 
   function renderDeckSwitch() {
@@ -963,8 +942,11 @@
     }
     const pts = tilePoints();
     const btn = $('tileResolve');
-    btn.classList.toggle('hidden', !t);
-    if (t) btn.textContent = t.none ? 'Take the extra turn' : (pts > 0 ? 'Add ' + pts + ' pts' : 'Done, no points');
+    // A tile that scores nothing can't be resolved, so only the 2 points remain. Tile 8 may still just return a meeple.
+    const canResolve = !!t && (t.none || pts > 0 || t.n === 8);
+    btn.classList.toggle('hidden', !canResolve);
+    if (canResolve) btn.textContent = t.none ? 'Take the extra turn' : (pts > 0 ? 'Add ' + pts + ' pts' : 'Take meeple back, no score');
+    $('tileTwo').textContent = t && !t.none && pts === 0 ? "Can't resolve it: take 2 points" : 'Take 2 points instead';
     $('tilePieceWrap').classList.toggle('hidden', autoPiece);
     $('tileMeeple').classList.toggle('on', tileEntry.piece === 'meeple');
     $('tileMessenger').classList.toggle('on', tileEntry.piece === 'messenger');
@@ -980,6 +962,7 @@
     const t = tileDef();
     if (!p || (!takeTwo && !t)) return;
     const pts = takeTwo ? 2 : tilePoints();
+    if (!takeTwo && pts === 0 && !t.none && t.n !== 8) return;
     const piece = tileMover(pts);
     closeTileModal();
     if (pts > 0) {
