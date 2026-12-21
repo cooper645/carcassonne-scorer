@@ -342,7 +342,7 @@
             <button id="smMeeple" onclick="setPiece('meeple')">Meeple</button>
             <button id="smMessenger" onclick="setPiece('messenger')">Messenger</button>
           </div>
-          <label id="autoPieceWrap" class="auto-label" style="margin-top:8px;" title="Messenger moves when you score 5, 10, 15 and so on. Everything else moves the Meeple.">
+          <label id="autoPieceWrap" class="auto-label" style="margin-top:8px;" title="Moves whichever piece reaches a free dark space. Otherwise the Messenger moves on 5, 10, 15 and so on, and the Meeple for everything else.">
             <input type="checkbox" id="autoPiece" onchange="setAutoPiece(this.checked)"> Auto-pick piece
           </label>
         </div>
@@ -775,8 +775,16 @@
   try { autoPiece = localStorage.getItem('carcassonne_mr_autopiece') === '1'; } catch (e) {}
 
   // Messenger only moves when the points scored are a multiple of 5 (so it always sits on a dark space). Everything else moves the Meeple.
-  function pickPiece(points) {
-    return (points > 0 && points % 5 === 0) ? 'messenger' : 'meeple';
+  // A piece that would reach a free dark space wins, as that is what earns a Message tile.
+  // Otherwise (both or neither) a multiple of 5 moves the Messenger and anything else the Meeple.
+  function pickPiece(playerId, points) {
+    const byDefault = (points > 0 && points % 5 === 0) ? 'messenger' : 'meeple';
+    const p = state.players.find(x => x.id === playerId);
+    if (!p || points <= 0) return byDefault;
+    const earns = k => (p[k] + points) % 5 === 0 && !spaceTaken(p.id, k, p[k] + points);
+    const meeple = earns('meeple'), messenger = earns('messenger');
+    if (meeple === messenger) return byDefault;
+    return meeple ? 'meeple' : 'messenger';
   }
 
   function setAutoPiece(on) {
@@ -792,9 +800,9 @@
     if (!on) return;
     const pts = entryValue();
     if (pts === 0) {
-      el.innerHTML = 'Auto-pick: scoring <strong>5, 10, 15…</strong> moves the Messenger. Anything else moves the Meeple.';
+      el.innerHTML = 'Auto-pick: moves whichever piece reaches a <strong>free dark space</strong>.';
     } else {
-      el.innerHTML = 'Auto-pick: <strong>' + (pickPiece(pts) === 'messenger' ? 'Messenger' : 'Meeple') + '</strong> will move.';
+      el.innerHTML = 'Auto-pick: <strong>' + (pickPiece(entry.pid, pts) === 'messenger' ? 'Messenger' : 'Meeple') + '</strong> will move.';
     }
   }
 
@@ -849,7 +857,7 @@
   function setTileValue(v) { tileEntry.value = Math.min(999, Math.max(0, parseInt(v, 10) || 0)); renderTileModal(); }
   function adjTile(d) { setTileValue(tileEntry.value + d); $('tileInput').value = tileEntry.value; }
   function setTilePiece(p) { tileEntry.piece = p; renderTileModal(); }
-  function tileMover(pts) { return autoPiece ? pickPiece(pts) : tileEntry.piece; }
+  function tileMover(pts) { return autoPiece ? pickPiece(state.tile.playerId, pts) : tileEntry.piece; }
 
   function tileOutcome(p, pts) {
     const piece = tileMover(pts);
@@ -1120,7 +1128,7 @@
   function applyScore() {
     const points = entryValue();
     const twoTracks = exp('messengers') && !state.finalScoring;
-    const piece = !twoTracks ? 'meeple' : (autoPiece ? pickPiece(points) : entry.piece);
+    const piece = !twoTracks ? 'meeple' : (autoPiece ? pickPiece(entry.pid, points) : entry.piece);
     if (!entry.pid || points === 0) return;
     if (points < 0 && !negativeOk(entry.cat)) {
       notify('Negative points are only allowed for the Magician/Witch or Other source.');
@@ -1228,7 +1236,7 @@
   }
 
   function queuePiece(total) {
-    return autoPiece ? pickPiece(total) : entry.piece;
+    return autoPiece ? pickPiece(state.queue.playerId, total) : entry.piece;
   }
 
   function applyQueue() {
