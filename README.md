@@ -130,7 +130,7 @@ carcassonne-scorer/
 
 - Game data and board calibration live in your browser's local storage, so they are not shared between devices. Everyone should watch one screen.
 - Scoring rules are based on the Big Box rulebook (C3 edition) and may differ slightly from older versions. Robbers are played as a house rule, as described above.
-- **Official rules:** if a ruling needs checking during play, the publisher hosts the Big Box rulebook on its [Carcassonne Big Box page](https://www.hans-im-glueck.de/en/game/carcassonne-big-box-3/) (also linked in the app footer). The rulebook is the publisher's copyright, so it is not included in this repository. The copy they host may be an older edition than yours.
+- **Official rules:** if a ruling needs checking during play, the publisher hosts the [Big Box rulebook (PDF)](https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf) this scorer's Message tiles and trade goods follow (also linked in the app footer). The rulebook is the publisher's copyright, so it is not included in this repository. Other editions differ, so check it matches the one in your box.
 
 > [!WARNING]
 > Clearing your browser's site data will delete active games and wipe your saved board calibration.
