@@ -8,6 +8,8 @@
 ## Features
 
 - **Pick your expansions** at setup (or change them mid-game _{not recommended though}_), and the scoring and tracking adapt.
+- **Road board:** a winding road of all 50 spaces, with pieces that walk to their new space and a small number for later laps.
+- **Fits your screen:** player cards grow to fill a phone, tablet or laptop. In landscape on bigger screens, the cards and board sit side by side.
 - **Photo scoring board:** your own `board.jpg` with meeple, messenger and robber tokens drawn on top, plus a one-time 50-space calibration. This can be hidden to make using this on smaller screens easier.
 - **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Tap ▾ on a player card for the breakdown as you play, and a full results table appears at Final Scoring.
 - **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn, Pig, Mage and Witch modifiers.
@@ -45,7 +47,7 @@
 ## How to use
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
-2. First time only: open the **⋯** menu, click **Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
+2. The road board needs no setup. To use a photo of your own board instead: open the **⋯** menu, click **Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
 3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on the popup's second tab as they are collected. The popup stays open so you can change several things at once.
 5. Use **Place Robber** on the second tab of the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
@@ -76,7 +78,7 @@ You're welcome to fork this repo and run your own copy, or simply pull this and 
 4. Replace `board.jpg` with a top-down photo of **your own** scoring board (keep the file name `board.jpg`). Use **Add file → Upload files** and drag it in.
 5. Open your site, start a game, open the **⋯** menu and click **Calibrate photo board** to mark the 50 spaces on your photo.
 
-If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in drawn board.
+If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in road board.
 
 > [!IMPORTANT]
 > When uploading your own scoring board photo, you must keep the exact file name `board.jpg`. Please only upload images you have the right to use.

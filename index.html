@@ -126,28 +126,8 @@
   .results tr.win td { background: var(--amber-tint); }
 
   /* ---------- Drawn board ---------- */
-  .board {
-    display: grid;
-    grid-template-columns: repeat(15, minmax(0, 1fr));
-    grid-template-rows: repeat(12, minmax(0, 1fr));
-    gap: 2px;
-    aspect-ratio: 15 / 12;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 6px;
-    margin-bottom: 20px;
-  }
-  .cell { position: relative; background: var(--cell); border-radius: 4px; min-width: 0; min-height: 0; overflow: hidden; }
-  .cell.dark { background: var(--cell-dark); box-shadow: inset 0 0 0 1px var(--dark-space); }
-  .cell.start { box-shadow: inset 0 0 0 2px var(--success); }
-  .cn { position: absolute; top: 1px; left: 2px; font-size: clamp(6px, 1.2vw, 10px); color: var(--muted); line-height: 1; pointer-events: none; }
-  .cell.dark .cn { color: var(--amber-text); font-weight: 700; }
-  .toks { position: absolute; inset: 0; padding-top: clamp(6px, 1.3vw, 11px); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
-  .tok { display: block; width: clamp(9px, 2.3vw, 22px); height: clamp(9px, 2.3vw, 22px); margin: -1px; filter: drop-shadow(0 0 1px #fff); }
+  .tok { display: inline-block; }
   .tok svg { width: 100%; height: 100%; display: block; }
-  .board-center { grid-column: 2 / 15; grid-row: 2 / 12; background: var(--bg); border-radius: 8px; padding: 10px 14px; overflow: auto; font-size: clamp(9px, 1.7vw, 14px); }
-  .board-center h4 { margin: 0 0 6px; font-size: 1.05em; }
   .legend-keys { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); margin-bottom: 8px; align-items: center; }
   .legend-keys span { display: inline-flex; align-items: center; gap: 4px; }
   .legend-keys .tok { filter: none; margin: 0; width: 1.4em; height: 1.4em; }
@@ -266,19 +246,19 @@
   .pc-top { display: flex; align-items: center; gap: 8px; }
   .pc-top .player-name { flex: 1; min-width: 0; }
   .pc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .total-badge { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-  .pc-more { background: transparent; color: var(--muted); padding: 0; width: 44px; height: 44px; margin: -6px -8px -6px 0; font-size: 1.1rem; }
-  .pc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .pc-track { background: var(--bg); border: 1px solid transparent; border-radius: 6px; padding: 4px 9px; font-size: 0.85rem; color: var(--muted); }
-  .pc-track b { color: var(--text); font-size: 1rem; margin-left: 2px; }
+  .total-badge { font-size: 1.6em; font-variant-numeric: tabular-nums; }
+  .pc-more { background: transparent; color: var(--muted); padding: 0; width: max(44px, 2.4em); height: max(44px, 2.2em); margin: -6px -8px -6px 0; font-size: 1.1em; }
+  .pc-row { display: flex; flex-wrap: wrap; gap: 0.375em; margin-top: 0.375em; }
+  .pc-track { background: var(--bg); border: 1px solid transparent; border-radius: 6px; padding: 0.3em 0.6em; font-size: 0.85em; color: var(--muted); }
+  .pc-track b { color: var(--text); font-size: 1.18em; margin-left: 2px; }
   .pc-track.dark { border-color: var(--dark-space); }
   .pc-track.dark b { color: var(--amber-text); }
-  .pc-bits { gap: 4px 14px; font-size: 0.9rem; }
+  .pc-bits { gap: 0.25em 0.95em; font-size: 0.9em; }
   .pc-robbing { color: var(--red-text); }
   .pc-detail { margin-top: 8px; border-top: 1px solid var(--border); }
   .pc-detail small { color: var(--muted); }
   /* Points just scored: briefly takes the meeple's place on the colour band, clear of the name and total. */
-  .gain { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--pc); color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000; pointer-events: none; opacity: 0; animation: gain 2.5s ease-out; }
+  .gain { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--pc); color: #fff; font-size: 1.15em; font-weight: 800; letter-spacing: -0.03em; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000; pointer-events: none; opacity: 0; animation: gain 2.5s ease-out; }
   @keyframes gain { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
   .toast { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 45; display: none; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); background: var(--toast); border: 1px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 16px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
   .toast.show { display: flex; }
@@ -317,6 +297,9 @@
   h1 { font-size: 1.75rem; color: var(--page-text); display: flex; align-items: center; gap: 8px; }
   h2, h3 { font-size: 1.25rem !important; color: var(--text) !important; }
   .player-name { font-size: 1.4rem; line-height: 1.15; }
+  .pc-top .player-name { font-size: 1.4em; }
+  .player-card { font-size: calc(16px * var(--s, 1)); }
+  .robber-tag { font-size: 0.8em; }
   .sm-title { font-size: 1.45rem; line-height: 1.1; }
   .sm-title small { font-family: system-ui, -apple-system, sans-serif; }
   .ico { width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -0.22em; flex-shrink: 0; }
@@ -326,9 +309,9 @@
   h1 .ico { --ico-cut: var(--page); color: inherit !important; }
   .tap-note { color: var(--page-muted); }
   .player-card { display: flex; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-  .pc-band { position: relative; width: 46px; flex-shrink: 0; background: var(--pc); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
-  .pc-band .dot { width: 30px; height: 30px; fill: #fff; stroke: rgba(0,0,0,0.75); stroke-width: 1.4; }
-  .pc-main { flex: 1; min-width: 0; padding: 10px 12px; }
+  .pc-band { position: relative; width: 2.9em; flex-shrink: 0; background: var(--pc); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
+  .pc-band .dot { width: 1.9em; height: 1.9em; fill: #fff; stroke: rgba(0,0,0,0.75); stroke-width: 1.4; }
+  .pc-main { flex: 1; min-width: 0; padding: 0.6em 0.75em; }
   .pc-bits > span { display: inline-flex; align-items: center; gap: 5px; }
   .pc-bits { color: var(--muted); } .pc-bits b { color: var(--text); }
   .robber-tag { background: var(--red-tint); color: var(--red-text); --ico-cut: var(--red-tint); }
@@ -339,8 +322,6 @@
   .legend-row .dot, td .dot { width: 18px; height: 18px; }
   .winner .cup { color: var(--dark-space); font-size: 2.6rem; }
   .winner.done strong { font-size: 2rem; }
-  .cell.dark { box-shadow: inset 0 0 0 1px var(--border); }
-  .cell.dark .cn { color: var(--text); }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .player-card.tappable:focus-visible { outline-color: var(--page-text); }
   @media (max-width: 480px) { header { gap: 6px; } h1 { font-size: 1.2rem; gap: 4px; } .head-btns { gap: 5px; } .head-btns button { padding: 12px 8px; } #btnMenu { min-width: 42px; } }
@@ -366,6 +347,48 @@
   #iconPick [data-i="colour"]:not(.on) .ico { color: #fb923c; }
   [data-look="meadow"] #iconPick [data-i="colour"]:not(.on) .ico { color: #b8480a; }
   #iconPick .on .ico { color: inherit !important; }
+
+  /* ---------- Fit to screen ---------- */
+  .container { max-width: 1500px; }
+  #setupView { max-width: 760px; margin-left: auto; margin-right: auto; }
+  body:not(.wide-game) header { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .play.side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .play.side .grid { margin-bottom: 0; }
+  .play.side { margin-bottom: 16px; }
+  .play.side .board-col { position: sticky; top: 12px; }
+  .board-col { min-width: 0; }
+  .measuring .pc-detail { display: none; }
+  .grid.measuring { align-items: start !important; }
+  .sm-tabs button { padding: 8px 6px; }
+  .src-btn { min-height: 44px; }
+  .sm-sec { margin-bottom: 6px; }
+  @media (min-width: 700px) { .score-modal { max-height: 96vh; max-height: 96dvh; } .score-back { padding: 8px; } }
+  .keypad button { height: clamp(46px, calc((94vh - 441px) / 4), 72px); height: clamp(46px, calc((94dvh - 441px) / 4), 72px); font-size: 1.55rem; }
+
+  /* ---------- Road board ---------- */
+  :root { --grass: #38452a; --tree: #4c5f36; --road: #8d7a5c; --road-edge: #1d1814; --stone: #d9caa6; --stone-text: #2b2417; --stone-dark: #a8580f; --stone-dark-text: #ffffff; --start: #8c3324; }
+  :root[data-look="meadow"] { --grass: #8fae4f; --tree: #56782c; --road: #d9c594; --road-edge: #6f5c37; --stone: #f7f0da; --stone-text: #2b2618; --stone-dark: #8a3f0c; --stone-dark-text: #ffffff; --start: #7d2a1c; }
+  .road-board { background: var(--grass); border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-bottom: 20px; }
+  .rb { display: block; width: 100%; height: auto; margin: 0 auto; }
+  .rb-edge, .rb-road { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .rb-edge { stroke: var(--road-edge); stroke-width: 64; }
+  .rb-road { stroke: var(--road); stroke-width: 56; }
+  .rb-tree { fill: var(--tree); }
+  .rb-stone { fill: var(--stone); stroke: var(--road-edge); stroke-width: 3; }
+  .rb-stone.dark { fill: var(--stone-dark); }
+  .rb-start { fill: var(--start); stroke: var(--road-edge); stroke-width: 3; }
+  .rb-num { font-size: 32px; font-weight: 700; text-anchor: middle; fill: var(--stone-text); }
+  .rb-num.dark { fill: var(--stone-dark-text); }
+  .rb-num.small { font-size: 24px; text-anchor: start; fill: #fff; stroke: #000; stroke-width: 5; paint-order: stroke; stroke-linejoin: round; }
+  .rb-lap { font-size: 28px; font-weight: 700; text-anchor: middle; fill: #fff; stroke: #000; stroke-width: 5; paint-order: stroke; }
+  .rb-piece { pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
+  .rb-lapmark circle { fill: #fff; stroke: #000; stroke-width: 2; }
+  .rb-lapmark text { font-size: 20px; font-weight: 800; text-anchor: middle; fill: #000; }
+  .rb-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; padding: 6px 10px; border-radius: 5px; background: var(--card); color: var(--text); font-size: 0.85rem; }
+  .rb-key span { display: inline-flex; align-items: center; gap: 5px; }
+  .rb-key svg { width: 18px; height: 18px; }
+  .rb-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--stone-dark); }
+  .rb-two { width: 17px; height: 17px; border-radius: 50%; background: #fff; color: #000; border: 1px solid #000; font-size: 0.7rem; display: grid; place-items: center; }
 </style>
 </head>
 <body>
@@ -438,10 +461,13 @@
     <p id="phaseNotice" class="tap-note hidden">Goods, gold and Robber bonuses are in. Tap a card to add fields and unfinished features.</p>
     <p id="tapNote" class="tap-note">Tap a player's card to add points.</p>
     <div id="queueBox" class="queue-box hidden" style="margin:0 0 14px;"></div>
+    <div id="play" class="play">
     <div id="playerGrid" class="grid"></div>
 
+    <div id="boardCol" class="board-col">
     <div class="board-tools">
       <button id="btnHideBoard" class="secondary" onclick="toggleBoardVisible()">Hide board</button>
+      <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Photo board</button>
     </div>
 
     <div id="calibBar" class="calib-bar hidden">
@@ -461,7 +487,9 @@
     <div id="imgError" class="img-error hidden">Couldn't load board.jpg. Make sure the file is in the repo root and named exactly <code>board.jpg</code> (lowercase).</div>
     <div id="photoLegend" class="photo-legend hidden"></div>
 
-    <div id="board" class="board"></div>
+    <div id="board" class="road-board"></div>
+    </div>
+    </div>
 
     <div id="scoreModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeScoreModal()">
       <div id="smPanel" class="modal score-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
@@ -578,7 +606,6 @@
         <button id="btnIcons" class="secondary" onclick="setIcons(icons === 'colour' ? 'plain' : 'colour')"></button>
         <button id="btnAwake" class="secondary" onclick="toggleAwake()"></button>
         <span id="boardExtra" class="board-extra">
-          <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Show drawn board</button>
           <button class="secondary" onclick="startCalibration()">Calibrate photo board</button>
           <button class="secondary" onclick="copySpots()">Copy board positions</button>
         </span>
@@ -789,8 +816,6 @@
   const ROBBER_END_BONUS = 3; // a Robber still on the board at the end scores this for its owner
 
   const TRACK_LEN = 50;
-  const BOARD_W = 15;
-  const BOARD_H = 12;
 
   // Optional: paste the output of "Copy positions" here (replacing null) so every device shares the calibration.
   const BAKED_SPOTS = null;
@@ -871,7 +896,7 @@
 
   let spots = loadSpots();
   let boardHidden = false;
-  try { boardMode = localStorage.getItem('carcassonne_mr_boardmode'); } catch (e) {}
+  try { boardMode = localStorage.getItem('carcassonne_mr_board'); } catch (e) {}
   try { boardHidden = localStorage.getItem('carcassonne_mr_boardhidden') === '1'; } catch (e) {}
 
   function saveState() {
@@ -1946,6 +1971,8 @@
     state.players.forEach(p => {
       const lapsM = Math.floor(p.meeple / TRACK_LEN);
       out.push({
+        key: p.id + ':m',
+        lap: lapsM,
         space: p.meeple % TRACK_LEN,
         svg: meepleSVG(p.color),
         title: p.name + ' Meeple: ' + p.meeple + (lapsM ? ' (lap ' + (lapsM + 1) + ')' : '')
@@ -1953,6 +1980,8 @@
       if (twoTracks) {
         const lapsG = Math.floor(p.messenger / TRACK_LEN);
         out.push({
+          key: p.id + ':g',
+          lap: lapsG,
           space: p.messenger % TRACK_LEN,
           svg: messengerSVG(p.color),
           title: p.name + ' Messenger: ' + p.messenger + (lapsG ? ' (lap ' + (lapsG + 1) + ')' : '')
@@ -1965,6 +1994,8 @@
         const victim = state.players.find(v => v.id === thief.robberTarget.playerId);
         if (!victim) return;
         out.push({
+          key: thief.id + ':r',
+          lap: 0,
           space: victim.meeple % TRACK_LEN,
           svg: robberSVG(thief.color),
           title: thief.name + "'s Robber on " + victim.name + "'s Meeple"
@@ -2003,42 +2034,170 @@
 
   /* ---------- Drawn board ---------- */
 
-  function trackCoords() {
-    const c = [];
-    for (let x = 1; x <= BOARD_W; x++) c.push([x, 1]);
-    for (let y = 2; y <= BOARD_H; y++) c.push([BOARD_W, y]);
-    for (let x = BOARD_W - 1; x >= 1; x--) c.push([x, BOARD_H]);
-    for (let y = BOARD_H - 1; y >= 2; y--) c.push([1, y]);
-    return c;
+
+  // The road winds back and forth so it fills whatever space there is. Pick the number of spaces per row that makes them largest.
+  function roadShape() {
+    const w = $('boardCol').clientWidth || 360;
+    const side = $('play').classList.contains('side');
+    const h = side ? Math.max(260, viewH() - 185) : Math.min(w * 0.95, viewH() * 0.8);
+    let best = { cols: 8, size: 0 };
+    for (let cols = 5; cols <= 17; cols++) {
+      const size = Math.min(w / cols, h / Math.ceil(TRACK_LEN / cols));
+      if (size > best.size) best = { cols, size };
+    }
+    return { cols: best.cols, rows: Math.ceil(TRACK_LEN / best.cols), width: Math.min(w, best.size * best.cols) };
   }
+
+  let lastSpots = {}; // where each piece was drawn last time, so a move can be shown
 
   function renderBoard() {
-    const coords = trackCoords();
-    const cells = coords.map(() => []);
-    collectTokens().forEach(t => {
-      cells[t.space].push('<span class="tok" title="' + esc(t.title) + '">' + t.svg + '</span>');
+    const { cols, rows, width } = roadShape();
+    const at = i => {
+      const r = Math.floor(i / cols), k = i % cols;
+      return [(r % 2 ? cols - 1 - k : k) * 100 + 50, r * 100 + 50];
+    };
+    const here = Array.from({ length: TRACK_LEN }, () => []);
+    collectTokens().forEach(t => here[t.space].push(t));
+
+    const line = Array.from({ length: TRACK_LEN }, (_, i) => at(i).join(' ')).join('L');
+    let h = '<path class="rb-edge" d="M' + line + '"/><path class="rb-road" d="M' + line + '"/>';
+
+    // A few trees on the grass between the rows.
+    for (let r = 1; r < rows; r++) {
+      for (let c = 1; c < cols; c++) {
+        if ((r * 7 + c * 5) % 4 === 0) h += '<g class="rb-tree" transform="translate(' + c * 100 + ' ' + r * 100 + ')"><circle r="13"/><circle cx="-10" cy="7" r="9"/><circle cx="10" cy="8" r="8"/></g>';
+      }
+    }
+
+    for (let i = 0; i < TRACK_LEN; i++) {
+      const [x, y] = at(i);
+      const dark = exp('messengers') && i % 5 === 0;
+      const busy = here[i].length > 0;
+      h += '<g transform="translate(' + x + ' ' + y + ')"><title>Space ' + i + (busy ? ': ' + here[i].map(t => esc(t.title)).join(', ') : '') + '</title>' +
+        (i === 0 ? '<rect class="rb-start" x="-44" y="-44" width="88" height="88" rx="10"/>'
+          : '<circle class="rb-stone' + (dark ? ' dark' : '') + '" r="' + (dark ? 38 : 33) + '"/>') +
+        (busy ? '<text class="rb-num small" x="-45" y="-32">' + i + '</text>'
+          : '<text class="rb-num' + (dark ? ' dark' : '') + '" y="11">' + i + '</text>') + '</g>';
+    }
+
+    // Leftover room after space 49.
+    const spare = cols * rows - TRACK_LEN;
+    if (spare >= 2) {
+      const right = (rows - 1) % 2 === 0;
+      const mid = right ? (cols - spare / 2) * 100 : spare * 50;
+      h += '<text class="rb-lap" x="' + mid + '" y="' + (rows * 100 - 42) + '">back to 0</text>';
+    }
+
+    // Pieces go on top, spread out when they share a space.
+    here.forEach((list, i) => {
+      const n = list.length;
+      if (!n) return;
+      const [x, y] = at(i);
+      const per = Math.ceil(Math.sqrt(n)), lines = Math.ceil(n / per);
+      const size = [0, 70, 54, 40, 32][per] || 100 / per;
+      const step = Math.min(size, 96 / per);
+      list.forEach((t, j) => {
+        const row = Math.floor(j / per), inRow = row === lines - 1 ? n - row * per : per;
+        const px = x + (j % per - (inRow - 1) / 2) * step, py = y + (row - (lines - 1) / 2) * step;
+        h += '<g class="rb-piece" data-key="' + t.key + '" transform="translate(' + px + ' ' + py + ')"><g>' +
+          '<svg x="' + -size / 2 + '" y="' + -size / 2 + '" width="' + size + '" height="' + size + '"' + t.svg.slice(4) +
+          (t.lap ? '<g class="rb-lapmark" transform="translate(' + size * 0.36 + ' ' + -size * 0.36 + ')"><circle r="15"/><text y="6">' + (t.lap + 1) + '</text></g>' : '') +
+          '</g></g>';
+      });
     });
 
-    let html = coords.map((xy, i) => {
-      const cls = 'cell' + (exp('messengers') && i % 5 === 0 ? ' dark' : '') + (i === 0 ? ' start' : '');
-      return '<div class="' + cls + '" style="grid-column:' + xy[0] + ';grid-row:' + xy[1] + ';">' +
-        '<span class="cn">' + i + '</span><div class="toks">' + cells[i].join('') + '</div></div>';
-    }).join('');
-
-    html += '<div class="board-center"><h4>Scoring Track (50 spaces, clockwise from top-left)</h4>' + legendHTML() + '</div>';
-    $('board').innerHTML = html;
+    const keys = '<div class="rb-key"><span>' + meepleSVG('#9aa5b1') + 'Meeple</span>' +
+      (exp('messengers') && !state.finalScoring ? '<span>' + messengerSVG('#9aa5b1') + 'Messenger</span>' : '') +
+      (exp('robbers') ? '<span>' + robberSVG('#9aa5b1') + 'Robber</span>' : '') +
+      (exp('messengers') ? '<span><i class="rb-dot"></i>Dark space</span>' : '') +
+      '<span><b class="rb-two">2</b>Second lap</span></div>';
+    $('board').innerHTML = '<svg class="rb" viewBox="0 0 ' + cols * 100 + ' ' + rows * 100 + '" style="max-width:' + Math.floor(width) + 'px" role="img" aria-label="Scoring road, 50 spaces">' + h + '</svg>' + keys;
+    walkPieces(at);
   }
+
+  // Walk a piece along the road from its old space to its new one.
+  function walkPieces(at) {
+    const now = {};
+    state.players.forEach(p => { now[p.id + ':m'] = p.meeple; now[p.id + ':g'] = p.messenger; });
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Object.keys(now).forEach(key => {
+      const from = lastSpots[key], to = now[key];
+      if (still || from === undefined || from === to || Math.abs(to - from) > 60) return;
+      const el = document.querySelector('.rb-piece[data-key="' + key + '"]');
+      if (!el || !el.animate) return;
+      const [ex, ey] = at(to % TRACK_LEN), dir = to > from ? 1 : -1, frames = [];
+      for (let v = from; ; v += dir) {
+        const [x, y] = at(((v % TRACK_LEN) + TRACK_LEN) % TRACK_LEN);
+        frames.push({ transform: 'translate(' + (x - ex) + 'px,' + (y - ey) + 'px)' });
+        if (v === to) break;
+      }
+      el.parentNode.appendChild(el);
+      el.firstChild.animate(frames, { duration: Math.min(1800, 350 + 130 * frames.length), easing: 'ease-in-out' });
+    });
+    lastSpots = now;
+  }
+
+  /* ---------- Fit the cards to the screen ---------- */
+
+  // Phone browsers change the window height as their toolbars slide away; ignore that so nothing jumps.
+  let fitW = 0, fitH = 0;
+  function viewH() { return fitH || window.innerHeight; }
+  function sizeChanged() {
+    if (window.innerWidth === fitW && Math.abs(window.innerHeight - fitH) < 130) return false;
+    fitW = window.innerWidth;
+    fitH = window.innerHeight;
+    return true;
+  }
+
+  // Big landscape screens show the cards and the board side by side.
+  function fitLayout() {
+    const side = fitW >= 900 && fitW > fitH && !boardHidden && !calibrating;
+    $('play').classList.toggle('side', side);
+    document.body.classList.toggle('wide-game', state.started);
+  }
+
+  // Try each number of columns at the largest size that fits the height, and keep the biggest result.
+  function fitCards() {
+    const grid = $('playerGrid'), n = grid.children.length;
+    if (!n) return;
+    const width = grid.clientWidth, GAP = 10, NARROW = exp('messengers') && !state.finalScoring ? 288 : 236, MIN = fitW < 700 ? 1 : 0.95, MAX = 2.1;
+    const room = viewH() - 84 - ($('play').classList.contains('side') || boardHidden ? 20 : 56);
+    const set = (cols, scale) => {
+      grid.style.setProperty('--s', scale.toFixed(3));
+      grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    };
+    grid.classList.add('measuring'); // leaves out open breakdowns
+    let best = { cols: 1, scale: MIN };
+    for (let cols = 1; cols <= n; cols++) {
+      const widest = Math.min(MAX, (width - GAP * (cols - 1)) / cols / NARROW);
+      if (cols > 1 && widest < MIN) break;
+      let lo = MIN, hi = Math.max(MIN, widest);
+      set(cols, hi);
+      if (grid.offsetHeight <= room) lo = hi;
+      else for (let k = 0; k < 6; k++) {
+        const mid = (lo + hi) / 2;
+        set(cols, mid);
+        if (grid.offsetHeight <= room) lo = mid; else hi = mid;
+      }
+      // If even the smallest size is too tall, more columns means less scrolling.
+      if (lo > best.scale + 0.01 || (lo === MIN && best.scale === MIN)) best = { cols, scale: lo };
+    }
+    grid.classList.remove('measuring');
+    set(best.cols, best.scale);
+    grid.style.alignItems = grid.querySelector('.pc-detail') ? 'start' : 'stretch';
+  }
+
 
   /* ---------- Photo board + calibration ---------- */
 
   function currentMode() {
     if (calibrating) return 'photo';
     if (!spots) return 'drawn';
-    return boardMode === 'drawn' ? 'drawn' : 'photo';
+    return boardMode === 'photo' ? 'photo' : 'drawn';
   }
 
   function saveBoardMode() {
-    try { localStorage.setItem('carcassonne_mr_boardmode', boardMode || ''); } catch (e) {}
+    try { localStorage.setItem('carcassonne_mr_board', boardMode || ''); } catch (e) {}
   }
 
   function toggleBoardMode() {
@@ -2186,17 +2345,26 @@
     hideBtn.disabled = calibrating;
 
     const toggle = $('btnToggleBoard');
-    toggle.textContent = mode === 'photo' ? 'Show drawn board' : 'Show photo board';
+    toggle.textContent = mode === 'photo' ? 'Road board' : 'Photo board';
+    toggle.classList.toggle('hidden', hide);
     toggle.disabled = calibrating;
+
+    const wasSide = $('play').classList.contains('side');
+    fitLayout();
+    if (wasSide !== $('play').classList.contains('side')) fitCards();
 
     if (hide) return;
     if (mode === 'photo') renderPhotoBoard();
     else renderBoard();
   }
 
-  window.addEventListener('resize', () => {
-    if (state.started && currentMode() === 'photo') renderPhotoBoard();
-  });
+  window.addEventListener('resize', () => { if (state.started && sizeChanged()) relayout(); });
+
+  function relayout() {
+    fitLayout();
+    fitCards();
+    renderBoardArea();
+  }
 
   /* ---------- Player cards + results ---------- */
 
@@ -2334,9 +2502,11 @@
     if (scoreModalOpen()) renderScoreModal();
     else renderQueue();
 
-    renderBoardArea();
-
+    sizeChanged();
+    fitLayout();
     $('playerGrid').innerHTML = state.players.map(playerCardHTML).join('');
+    fitCards();
+    renderBoardArea();
     $('results').classList.toggle('hidden', !state.finalScoring);
     if (state.finalScoring) $('results').innerHTML = resultsHTML();
     $('gameLog').innerHTML = state.logs.map(l => '<div>' + esc(l).replace(/📜|🦹|🪙|📦|🏁/gu, m => ic(LOG_ICONS[m])) + '</div>').join('');
