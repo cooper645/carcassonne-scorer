@@ -3,7 +3,26 @@
 > [!NOTE]
 > A web-based score tracker for Carcassonne with the Big Box expansions. It runs entirely in the browser, with no accounts, no backend and no database.
 
-**Live version:** https://cooper645.github.io/carcassonne-scorer/
+## Start here
+
+### 👉 [Open Carcassonne Scorer](https://cooper645.github.io/carcassonne-scorer/)
+
+**That's all you need.** It's free, and there's nothing to download and no account to create. Open the link on the phone, tablet or computer you'll keep score on, and start a game.
+
+To keep it handy, save it to your device:
+
+| Device | How to save it |
+|--------|----------------|
+| **iPhone or iPad** (Safari) | Tap **Share**, then **Add to Home Screen** |
+| **Android** (Chrome) | Tap **⋮**, then **Add to Home screen** or **Install app** |
+| **Computer** | Bookmark the page, or use your browser's **Install** option if it offers one |
+
+Then open it once from the new icon while you're online. After that, it works without a connection too.
+
+> [!TIP]
+> Always open it the same way. A game started in the browser may not show up in the home screen version, or the other way round.
+
+You only need the [hosting](#hosting) or [fork](#fork-and-host-your-own) sections if you want to run your own copy.
 
 ## Features
 
@@ -70,7 +89,7 @@
 
 ## Fork and host your own
 
-You're welcome to fork this repo and run your own copy, or simply pull this and get the latest updates as they occur.
+**Optional:** you don't need this to use the app. You're welcome to fork this repo and run your own copy, or simply pull this and get the latest updates as they occur.
 
 1. Click **Fork** at the top right of this repo.
 2. In your fork, go to **Settings → Pages**, set the source to the `main` branch and `/ (root)` folder, then click **Save**.
@@ -84,6 +103,8 @@ If you don't have a photo, delete `board.jpg` or leave it out and the app uses i
 > When uploading your own scoring board photo, you must keep the exact file name `board.jpg`. Please only upload images you have the right to use.
 
 ## Hosting
+
+**Optional:** only for running your own copy. To just use the app, [open the link](https://cooper645.github.io/carcassonne-scorer/).
 
 ### Option A: GitHub Pages (no server needed)
 
@@ -110,7 +131,7 @@ docker compose up -d --build
 
 ### Using it offline
 
-1. Open the app once while online. The **Rules** popup shows **✓ App saved for offline use** when it is ready.
+1. Open the app once while online, from the home screen icon if you added one. The **Rules** popup shows **✓ App saved for offline use** when it is ready.
 2. To have the rulebook too, open **Rules**, download the PDF from the publisher, then tap **Add rulebook (PDF)** and pick it.
 3. Do this on each device. Clearing the browser's site data removes both.
 
@@ -129,8 +150,8 @@ carcassonne-scorer/
 ├── apple-touch-icon.png       App icon (iPhone / iPad home screen)
 ├── manifest.webmanifest       Lets the site be installed to a home screen or dock
 ├── sw.js                      Saves the app on the device for offline use
-├── almendra-bold.woff2       Lettering for titles and player names
-├── almendra-OFL.txt          Licence for that font
+├── almendra-bold.woff2        Lettering for titles and player names
+├── almendra-OFL.txt           Licence for that font
 ├── Dockerfile                 Builds a small Nginx container serving the app
 ├── docker-compose.yml         Runs the container on port 8085
 ├── LICENSE                    MIT License
