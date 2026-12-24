@@ -16,7 +16,7 @@
 - **Messengers:** separate Meeple and Messenger tracks. When a piece stops on a free dark space, a popup asks whether it is that player's turn and then resolves the Message tile, including a second tile if its points reach another free dark space.
 - **Auto-pick piece (optional, Messengers):** moves whichever piece reaches a free dark space, or turn it off to choose each time.
 - **Keeps the screen on** during a game, where the browser allows it (switch it off in the ⋯ menu).
-- **Two looks:** Meadow (light) and Citadel (dark). It follows your device by default, or pick one with **Look** in the ⋯ menu.
+- **Two looks:** Meadow (light) and Citadel (dark). It follows your device by default, or pick one when setting up a game or with **Look** in the ⋯ menu.
 - **Rules in the app:** a Rules button with a short reference for the expansions in your game, plus room to add your own copy of the rulebook PDF (kept on that device only).
 - **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).

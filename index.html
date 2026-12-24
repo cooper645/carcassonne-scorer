@@ -392,6 +392,13 @@
             <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
           </div>
         </div>
+    <h3 style="margin:14px 0 8px;">3. Look</h3>
+    <div id="lookPick" class="seg" role="group" aria-label="Look">
+      <button data-l="auto" onclick="setLook('auto')">Automatic</button>
+      <button data-l="meadow" onclick="setLook('meadow')">Meadow</button>
+      <button data-l="citadel" onclick="setLook('citadel')">Citadel</button>
+    </div>
+    <p class="book-note" style="margin:6px 0 10px;">Automatic follows your device. You can change this later in the ⋯ menu.</p>
     <button class="go" onclick="startGame()" style="width:100%; padding:14px; margin-top:6px;">Start Game</button>
   </div>
 
@@ -421,7 +428,7 @@
     </div>
 
     <div id="photoBoard" class="photo-board hidden">
-      <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="renderPhotoBoard()" onerror="boardImgError()">
+      <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="window.renderPhotoBoard && renderPhotoBoard()" onerror="window.boardImgError && boardImgError()">
       <div id="photoTokens" class="photo-tokens"></div>
       <div id="calibMarks" class="calib-marks"></div>
       <div id="calibLayer" class="calib-layer" onclick="onCalibClick(event)"></div>
@@ -2321,7 +2328,7 @@
 
   /* ---------- Look ---------- */
 
-  const LOOKS = { auto: 'Match device', meadow: 'Meadow (light)', citadel: 'Citadel (dark)' };
+  const LOOKS = { auto: 'Automatic', meadow: 'Meadow (light)', citadel: 'Citadel (dark)' };
   const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
   let look = 'auto';
   try { look = localStorage.getItem('carcassonne_mr_look') || 'auto'; } catch (e) {}
@@ -2332,6 +2339,10 @@
     document.documentElement.dataset.look = meadow ? 'meadow' : 'citadel';
     document.querySelector('meta[name="theme-color"]').content = meadow ? '#5b7a35' : '#26211d';
     $('btnLook').textContent = 'Look: ' + LOOKS[look];
+    document.querySelectorAll('#lookPick button').forEach(b => {
+      b.classList.toggle('on', b.dataset.l === look);
+      b.setAttribute('aria-pressed', b.dataset.l === look);
+    });
   }
 
   function setLook(l) {
@@ -2523,6 +2534,8 @@
   document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
   if (!state.started) pickFreeColour();
   render();
+  // The photo can finish loading (or fail) before this script runs.
+  if ($('boardImg').complete && !$('boardImg').naturalWidth) boardImgError();
   resumeDark();
 </script>
 </body>
