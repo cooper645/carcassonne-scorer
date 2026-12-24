@@ -323,7 +323,7 @@
   .ico .cut { fill: none; stroke: var(--ico-cut, var(--card)); stroke-width: 1.5; }
   .src-btn .ico, .trk .ico { --ico-cut: var(--bg); }
   .head-btns .ico { --ico-cut: var(--btn); }
-  h1 .ico { --ico-cut: var(--page); }
+  h1 .ico { --ico-cut: var(--page); color: inherit !important; }
   .tap-note { color: var(--page-muted); }
   .player-card { display: flex; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .pc-band { position: relative; width: 46px; flex-shrink: 0; background: var(--pc); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
@@ -345,6 +345,27 @@
   .player-card.tappable:focus-visible { outline-color: var(--page-text); }
   @media (max-width: 480px) { header { gap: 6px; } h1 { font-size: 1.2rem; gap: 4px; } .head-btns { gap: 5px; } .head-btns button { padding: 12px 8px; } #btnMenu { min-width: 42px; } }
   .grid { align-items: start; }
+
+  /* Colour icons (optional): same hues as the points breakdown, shaded for each look. */
+  [data-icons="colour"] .ico-city { color: #fb923c; } [data-icons="colour"][data-look="meadow"] .ico-city { color: #b8480a; }
+  [data-icons="colour"] .ico-road { color: #b9a3fb; } [data-icons="colour"][data-look="meadow"] .ico-road { color: #6b4fc4; }
+  [data-icons="colour"] .ico-field { color: #9ccc3c; } [data-icons="colour"][data-look="meadow"] .ico-field { color: #466f0c; }
+  [data-icons="colour"] .ico-monastery { color: #4fc3f7; } [data-icons="colour"][data-look="meadow"] .ico-monastery { color: #0b6a99; }
+  [data-icons="colour"] .ico-garden { color: #41d6a3; } [data-icons="colour"][data-look="meadow"] .ico-garden { color: #0a7554; }
+  [data-icons="colour"] .ico-message { color: #fcc534; } [data-icons="colour"][data-look="meadow"] .ico-message { color: #8f5d00; }
+  [data-icons="colour"] .ico-goods { color: #f58ac0; } [data-icons="colour"][data-look="meadow"] .ico-goods { color: #b02a72; }
+  [data-icons="colour"] .ico-gold { color: #fad232; } [data-icons="colour"][data-look="meadow"] .ico-gold { color: #8a6500; }
+  [data-icons="colour"] .ico-magic { color: #d09bfd; } [data-icons="colour"][data-look="meadow"] .ico-magic { color: #8536bf; }
+  [data-icons="colour"] .ico-stolen { color: #ff8a78; } [data-icons="colour"][data-look="meadow"] .ico-stolen { color: #a5301f; }
+  [data-icons="colour"] .ico-other { color: #c0b196; } [data-icons="colour"][data-look="meadow"] .ico-other { color: #5c5340; }
+  [data-icons="colour"] .ico-cloth { color: #6db5f2; } [data-icons="colour"][data-look="meadow"] .ico-cloth { color: #2563a8; }
+  [data-icons="colour"] .ico-barrel { color: #d9985a; } [data-icons="colour"][data-look="meadow"] .ico-barrel { color: #85501c; }
+  [data-icons="colour"] .ico-wheat { color: #f0cf5a; } [data-icons="colour"][data-look="meadow"] .ico-wheat { color: #8a6500; }
+  #iconPick .ico { --ico-cut: transparent; }
+  #iconPick [data-i="plain"] .ico { color: inherit; }
+  #iconPick [data-i="colour"]:not(.on) .ico { color: #fb923c; }
+  [data-look="meadow"] #iconPick [data-i="colour"]:not(.on) .ico { color: #b8480a; }
+  #iconPick .on .ico { color: inherit !important; }
 </style>
 </head>
 <body>
@@ -398,7 +419,11 @@
       <button data-l="meadow" onclick="setLook('meadow')">Meadow</button>
       <button data-l="citadel" onclick="setLook('citadel')">Citadel</button>
     </div>
-    <p class="book-note" style="margin:6px 0 10px;">Automatic follows your device. You can change this later in the ⋯ menu.</p>
+    <div id="iconPick" class="seg" role="group" aria-label="Icons" style="margin-top:8px;">
+      <button data-i="plain" onclick="setIcons('plain')"><span data-ic="city"></span> Plain icons</button>
+      <button data-i="colour" onclick="setIcons('colour')"><span data-ic="city"></span> Colour icons</button>
+    </div>
+    <p class="book-note" style="margin:6px 0 10px;">Automatic follows your device. You can change these later in the ⋯ menu.</p>
     <button class="go" onclick="startGame()" style="width:100%; padding:14px; margin-top:6px;">Start Game</button>
   </div>
 
@@ -546,10 +571,11 @@
         <div id="menuTitle" class="sm-title">Menu</div>
         <button class="secondary sm-x" onclick="closeMenu()" aria-label="Close menu">✕</button>
       </div>
-      <div class="menu-list" onclick="if (event.target.closest('button, a') && !event.target.closest('#btnLook')) closeMenu()">
+      <div class="menu-list" onclick="if (event.target.closest('button, a') && !event.target.closest('#btnLook, #btnIcons')) closeMenu()">
         <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">Final Scoring</button>
         <button id="btnExp" class="secondary" onclick="toggleExpPanel()">Expansions in this game</button>
         <button id="btnLook" class="secondary" onclick="nextLook()"></button>
+        <button id="btnIcons" class="secondary" onclick="setIcons(icons === 'colour' ? 'plain' : 'colour')"></button>
         <button id="btnAwake" class="secondary" onclick="toggleAwake()"></button>
         <span id="boardExtra" class="board-extra">
           <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Show drawn board</button>
@@ -735,7 +761,7 @@
     book: '<path d="M2 4c4-1 7-.5 10 1.500C15 3.500 18 3 22 4v15c-4-1-7-.5-10 1.500C9 18.500 6 18 2 19z"/><path class="cut" d="M12 5.500v15"/>',
     abacus: '<path fill-rule="evenodd" d="M2 3h20v18H2zM4.500 5.500v5h15v-5zM4.500 13v5.500h15V13z"/><path d="M7 5h2.500v6H7zM11 5h2.500v6H11zM10.500 12.500H13v6h-2.500zM14.500 12.500H17v6h-2.500z"/>'
   };
-  function ic(name) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
+  function ic(name) { return '<svg class="ico ico-' + name + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
   // Older saved logs hold emoji; draw them with the same icons.
   const LOG_ICONS = { '📜': 'message', '🦹': 'stolen', '🪙': 'gold', '📦': 'goods', '🏁': 'cup' };
 
@@ -2356,6 +2382,25 @@
     setLook(keys[(keys.indexOf(look) + 1) % keys.length]);
   }
 
+  let icons = 'plain';
+  try { if (localStorage.getItem('carcassonne_mr_icons') === 'colour') icons = 'colour'; } catch (e) {}
+
+  function setIcons(i) {
+    icons = i;
+    try { localStorage.setItem('carcassonne_mr_icons', i); } catch (e) {}
+    applyIcons();
+  }
+
+  function applyIcons() {
+    document.documentElement.dataset.icons = icons;
+    $('btnIcons').textContent = 'Icons: ' + (icons === 'colour' ? 'Colour' : 'Plain');
+    document.querySelectorAll('#iconPick button').forEach(b => {
+      b.classList.toggle('on', b.dataset.i === icons);
+      b.setAttribute('aria-pressed', b.dataset.i === icons);
+    });
+  }
+
+  applyIcons();
   prefersLight.addEventListener('change', applyLook);
   applyLook();
 
