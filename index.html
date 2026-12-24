@@ -244,7 +244,7 @@
       <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">🏁 Final Scoring</button>
       <button class="secondary" onclick="openRules()">📜 Rules</button>
       <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 Help</a>
-      <button class="danger" onclick="resetGame()">Reset</button>
+      <button id="btnReset" class="danger" onclick="resetGame()">Reset</button>
     </div>
   </header>
 
@@ -506,6 +506,7 @@
       <textarea id="msgArea" class="hidden" readonly rows="4" style="width:100%; margin-top:10px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font-size:0.8rem;" onfocus="this.select()"></textarea>
       <div class="btn-col">
         <button id="msgOk" onclick="closeMsg(true)">OK</button>
+        <button id="msgAlt" class="danger hidden" onclick="closeMsg(true, true)"></button>
         <button id="msgCancel" class="secondary" onclick="closeMsg(false)">Cancel</button>
       </div>
     </div>
@@ -524,10 +525,14 @@
   /* ---------- In-app messages (replace alert/confirm, which some browsers and previews block) ---------- */
 
   let msgOk = null;
+  let msgAlt = null;
 
   function showMsg(title, text, opts) {
     opts = opts || {};
     msgOk = opts.onOk || null;
+    msgAlt = opts.onAlt || null;
+    $('msgAlt').classList.toggle('hidden', !msgAlt);
+    $('msgAlt').textContent = opts.altLabel || '';
     $('msgTitle').textContent = title;
     $('msgText').textContent = text;
     $('msgArea').classList.toggle('hidden', opts.area === undefined);
@@ -546,9 +551,9 @@
     showMsg(title, text, { okLabel: okLabel, onOk: onOk, danger: danger });
   }
 
-  function closeMsg(ok) {
-    const fn = msgOk;
-    msgOk = null;
+  function closeMsg(ok, alt) {
+    const fn = alt ? msgAlt : msgOk;
+    msgOk = msgAlt = null;
     $('msgModal').classList.add('hidden');
     if (ok && fn) fn();
   }
@@ -602,7 +607,7 @@
   /* ---------- State ---------- */
 
   function freshState() {
-    return { started: false, finalScoring: false, drew: null, draws: 0, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
+    return { started: false, finalScoring: false, drew: null, draws: 0, ask: null, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
   }
 
   let state = freshState();
@@ -646,6 +651,7 @@
     if (typeof s.drew !== 'string') s.drew = null;
     if (typeof s.draws !== 'number') s.draws = s.drew ? 1 : 0;
     if (!s.tile || typeof s.tile.playerId !== 'string') s.tile = null;
+    if (!s.ask || typeof s.ask.playerId !== 'string') s.ask = null;
     if (!Array.isArray(s.deck) || s.deck.length !== 8) s.deck = [];
     if (!s.queue || !Array.isArray(s.queue.items)) s.queue = emptyQueue();
     return s;
@@ -655,6 +661,7 @@
     const saved = localStorage.getItem('carcassonne_mr_state');
     if (saved) state = normalizeState(JSON.parse(saved));
   } catch (e) { state = freshState(); }
+  historyStack = loadHistory();
 
   function exp(id) { return !!(state.expansions && state.expansions[id]); }
 
@@ -680,10 +687,28 @@
     try { localStorage.setItem('carcassonne_mr_state', JSON.stringify(state)); } catch (e) {}
   }
 
+  // Undo steps are kept in the browser too, so they survive a refresh or the phone closing the app.
+  function loadHistory() {
+    try {
+      const h = JSON.parse(localStorage.getItem('carcassonne_mr_history'));
+      if (state.started && Array.isArray(h)) return h.filter(x => typeof x === 'string').slice(-40);
+    } catch (e) {}
+    return [];
+  }
+
+  function saveHistory() {
+    // If storage is full, keep the most recent steps rather than none.
+    for (let keep = historyStack.length; keep > 0; keep = Math.floor(keep / 2)) {
+      try { localStorage.setItem('carcassonne_mr_history', JSON.stringify(historyStack.slice(-keep))); return; } catch (e) {}
+    }
+    try { localStorage.removeItem('carcassonne_mr_history'); } catch (e) {}
+  }
+
   function pushHistory() {
     historyStack.push(JSON.stringify(state));
     if (historyStack.length > 40) historyStack.shift();
     $('btnUndo').disabled = false;
+    saveHistory();
   }
 
   function undo() {
@@ -692,6 +717,7 @@
     $('btnUndo').disabled = historyStack.length === 0;
     hideBanner('bannerMessage');
     hideBanner('bannerRobbery');
+    saveHistory();
     saveState();
     render();
   }
@@ -700,24 +726,34 @@
 
   /* ---------- Setup ---------- */
 
-  function addPlayer() {
-    const nameInput = $('newPlayerName');
-    const colorInput = $('newPlayerColor');
-    const name = nameInput.value.trim();
-    if (!name) return;
-    state.players.push({
-      id: 'p_' + Date.now() + Math.random().toString(36).slice(2, 5),
+  function newPlayer(name, color) {
+    return {
+      id: 'p_' + Date.now() + Math.random().toString(36).slice(2, 7),
       name,
-      color: colorInput.value,
+      color,
       meeple: 0,
       messenger: 0,
       robberTarget: null,
       cats: emptyCats(),
       goods: { cloth: 0, barrel: 0, wheat: 0 },
       gold: 0
-    });
+    };
+  }
+
+  // Offer the first colour nobody has taken yet.
+  function pickFreeColour() {
+    const free = [...$('newPlayerColor').options].find(o => !state.players.some(p => p.color === o.value));
+    if (free) $('newPlayerColor').value = free.value;
+  }
+
+  function addPlayer() {
+    const nameInput = $('newPlayerName');
+    const colorInput = $('newPlayerColor');
+    const name = nameInput.value.trim();
+    if (!name) return;
+    state.players.push(newPlayer(name, colorInput.value));
     nameInput.value = '';
-    if (colorInput.selectedIndex < colorInput.options.length - 1) colorInput.selectedIndex++;
+    pickFreeColour();
     saveState();
     render();
   }
@@ -747,13 +783,27 @@
   }
 
   function resetGame() {
-    askConfirm('Reset the game?', 'This clears all scores and players. Your board calibration is kept.', 'Reset', doReset, true);
+    if (!state.started) {
+      askConfirm('Clear the setup?', 'This removes the players and expansions you have chosen.', 'Clear', () => newGame(false), true);
+      return;
+    }
+    showMsg('Start a new game?', 'This ends the current game and clears its scores.', {
+      okLabel: '🔁 Play again, same players', onOk: () => newGame(true),
+      altLabel: 'Clear everything', onAlt: () => newGame(false)
+    });
   }
 
-  function doReset() {
-    try { localStorage.removeItem('carcassonne_mr_state'); } catch (e) {}
-    state = freshState();
+  // keep = true goes back to setup with the same players and expansions, ready to start or adjust.
+  function newGame(keep) {
+    const next = freshState();
+    if (keep) {
+      next.expansions = Object.assign({}, state.expansions);
+      next.players = state.players.map(p => newPlayer(p.name, p.color));
+    }
+    state = next;
     historyStack = [];
+    saveHistory();
+    saveState();
     $('btnUndo').disabled = true;
     hideBanner('bannerMessage');
     hideBanner('bannerRobbery');
@@ -761,12 +811,13 @@
     closeScoreModal();
     closeTileModal();
     $('darkModal').classList.add('hidden');
-    pendingDark = null;
     $('expPanel').classList.add('hidden');
     $('logDetails').open = false;
     calibrating = false;
     calibSpots = [];
+    pickFreeColour();
     render();
+    window.scrollTo(0, 0);
   }
 
   /* ---------- Expansions picker ---------- */
@@ -812,7 +863,6 @@
 
   /* ---------- Dark space: ask whether it is their turn ---------- */
 
-  let pendingDark = null;
 
   /* ---------- Auto-pick which piece moves ---------- */
 
@@ -1029,7 +1079,8 @@
     const p = state.players.find(x => x.id === pid);
     if (!p) return;
     const again = state.drew === pid;
-    pendingDark = { playerId: pid, space: space, piece: piece, again: again };
+    state.ask = { playerId: pid, space: space, piece: piece, again: again };
+    saveState();
     const where = ' landed on dark space ' + space + ' (' + (piece === 'messenger' ? 'Messenger' : 'Meeple') + ' track). ';
     if (again) {
       $('darkModalText').textContent = p.name + where + 'They have already drawn a Message tile this turn. Is this a new turn?';
@@ -1044,8 +1095,8 @@
   }
 
   function answerDark(yes) {
-    const d = pendingDark;
-    pendingDark = null;
+    const d = state.ask;
+    state.ask = null;
     $('darkModal').classList.add('hidden');
     if (!d) return;
     const p = state.players.find(x => x.id === d.playerId);
@@ -1055,6 +1106,11 @@
     saveState();
     render();
     if (yes) openTileModal();
+  }
+
+  // Ask again if the app was refreshed or closed before the question was answered.
+  function resumeDark() {
+    if (state.ask && state.started && !state.finalScoring && exp('messengers')) askDark(state.ask.playerId, state.ask.space, state.ask.piece);
   }
 
   /* ---------- Score popup (tap a player's card) ---------- */
@@ -2011,7 +2067,7 @@
         cols.map(k => '<td>' + (r.cats[k] || '–') + '</td>').join('') +
         (showUn ? '<td>' + (r.cats.un || '–') + '</td>' : '') + '</tr>';
     });
-    return h + '</tbody></table>';
+    return h + '</tbody></table>' + (state.finalScoring ? '<button style="width:100%; margin-top:12px;" onclick="resetGame()">🔁 Play again</button>' : '');
   }
 
   /* ---------- Main render ---------- */
@@ -2020,6 +2076,7 @@
     const setupView = $('setupView');
     const gameView = $('gameView');
     renderDeckSwitch();
+    $('btnReset').textContent = state.started ? 'New game' : 'Clear';
 
     if (!state.started) {
       setupView.classList.remove('hidden');
@@ -2200,7 +2257,10 @@
       .catch(() => {});
   }
 
+  $('btnUndo').disabled = historyStack.length === 0;
+  if (!state.started) pickFreeColour();
   render();
+  resumeDark();
 </script>
 </body>
 </html>
