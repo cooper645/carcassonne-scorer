@@ -227,6 +227,11 @@
   .tile-drawn b { font-size: 1.2rem; }
   .tile-help { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); }
   #tileInput { width: 90px; text-align: center; font-size: 1.3rem; }
+  .book-note { color: var(--muted); font-size: 0.85rem; margin: 0; text-align: center; overflow-wrap: anywhere; }
+  .qr { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+  .qr summary { padding: 11px 12px; cursor: pointer; font-weight: 600; }
+  .qr ul { margin: 0; padding: 0 14px 12px 30px; font-size: 0.9rem; line-height: 1.45; }
+  .qr-off summary { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -237,6 +242,7 @@
       <button id="btnUndo" class="secondary" onclick="undo()" disabled>↩ Undo</button>
       <button id="btnExp" class="secondary hidden" onclick="toggleExpPanel()">⚙ Expansions</button>
       <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">🏁 Final Scoring</button>
+      <button class="secondary" onclick="openRules()">📜 Rules</button>
       <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 Help</a>
       <button class="danger" onclick="resetGame()">Reset</button>
     </div>
@@ -465,6 +471,33 @@
         </div>
       </div>
     </div>
+
+  <div id="rulesModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeRules()">
+    <div class="modal score-modal" style="padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="sm-head">
+        <div class="sm-title"><span id="rulesTitle">📜 Rules</span><small id="offlineState"></small></div>
+        <button class="secondary sm-x" onclick="closeRules()" aria-label="Close rules">✕</button>
+      </div>
+      <div class="sm-sec">
+        <div class="sm-sec-title">Full rulebook</div>
+        <div id="bookHave" class="btn-col hidden" style="margin-top:0;">
+          <a id="bookOpen" class="btn-link" target="_blank" rel="noopener" style="text-align:center; background:var(--success);">📖 Open rulebook</a>
+          <small id="bookName" class="book-note"></small>
+          <button class="secondary" onclick="removeRulebook()">Remove from this device</button>
+        </div>
+        <div id="bookNone" class="btn-col" style="margin-top:0;">
+          <p class="book-note">Download the PDF once, then add it here to read it offline. It stays on this device only.</p>
+          <a class="btn-link" style="text-align:center;" href="https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf" target="_blank" rel="noopener">1. Download from the publisher</a>
+          <button onclick="document.getElementById('bookFile').click()">2. Add rulebook (PDF)</button>
+          <input id="bookFile" type="file" accept="application/pdf,.pdf" class="hidden" onchange="addRulebook(this)">
+        </div>
+      </div>
+      <div class="sm-sec">
+        <div class="sm-sec-title">Quick reference</div>
+        <div id="quickRef"></div>
+      </div>
+    </div>
+  </div>
 
   <div id="msgModal" class="modal-back hidden" style="z-index:60;">
     <div id="msgBox" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="msgTitle">
@@ -2028,9 +2061,144 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('msgModal').classList.contains('hidden')) { closeMsg(false); return; }
     if (e.key === 'Escape' && !$('helper').classList.contains('hidden')) { closeHelper(); return; }
+    if (e.key === 'Escape' && !$('rulesModal').classList.contains('hidden')) { closeRules(); return; }
     if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
     else if (e.key === 'Escape' && tileModalOpen() && $('msgModal').classList.contains('hidden')) closeTileModal();
   });
+
+  /* ---------- Rules: quick reference and the player's own copy of the rulebook ---------- */
+
+  // Written for this app from the Big Box rules. id null = always relevant.
+  const QUICK_REF = [
+    { id: null, title: 'Turn order & majority', items: [
+      'Place a tile, then optionally place a meeple, then score anything completed.',
+      'The most meeples on a feature takes all its points. Tied players each get the full points.',
+      'The game ends once the tiles run out; then score everything unfinished and the fields.'] },
+    { id: null, title: 'Roads, cities, monasteries, fields', items: [
+      'Road: 1 point per tile, completed or not.',
+      'City: completed, 2 per tile and 2 per coat of arms. Unfinished, 1 each.',
+      'Monastery: 9 when surrounded. Unfinished, 1 for itself plus 1 per surrounding tile.',
+      'Field: final scoring only, 3 points per completed city it touches.'] },
+    { id: 'abbot', title: 'The Abbot', items: [
+      'A garden scores like a monastery.',
+      'On a turn where you place no meeple, you may take your Abbot back and score its garden or monastery as it stands.'] },
+    { id: 'river', title: 'The River', items: [
+      'Changes the setup only. The source tile counts as two tiles when scoring around it.'] },
+    { id: 'inns', title: 'Inns & Cathedrals', items: [
+      'Road with an inn: 2 per tile if completed, nothing if unfinished.',
+      'City with a cathedral: 3 per tile and coat of arms if completed, nothing if unfinished.',
+      'The large meeple counts as two, both for majority and as farmers.'] },
+    { id: 'traders', title: 'Traders & Builders', items: [
+      'Extending the feature your builder is on earns a second tile that turn (once only).',
+      'Pig: with the majority in its field, each city there is worth 4 instead of 3.',
+      'Whoever completes a city takes its goods.',
+      'Final scoring: 10 points for the most of each of wine, grain and cloth. Ties all score.'] },
+    { id: 'flying', title: 'The Flying Machines', items: [
+      'A meeple that flies to another tile then scores as normal for wherever it lands.'] },
+    { id: 'messengers', title: 'The Messengers', items: [
+      'You have two pieces on the scoreboard. Each score moves one of them.',
+      'On your turn, stopping on 0 or a multiple of 5 with no other piece there draws a message.',
+      'A second tile is possible if the first tile\'s points reach another free dark space.',
+      'Any message can be swapped for 2 points. No messages at final scoring.',
+      '1 shortest road, 2 smallest city, 3 smallest monastery: score it as at final scoring.',
+      '4 extra tile. 5: 2 per coat of arms in your knights\' cities.',
+      '6: 2 per knight. 7: 2 per farmer.',
+      '8: score one of your meeples\' features and take the meeple back.'] },
+    { id: 'ferries', title: 'The Ferries', items: [
+      'A road using a ferry still scores per tile as normal.',
+      'Moving a ferry can reopen a road that was complete.'] },
+    { id: 'gold', title: 'The Gold Mines', items: [
+      'Gold tile: put one ingot on it and one on a neighbouring tile.',
+      'Whoever scores a completed feature takes its ingots. Tied players take turns picking them up.',
+      'Final scoring per ingot: 1-3 held = 1 point, 4-6 = 2, 7-9 = 3, 10 or more = 4.'] },
+    { id: 'magician', title: 'Magician & Witch', items: [
+      'Mage: the city or road scores 1 extra point per tile.',
+      'Witch: the city or road scores half, rounded up, after inn or cathedral bonuses.'] },
+    { id: 'robbers', title: 'The Robbers (as this app plays them)', items: [
+      'House rule: a Robber follows a player and takes half their next score, rounded up.',
+      'A Robber still out at final scoring is worth 3 points to its owner.'] },
+    { id: 'crop', title: 'The Crop Circles', items: [
+      'No points. The player chooses whether everyone may add a meeple to, or must remove one from, the type shown.'] }
+  ];
+
+  function renderQuickRef() {
+    const inGame = state.started;
+    const on = QUICK_REF.filter(r => !r.id || !inGame || exp(r.id));
+    const off = QUICK_REF.filter(r => on.indexOf(r) === -1);
+    const block = (r, cls) => '<details class="qr' + cls + '"><summary>' + esc(r.title) + '</summary><ul>' +
+      r.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></details>';
+    $('quickRef').innerHTML = on.map(r => block(r, '')).join('') +
+      (off.length ? '<div class="sm-sec-title" style="margin-top:10px;">Not in this game</div>' + off.map(r => block(r, ' qr-off')).join('') : '');
+  }
+
+  let bookUrl = null;
+
+  // The rulebook is kept in IndexedDB: it is too big for localStorage.
+  function bookStore(mode, action) {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open('carcassonne_mr_files', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('files');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const tx = db.transaction('files', mode);
+        const req = action(tx.objectStore('files'));
+        tx.oncomplete = () => { db.close(); resolve(req.result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  function showRulebook(book) {
+    if (bookUrl) URL.revokeObjectURL(bookUrl);
+    bookUrl = book ? URL.createObjectURL(book.blob) : null;
+    $('bookHave').classList.toggle('hidden', !book);
+    $('bookNone').classList.toggle('hidden', !!book);
+    if (book) {
+      $('bookOpen').href = bookUrl;
+      $('bookName').textContent = book.name + ' (' + (book.blob.size / 1048576).toFixed(1) + ' MB), saved on this device';
+    }
+  }
+
+  function loadRulebook() {
+    return bookStore('readonly', st => st.get('rulebook')).then(showRulebook).catch(() => showRulebook(null));
+  }
+
+  function addRulebook(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const failed = () => notify('That file could not be saved. Check there is free space and you are not in a private window.');
+    file.slice(0, 5).text().then(head => {
+      if (head !== '%PDF-') { notify('That is not a PDF. Choose the rulebook PDF you downloaded.'); return; }
+      const book = { name: file.name, blob: file.slice(0, file.size, 'application/pdf') };
+      return bookStore('readwrite', st => st.put(book, 'rulebook')).then(() => {
+        // Ask the browser not to clear it when space runs low.
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        showRulebook(book);
+      });
+    }).catch(failed);
+  }
+
+  function removeRulebook() {
+    bookStore('readwrite', st => st.delete('rulebook')).then(() => showRulebook(null)).catch(() => {});
+  }
+
+  function openRules() {
+    renderQuickRef();
+    loadRulebook();
+    $('rulesModal').classList.remove('hidden');
+  }
+
+  function closeRules() { $('rulesModal').classList.add('hidden'); }
+
+  // Offline copy of the app. Browsers only allow this over https (or on localhost).
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => { $('offlineState').textContent = '✓ App saved for offline use'; })
+      .catch(() => {});
+  }
 
   render();
 </script>
