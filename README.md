@@ -3,11 +3,32 @@
 > [!NOTE]
 > A web-based score tracker for Carcassonne with the Big Box expansions. It runs entirely in the browser, with no accounts, no backend and no database.
 
-**Live version:** https://cooper645.github.io/carcassonne-scorer/
+## Start here
+
+### 👉 [Open Carcassonne Scorer](https://cooper645.github.io/carcassonne-scorer/)
+
+**That's all you need.** It's free, and there's nothing to download and no account to create. Open the link on the phone, tablet or computer you'll keep score on, and start a game.
+
+To keep it handy, save it to your device:
+
+| Device | How to save it |
+|--------|----------------|
+| **iPhone or iPad** (Safari) | Tap **Share**, then **Add to Home Screen** |
+| **Android** (Chrome) | Tap **⋮**, then **Add to Home screen** or **Install app** |
+| **Computer** | Bookmark the page, or use your browser's **Install** option if it offers one |
+
+Then open it once from the new icon while you're online. After that, it works without a connection too.
+
+> [!TIP]
+> Always open it the same way. A game started in the browser may not show up in the home screen version, or the other way round.
+
+You only need the [hosting](#hosting) or [fork](#fork-and-host-your-own) sections if you want to run your own copy.
 
 ## Features
 
 - **Pick your expansions** at setup (or change them mid-game _{not recommended though}_), and the scoring and tracking adapt.
+- **Road board:** a winding road of all 50 spaces, with pieces that walk to their new space and a small number for later laps.
+- **Fits your screen:** player cards grow to fill a phone, tablet or laptop. In landscape on bigger screens, the cards and board sit side by side.
 - **Photo scoring board:** your own `board.jpg` with meeple, messenger and robber tokens drawn on top, plus a one-time 50-space calibration. This can be hidden to make using this on smaller screens easier.
 - **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Tap ▾ on a player card for the breakdown as you play, and a full results table appears at Final Scoring.
 - **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn, Pig, Mage and Witch modifiers.
@@ -45,7 +66,7 @@
 ## How to use
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
-2. First time only: open the **⋯** menu, click **Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
+2. The road board needs no setup. To use a photo of your own board instead: open the **⋯** menu, click **Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
 3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on the popup's second tab as they are collected. The popup stays open so you can change several things at once.
 5. Use **Place Robber** on the second tab of the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
@@ -68,7 +89,7 @@
 
 ## Fork and host your own
 
-You're welcome to fork this repo and run your own copy, or simply pull this and get the latest updates as they occur.
+**Optional:** you don't need this to use the app. You're welcome to fork this repo and run your own copy, or simply pull this and get the latest updates as they occur.
 
 1. Click **Fork** at the top right of this repo.
 2. In your fork, go to **Settings → Pages**, set the source to the `main` branch and `/ (root)` folder, then click **Save**.
@@ -76,12 +97,14 @@ You're welcome to fork this repo and run your own copy, or simply pull this and 
 4. Replace `board.jpg` with a top-down photo of **your own** scoring board (keep the file name `board.jpg`). Use **Add file → Upload files** and drag it in.
 5. Open your site, start a game, open the **⋯** menu and click **Calibrate photo board** to mark the 50 spaces on your photo.
 
-If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in drawn board.
+If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in road board.
 
 > [!IMPORTANT]
 > When uploading your own scoring board photo, you must keep the exact file name `board.jpg`. Please only upload images you have the right to use.
 
 ## Hosting
+
+**Optional:** only for running your own copy. To just use the app, [open the link](https://cooper645.github.io/carcassonne-scorer/).
 
 ### Option A: GitHub Pages (no server needed)
 
@@ -108,7 +131,7 @@ docker compose up -d --build
 
 ### Using it offline
 
-1. Open the app once while online. The **Rules** popup shows **✓ App saved for offline use** when it is ready.
+1. Open the app once while online, from the home screen icon if you added one. The **Rules** popup shows **✓ App saved for offline use** when it is ready.
 2. To have the rulebook too, open **Rules**, download the PDF from the publisher, then tap **Add rulebook (PDF)** and pick it.
 3. Do this on each device. Clearing the browser's site data removes both.
 
@@ -127,8 +150,8 @@ carcassonne-scorer/
 ├── apple-touch-icon.png       App icon (iPhone / iPad home screen)
 ├── manifest.webmanifest       Lets the site be installed to a home screen or dock
 ├── sw.js                      Saves the app on the device for offline use
-├── almendra-bold.woff2       Lettering for titles and player names
-├── almendra-OFL.txt          Licence for that font
+├── almendra-bold.woff2        Lettering for titles and player names
+├── almendra-OFL.txt           Licence for that font
 ├── Dockerfile                 Builds a small Nginx container serving the app
 ├── docker-compose.yml         Runs the container on port 8085
 ├── LICENSE                    MIT License
