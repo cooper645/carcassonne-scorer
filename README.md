@@ -9,17 +9,18 @@
 
 - **Pick your expansions** at setup (or change them mid-game _{not recommended though}_), and the scoring and tracking adapt.
 - **Photo scoring board:** your own `board.jpg` with meeple, messenger and robber tokens drawn on top, plus a one-time 50-space calibration. This can be hidden to make using this on smaller screens easier.
-- **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Each player card shows a bar and chips as you play, and a full results table appears at Final Scoring.
+- **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Tap ▾ on a player card for the breakdown as you play, and a full results table appears at Final Scoring.
 - **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn, Pig, Mage and Witch modifiers.
 - **Trade goods:** Cloth, Barrel and Wheat counters, with a 10-point end bonus for whoever holds the most of each (ties all get it).
 - **Gold:** gold bar counter, scored at the end by tier.
 - **Messengers:** separate Meeple and Messenger tracks. When a piece stops on a free dark space, a popup asks whether it is that player's turn and then resolves the Message tile, including a second tile if its points reach another free dark space.
 - **Auto-pick piece (optional, Messengers):** moves whichever piece reaches a free dark space, or turn it off to choose each time.
+- **Keeps the screen on** during a game, where the browser allows it (switch it off in the ⋯ menu).
 - **Rules in the app:** a 📜 Rules button with a short reference for the expansions in your game, plus room to add your own copy of the rulebook PDF (kept on that device only).
 - **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
 - **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
-- **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses and shows the winner.
+- **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses, then announces the winner once you've added the last points.
 - **Play again:** start a new game with the same players, colours and expansions.
 - Undo (up to 40 steps, kept even if you refresh or close the app), a collapsible game log (collapsed by default to save screen space), and automatic saving in your browser.
 
@@ -43,15 +44,15 @@
 ## How to use
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
-2. First time only: click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
-3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **− Deduct** for deductions, or the **Score helper** button at the bottom of the popup, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
-4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons in the same popup as they are collected. The popup stays open so you can change several things at once.
-5. Use **Place Robber** in the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
-6. At the end of the game, click **Final Scoring**. The confirmation lists the bonuses that will be added.
-7. Enter any remaining end-game points (fields, unfinished features), then check the results table.
+2. First time only: open the **⋯** menu, click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
+3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **🧮 Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
+4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on the popup's second tab as they are collected. The popup stays open so you can change several things at once.
+5. Use **Place Robber** on the second tab of the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
+6. At the end of the game, open the **⋯** menu and tap **Final Scoring**. The confirmation lists the bonuses that will be added.
+7. Enter any remaining end-game points (fields, unfinished features), then tap **All points added: show the winner**. Adding more points afterwards reopens the scoring.
 8. **Messengers only:** when a score stops a piece on a free dark space, tap **Yes** if it is that player's turn. In the tile popup, pick the tile drawn (or **Take 2 points instead**) and which piece moves. Close it with ✕ to do it later using **Resolve tile** on the banner.
 9. **Several features in one turn:** enter each feature with **+ Queue** in the popup (for example City 8, then Road 2), then tap **Apply queue** to score them together (with Messengers, one piece moves by the total). A queued score also shows above the player cards so it can't be forgotten. Each feature is still credited to its own source.
-10. **Messengers only, choosing the piece:** tick **Auto-pick piece** to move whichever piece reaches a free dark space. If both or neither would, the Messenger moves on 5, 10, 15 and so on, and the Meeple for everything else. Leave it off to choose yourself each time.
+10. **Messengers only, choosing the piece:** choose **Auto** beside Meeple and Messenger to move whichever piece reaches a free dark space. If both or neither would, the Messenger moves on 5, 10, 15 and so on, and the Meeple for everything else. Tap Meeple or Messenger to choose yourself.
 
 ## Scoring rules used
 
@@ -72,7 +73,7 @@ You're welcome to fork this repo and run your own copy, or simply pull this and 
 2. In your fork, go to **Settings → Pages**, set the source to the `main` branch and `/ (root)` folder, then click **Save**.
 3. After a minute or two your copy is live at `https://YOUR-USERNAME.github.io/carcassonne-scorer/`.
 4. Replace `board.jpg` with a top-down photo of **your own** scoring board (keep the file name `board.jpg`). Use **Add file → Upload files** and drag it in.
-5. Open your site, start a game and click **📍 Calibrate photo board** to mark the 50 spaces on your photo.
+5. Open your site, start a game, open the **⋯** menu and click **📍 Calibrate photo board** to mark the 50 spaces on your photo.
 
 If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in drawn board.
 
@@ -148,4 +149,4 @@ carcassonne-scorer/
 > Clearing your browser's site data will delete active games and wipe your saved board calibration.
 
 > [!TIP]
-> To share a single calibration across multiple devices, click **Copy positions** and paste the output into `BAKED_SPOTS` near the top of the script in `index.html`.
+> To share a single calibration across multiple devices, open the **⋯** menu, click **Copy board positions** and paste the output into `BAKED_SPOTS` near the top of the script in `index.html`.
