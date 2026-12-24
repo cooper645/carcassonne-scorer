@@ -15,6 +15,8 @@
 - **Gold:** gold bar counter, scored at the end by tier.
 - **Messengers:** separate Meeple and Messenger tracks. When a piece stops on a free dark space, a popup asks whether it is that player's turn and then resolves the Message tile, including a second tile if its points reach another free dark space.
 - **Auto-pick piece (optional, Messengers):** moves whichever piece reaches a free dark space, or turn it off to choose each time.
+- **Rules in the app:** a 📜 Rules button with a short reference for the expansions in your game, plus room to add your own copy of the rulebook PDF (kept on that device only).
+- **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
 - **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
 - **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses and shows the winner.
@@ -101,6 +103,14 @@ git pull
 docker compose up -d --build
 ```
 
+### Using it offline
+
+1. Open the app once while online. The **📜 Rules** popup shows **✓ App saved for offline use** when it is ready.
+2. To have the rulebook too, open **📜 Rules**, download the PDF from the publisher, then tap **Add rulebook (PDF)** and pick it.
+3. Do this on each device. Clearing the browser's site data removes both.
+
+Offline mode needs **https** (GitHub Pages is) or `localhost`. A Docker install reached by plain `http://` on your network works as before, but won't open offline until you put it behind https, for example with a reverse proxy.
+
 ## Project structure
 
 ```
@@ -113,6 +123,7 @@ carcassonne-scorer/
 ├── icon-maskable-512.png      App icon (Android adaptive shape)
 ├── apple-touch-icon.png       App icon (iPhone / iPad home screen)
 ├── manifest.webmanifest       Lets the site be installed to a home screen or dock
+├── sw.js                      Saves the app on the device for offline use
 ├── Dockerfile                 Builds a small Nginx container serving the app
 ├── docker-compose.yml         Runs the container on port 8085
 ├── LICENSE                    MIT License
