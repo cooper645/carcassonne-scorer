@@ -1,8 +1,8 @@
 // Keeps a copy of the app on the device so it opens without a connection.
 // Network first, so updates show as soon as you're online; the copy is the fallback.
-const CACHE = 'carc-scorer-v1';
+const CACHE = 'carc-scorer-v2';
 const FILES = ['./', 'index.html', 'board.jpg', 'icon.svg', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'almendra-bold.woff2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE)

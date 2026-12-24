@@ -277,8 +277,9 @@
   .pc-robbing { color: var(--red-text); }
   .pc-detail { margin-top: 8px; border-top: 1px solid var(--border); }
   .pc-detail small { color: var(--muted); }
-  .gain { position: absolute; right: 86px; top: 6px; font-size: 1.3rem; font-weight: 800; color: var(--gain); pointer-events: none; opacity: 0; animation: gain 1.6s ease-out; }
-  @keyframes gain { 0% { opacity: 0; transform: translate(-34px, 8px); } 20%, 70% { opacity: 1; transform: translate(-34px, 0); } 100% { opacity: 0; transform: translate(-34px, -10px); } }
+  /* Points just scored: briefly takes the meeple's place on the colour band, clear of the name and total. */
+  .gain { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--pc); color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000; pointer-events: none; opacity: 0; animation: gain 2.5s ease-out; }
+  @keyframes gain { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
   .toast { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 45; display: none; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); background: var(--toast); border: 1px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 16px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
   .toast.show { display: flex; }
   .toast button { white-space: nowrap; }
@@ -309,7 +310,7 @@
   .winner.done strong { font-size: 1.6rem; }
   .winner .cup { font-size: 2.2rem; line-height: 1.1; }
   .res-btn { width: 100%; margin-top: 12px; }
-  @media (prefers-reduced-motion: reduce) { .gain { animation-duration: 0.01s; } .player-card.tappable { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .player-card.tappable { transition: none; } }
 
   /* ---------- Look ---------- */
   h1, h2, h3, .sm-title, .player-name, .winner strong, .tile-drawn b { font-family: Almendra, Georgia, serif; font-weight: 700; }
@@ -325,7 +326,7 @@
   h1 .ico { --ico-cut: var(--page); }
   .tap-note { color: var(--page-muted); }
   .player-card { display: flex; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-  .pc-band { width: 46px; flex-shrink: 0; background: var(--pc); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
+  .pc-band { position: relative; width: 46px; flex-shrink: 0; background: var(--pc); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
   .pc-band .dot { width: 30px; height: 30px; fill: #fff; stroke: rgba(0,0,0,0.75); stroke-width: 1.4; }
   .pc-main { flex: 1; min-width: 0; padding: 10px 12px; }
   .pc-bits > span { display: inline-flex; align-items: center; gap: 5px; }
@@ -1464,7 +1465,7 @@
     $('toast').classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 6000);
-    const card = document.querySelector('[data-pid="' + p.id + '"]');
+    const card = document.querySelector('[data-pid="' + p.id + '"] .pc-band');
     if (!card) return;
     const tag = document.createElement('span');
     tag.className = 'gain';

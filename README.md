@@ -16,7 +16,8 @@
 - **Messengers:** separate Meeple and Messenger tracks. When a piece stops on a free dark space, a popup asks whether it is that player's turn and then resolves the Message tile, including a second tile if its points reach another free dark space.
 - **Auto-pick piece (optional, Messengers):** moves whichever piece reaches a free dark space, or turn it off to choose each time.
 - **Keeps the screen on** during a game, where the browser allows it (switch it off in the ⋯ menu).
-- **Rules in the app:** a 📜 Rules button with a short reference for the expansions in your game, plus room to add your own copy of the rulebook PDF (kept on that device only).
+- **Two looks:** Meadow (light) and Citadel (dark). It follows your device by default, or pick one with **Look** in the ⋯ menu.
+- **Rules in the app:** a Rules button with a short reference for the expansions in your game, plus room to add your own copy of the rulebook PDF (kept on that device only).
 - **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
 - **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
@@ -44,8 +45,8 @@
 ## How to use
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
-2. First time only: open the **⋯** menu, click **📍 Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
-3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **🧮 Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
+2. First time only: open the **⋯** menu, click **Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
+3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on the popup's second tab as they are collected. The popup stays open so you can change several things at once.
 5. Use **Place Robber** on the second tab of the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
 6. At the end of the game, open the **⋯** menu and tap **Final Scoring**. The confirmation lists the bonuses that will be added.
@@ -73,7 +74,7 @@ You're welcome to fork this repo and run your own copy, or simply pull this and 
 2. In your fork, go to **Settings → Pages**, set the source to the `main` branch and `/ (root)` folder, then click **Save**.
 3. After a minute or two your copy is live at `https://YOUR-USERNAME.github.io/carcassonne-scorer/`.
 4. Replace `board.jpg` with a top-down photo of **your own** scoring board (keep the file name `board.jpg`). Use **Add file → Upload files** and drag it in.
-5. Open your site, start a game, open the **⋯** menu and click **📍 Calibrate photo board** to mark the 50 spaces on your photo.
+5. Open your site, start a game, open the **⋯** menu and click **Calibrate photo board** to mark the 50 spaces on your photo.
 
 If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in drawn board.
 
@@ -107,8 +108,8 @@ docker compose up -d --build
 
 ### Using it offline
 
-1. Open the app once while online. The **📜 Rules** popup shows **✓ App saved for offline use** when it is ready.
-2. To have the rulebook too, open **📜 Rules**, download the PDF from the publisher, then tap **Add rulebook (PDF)** and pick it.
+1. Open the app once while online. The **Rules** popup shows **✓ App saved for offline use** when it is ready.
+2. To have the rulebook too, open **Rules**, download the PDF from the publisher, then tap **Add rulebook (PDF)** and pick it.
 3. Do this on each device. Clearing the browser's site data removes both.
 
 Offline mode needs **https** (GitHub Pages is) or `localhost`. A Docker install reached by plain `http://` on your network works as before, but won't open offline until you put it behind https, for example with a reverse proxy.
@@ -126,6 +127,8 @@ carcassonne-scorer/
 ├── apple-touch-icon.png       App icon (iPhone / iPad home screen)
 ├── manifest.webmanifest       Lets the site be installed to a home screen or dock
 ├── sw.js                      Saves the app on the device for offline use
+├── almendra-bold.woff2       Lettering for titles and player names
+├── almendra-OFL.txt          Licence for that font
 ├── Dockerfile                 Builds a small Nginx container serving the app
 ├── docker-compose.yml         Runs the container on port 8085
 ├── LICENSE                    MIT License
