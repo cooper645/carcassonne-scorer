@@ -62,8 +62,6 @@
   .robber-status { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
   .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .quick-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .quick-btns button { padding: 9px 14px; background: var(--border); font-size: 0.95rem; }
 
   .log { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; max-height: 200px; overflow-y: auto; font-size: 0.85rem; color: var(--muted); }
   .log-wrap { margin-bottom: 16px; }
@@ -232,19 +230,75 @@
   .qr summary { padding: 11px 12px; cursor: pointer; font-weight: 600; }
   .qr ul { margin: 0; padding: 0 14px 12px 30px; font-size: 0.9rem; line-height: 1.45; }
   .qr-off summary { color: var(--muted); }
+
+  /* ---------- Compact layout ---------- */
+  header { flex-wrap: nowrap; }
+  h1 { white-space: nowrap; }
+  .head-btns { display: flex; gap: 6px; }
+  .head-btns button { padding: 11px 12px; white-space: nowrap; }
+  #btnMenu { font-size: 1.2rem; line-height: 1; min-width: 46px; }
+  @media (max-width: 480px) { h1 { font-size: 1.05rem; } .wide { display: none; } body { padding: 12px; } .head-btns button { font-size: 0.92rem; padding: 12px 10px; } }
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
+  .menu-list button, .menu-list a { width: 100%; text-align: left; padding: 13px 14px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .player-card { padding: 10px 12px; }
+  .pc-top { display: flex; align-items: center; gap: 8px; }
+  .pc-top .player-name { flex: 1; min-width: 0; }
+  .pc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .total-badge { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .pc-more { background: transparent; color: var(--muted); padding: 0; width: 44px; height: 44px; margin: -6px -8px -6px 0; font-size: 1.1rem; }
+  .pc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pc-track { background: var(--bg); border: 1px solid transparent; border-radius: 6px; padding: 4px 9px; font-size: 0.85rem; color: var(--muted); }
+  .pc-track b { color: var(--text); font-size: 1rem; margin-left: 2px; }
+  .pc-track.dark { border-color: var(--dark-space); }
+  .pc-track.dark b { color: #fcd34d; }
+  .pc-bits { gap: 4px 14px; font-size: 0.9rem; }
+  .pc-robbing { color: #fca5a5; }
+  .pc-detail { margin-top: 8px; border-top: 1px solid var(--border); }
+  .pc-detail small { color: var(--muted); }
+  .gain { position: absolute; right: 86px; top: 6px; font-size: 1.3rem; font-weight: 800; color: #6ee7b7; pointer-events: none; opacity: 0; animation: gain 1.6s ease-out; }
+  @keyframes gain { 0% { opacity: 0; transform: translate(-34px, 8px); } 20%, 70% { opacity: 1; transform: translate(-34px, 0); } 100% { opacity: 0; transform: translate(-34px, -10px); } }
+  .toast { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 45; display: none; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); background: #0f1217; border: 1px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 16px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+  .toast.show { display: flex; }
+  .toast button { white-space: nowrap; }
+  .score-modal { padding: 10px 12px 0; }
+  .sm-head { margin-bottom: 8px; }
+  .sm-tabs { margin-bottom: 6px; }
+  .sm-tabs button { padding: 9px 6px; font-size: 0.95rem; }
+  .sm-display { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 0 6px; }
+  .sm-display .sign { justify-self: start; }
+  .sm-display .sign button { width: 42px; padding: 8px 0; font-size: 1.2rem; }
+  .sm-display #smHelperBtn { justify-self: end; padding: 11px 12px; font-size: 0.92rem; }
+  .sm-display .val { font-size: 2.1rem; line-height: 1.1; }
+  .keypad { gap: 5px; margin-bottom: 8px; }
+  .keypad button { height: 44px; }
+  .sm-sec { margin-bottom: 8px; }
+  .src-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .src-btn { padding: 4px 1px; font-size: 0.75rem; min-height: 46px; justify-content: center; }
+  .src-btn .ic { font-size: 1.1rem; }
+  #smPiece button { padding: 11px 4px; font-size: 0.92rem; white-space: nowrap; }
+  .sm-foot { padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); margin-top: 0; }
+  .results { overflow: visible; }
+  .table-wrap { overflow-x: auto; }
+  .table-wrap th:first-child, .table-wrap td:first-child { position: sticky; left: 0; background: var(--card); }
+  .winner { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 4px 0 12px; }
+  .winner strong { font-size: 1.3rem; }
+  .winner span { color: var(--muted); }
+  .winner.done { background: rgba(245,158,11,0.14); border: 1px solid var(--dark-space); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .winner.done strong { font-size: 1.6rem; }
+  .winner .cup { font-size: 2.2rem; line-height: 1.1; }
+  .res-btn { width: 100%; margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .gain { animation-duration: 0.01s; } .player-card.tappable { transition: none; } }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>🏰 Carcassonne Scorer <span style="font-size:0.85rem; color:var(--muted); font-weight:normal;">(Big Box)</span></h1>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <h1>🏰 Carcassonne<span class="wide"> Scorer</span></h1>
+    <div class="head-btns">
       <button id="btnUndo" class="secondary" onclick="undo()" disabled>↩ Undo</button>
-      <button id="btnExp" class="secondary hidden" onclick="toggleExpPanel()">⚙ Expansions</button>
-      <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">🏁 Final Scoring</button>
       <button class="secondary" onclick="openRules()">📜 Rules</button>
-      <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 Help</a>
-      <button id="btnReset" class="danger" onclick="resetGame()">Reset</button>
+      <button id="btnMenu" class="secondary" onclick="openMenu()" aria-label="Menu" aria-haspopup="dialog">⋯</button>
     </div>
   </header>
 
@@ -289,23 +343,17 @@
     <div id="expPanel" class="setup-box hidden">
       <h3 style="margin:0 0 10px; font-size:1rem;">Expansions in this game</h3>
       <div id="expPickerGame"></div>
+      <button class="secondary" style="width:100%;" onclick="toggleExpPanel()">Done</button>
     </div>
 
-    <div id="phaseNotice" class="hidden" style="background:rgba(16,185,129,0.15); border:1px solid var(--success); padding:10px 14px; border-radius:8px; margin-bottom:14px; color:#6ee7b7; font-size:0.9rem;">
-      <strong>Final Scoring Mode:</strong> tracks are combined and trade-goods / gold bonuses have been added. Enter any remaining end-game points (fields, unfinished features) with the right source. Dark-space draws are off; Robbers still trigger if attached.
-    </div>
-
-    <p class="tap-note">👆 Tap a player's card to add points, trade goods, gold or a Robber.</p>
+    <div id="results" class="results"></div>
+    <p id="phaseNotice" class="tap-note hidden">Goods, gold and Robber bonuses are in. Tap a card to add fields and unfinished features.</p>
+    <p id="tapNote" class="tap-note">👆 Tap a player's card to add points.</p>
     <div id="queueBox" class="queue-box hidden" style="margin:0 0 14px;"></div>
     <div id="playerGrid" class="grid"></div>
 
     <div class="board-tools">
       <button id="btnHideBoard" class="secondary" onclick="toggleBoardVisible()">🙈 Hide board</button>
-      <span id="boardExtra" class="board-extra">
-        <button class="secondary" onclick="startCalibration()">📍 Calibrate photo board</button>
-        <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Show drawn board</button>
-        <button class="secondary" onclick="copySpots()">Copy positions</button>
-      </span>
     </div>
 
     <div id="calibBar" class="calib-bar hidden">
@@ -327,8 +375,6 @@
 
     <div id="board" class="board"></div>
 
-    <div id="results" class="results"></div>
-
     <div id="scoreModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeScoreModal()">
       <div id="smPanel" class="modal score-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
         <div class="sm-head">
@@ -336,13 +382,20 @@
           <button class="secondary sm-x" onclick="closeScoreModal()" aria-label="Close">✕</button>
         </div>
         <div id="smWarn"></div>
-        <div class="seg">
-          <button id="smPlus" onclick="setSign(1)">＋ Add</button>
-          <button id="smMinus" class="neg" onclick="setSign(-1)">− Deduct</button>
+        <div id="smTabs" class="seg sm-tabs">
+          <button id="smTabPoints" onclick="setTab('points')">Points</button>
+          <button id="smTabExtras" onclick="setTab('extras')"></button>
         </div>
-        <div class="sm-display"><span class="lbl">Points</span><span id="smValue" class="val">0</span></div>
+        <div id="smPoints">
+        <div class="sm-display">
+          <div class="seg sign">
+            <button id="smPlus" onclick="setSign(1)" aria-label="Add points">＋</button>
+            <button id="smMinus" class="neg" onclick="setSign(-1)" aria-label="Deduct points">−</button>
+          </div>
+          <span id="smValue" class="val">0</span>
+          <button id="smHelperBtn" class="secondary" onclick="openHelper()">🧮 Helper</button>
+        </div>
         <div id="smSplit" class="auto-hint hidden" style="margin:0 0 10px; text-align:center;"></div>
-        <div id="autoHint" class="auto-hint hidden" style="margin:0 0 10px; text-align:center;"></div>
         <div class="keypad">
           <button onclick="pressKey('1')">1</button><button onclick="pressKey('2')">2</button><button onclick="pressKey('3')">3</button>
           <button onclick="pressKey('4')">4</button><button onclick="pressKey('5')">5</button><button onclick="pressKey('6')">6</button>
@@ -351,25 +404,22 @@
           <button onclick="pressKey('0')">0</button>
           <button class="fn" onclick="pressBack()" aria-label="Backspace">⌫</button>
         </div>
-        <div class="sm-sec"><div class="sm-sec-title">Where did the points come from?</div><div id="smSources" class="src-grid"></div></div>
+        <div id="smSources" class="src-grid sm-sec" role="group" aria-label="Where did the points come from?"></div>
         <div id="smPieceWrap" class="sm-sec">
-          <div class="sm-sec-title">Which piece moves?</div>
-          <div id="smPiece" class="seg">
+          <div id="smPiece" class="seg" role="group" aria-label="Which piece moves?">
             <button id="smMeeple" onclick="setPiece('meeple')">Meeple</button>
             <button id="smMessenger" onclick="setPiece('messenger')">Messenger</button>
+            <button id="smAuto" onclick="setAutoPiece(true)" title="Moves whichever piece reaches a free dark space. Otherwise the Messenger moves on 5, 10, 15 and so on, and the Meeple for everything else.">Auto</button>
           </div>
-          <label id="autoPieceWrap" class="auto-label" style="margin-top:8px;" title="Moves whichever piece reaches a free dark space. Otherwise the Messenger moves on 5, 10, 15 and so on, and the Meeple for everything else.">
-            <input type="checkbox" id="autoPiece" onchange="setAutoPiece(this.checked)"> Auto-pick piece
-          </label>
         </div>
         <div id="smQueue"></div>
-        <div id="smTrackWrap" class="sm-sec"><div class="sm-sec-title">Trade goods &amp; gold</div><div id="smTrack"></div></div>
-        <div id="smRobberWrap" class="sm-sec"><div class="sm-sec-title">Robber</div><div id="smRobber"></div></div>
-        <div class="sm-sec">
-          <button class="secondary" style="width:100%;" onclick="openHelper()">🧮 Score helper</button>
+        </div>
+        <div id="smExtras" class="hidden">
+          <div id="smTrackWrap" class="sm-sec"><div id="smTrack"></div></div>
+          <div id="smRobberWrap" class="sm-sec"><div class="sm-sec-title">Robber</div><div id="smRobber"></div></div>
         </div>
         <div class="sm-foot">
-          <button class="secondary" onclick="closeScoreModal()">Close</button>
+          <button id="smDone" class="go hidden" onclick="closeScoreModal()">Done</button>
           <button id="smQueueBtn" class="secondary" onclick="addToQueue()" title="Queue this score, then apply the whole turn together">+ Queue</button>
           <button id="smAdd" class="go" onclick="primaryAction()">Add</button>
         </div>
@@ -427,6 +477,32 @@
     </details>
   </div>
 
+  <div id="menuModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeMenu()">
+    <div class="modal score-modal" style="border-color:var(--border); padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <div class="sm-head">
+        <div id="menuTitle" class="sm-title">Menu</div>
+        <button class="secondary sm-x" onclick="closeMenu()" aria-label="Close menu">✕</button>
+      </div>
+      <div class="menu-list" onclick="if (event.target.closest('button, a')) closeMenu()">
+        <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">🏁 Final Scoring</button>
+        <button id="btnExp" class="secondary" onclick="toggleExpPanel()">⚙ Expansions in this game</button>
+        <button id="btnAwake" class="secondary" onclick="toggleAwake()"></button>
+        <span id="boardExtra" class="board-extra">
+          <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Show drawn board</button>
+          <button class="secondary" onclick="startCalibration()">📍 Calibrate photo board</button>
+          <button class="secondary" onclick="copySpots()">📋 Copy board positions</button>
+        </span>
+        <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 Help</a>
+        <button id="btnReset" class="danger" onclick="resetGame()">New game</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button class="secondary" onclick="undo()">↩ Undo</button>
+  </div>
+
   <div id="darkModal" class="modal-back hidden">
     <div class="modal">
       <h3 style="margin:0 0 8px;">📜 Dark space!</h3>
@@ -462,6 +538,7 @@
           <div id="tilePiece" class="seg">
             <button id="tileMeeple" onclick="setTilePiece('meeple')">Meeple</button>
             <button id="tileMessenger" onclick="setTilePiece('messenger')">Messenger</button>
+            <button id="tileAuto" onclick="setAutoPiece(true); renderTileModal();">Auto</button>
           </div>
         </div>
         <div id="tilePreview" class="auto-hint" style="margin:0 0 10px; text-align:center;"></div>
@@ -607,7 +684,7 @@
   /* ---------- State ---------- */
 
   function freshState() {
-    return { started: false, finalScoring: false, drew: null, draws: 0, ask: null, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
+    return { started: false, finalScoring: false, done: false, drew: null, draws: 0, ask: null, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
   }
 
   let state = freshState();
@@ -708,6 +785,7 @@
     historyStack.push(JSON.stringify(state));
     if (historyStack.length > 40) historyStack.shift();
     $('btnUndo').disabled = false;
+    hideToast(); // its Undo only ever refers to the latest score
     saveHistory();
   }
 
@@ -717,6 +795,7 @@
     $('btnUndo').disabled = historyStack.length === 0;
     hideBanner('bannerMessage');
     hideBanner('bannerRobbery');
+    hideToast();
     saveHistory();
     saveState();
     render();
@@ -815,6 +894,8 @@
     $('logDetails').open = false;
     calibrating = false;
     calibSpots = [];
+    openCards.clear();
+    hideToast();
     pickFreeColour();
     render();
     window.scrollTo(0, 0);
@@ -848,7 +929,9 @@
     render();
   }
 
-  function toggleExpPanel() { $('expPanel').classList.toggle('hidden'); }
+  function toggleExpPanel() {
+    if (!$('expPanel').classList.toggle('hidden')) window.scrollTo(0, 0);
+  }
 
   /* ---------- Scoring ---------- */
 
@@ -888,21 +971,6 @@
     try { localStorage.setItem('carcassonne_mr_autopiece', autoPiece ? '1' : '0'); } catch (e) {}
     render();
   }
-
-  function updateAutoHint() {
-    const el = $('autoHint');
-    const on = autoPiece && exp('messengers') && !state.finalScoring && scoreModalOpen();
-    el.classList.toggle('hidden', !on);
-    if (!on) return;
-    const pts = entryValue();
-    if (pts === 0) {
-      el.innerHTML = 'Auto-pick: moves whichever piece reaches a <strong>free dark space</strong>.';
-    } else {
-      el.innerHTML = 'Auto-pick: <strong>' + (pickPiece(entry.pid, pts) === 'messenger' ? 'Messenger' : 'Meeple') + '</strong> will move.';
-    }
-  }
-
-  /* ---------- Message tiles ---------- */
 
   // The app can stand in for the physical stack: shuffled once per game, drawn from the top, returned to the bottom.
   let appDeck = false;
@@ -992,7 +1060,7 @@
   function pickTile(n) { tileEntry.n = n; tileEntry.value = 0; $('tileInput').value = 0; renderTileModal(); }
   function setTileValue(v) { tileEntry.value = Math.min(999, Math.max(0, parseInt(v, 10) || 0)); renderTileModal(); }
   function adjTile(d) { setTileValue(tileEntry.value + d); $('tileInput').value = tileEntry.value; }
-  function setTilePiece(p) { tileEntry.piece = p; renderTileModal(); }
+  function setTilePiece(p) { tileEntry.piece = p; setAutoPiece(false); renderTileModal(); }
   function tileMover(pts) { return autoPiece ? pickPiece(state.tile.playerId, pts) : tileEntry.piece; }
 
   function tileOutcome(p, pts) {
@@ -1030,9 +1098,9 @@
     btn.classList.toggle('hidden', !canResolve);
     if (canResolve) btn.textContent = t.none ? 'Take the extra turn' : (pts > 0 ? 'Add ' + pts + ' pts' : 'Take meeple back, no score');
     $('tileTwo').textContent = t && !t.none && pts === 0 ? "Can't resolve it: take 2 points" : 'Take 2 points instead';
-    $('tilePieceWrap').classList.toggle('hidden', autoPiece);
-    $('tileMeeple').classList.toggle('on', tileEntry.piece === 'meeple');
-    $('tileMessenger').classList.toggle('on', tileEntry.piece === 'messenger');
+    $('tileMeeple').classList.toggle('on', !autoPiece && tileEntry.piece === 'meeple');
+    $('tileMessenger').classList.toggle('on', !autoPiece && tileEntry.piece === 'messenger');
+    $('tileAuto').classList.toggle('on', autoPiece);
     const lines = [];
     if (pts > 0) lines.push('Tile: ' + tileOutcome(p, pts));
     lines.push('Instead: ' + tileOutcome(p, 2));
@@ -1127,6 +1195,7 @@
     entry.digits = '';
     entry.sign = 1;
     entry.split = null;
+    entry.tab = 'points';
     const avail = availableCats();
     if (avail.indexOf(entry.cat) === -1) entry.cat = avail[0];
     $('scoreModal').classList.remove('hidden');
@@ -1141,6 +1210,12 @@
     entry.digits = '';
     entry.sign = 1;
     entry.split = null;
+  }
+
+  function setTab(tab) {
+    entry.tab = tab;
+    renderScoreModal();
+    $('smPanel').scrollTop = 0;
   }
 
   function setSign(sign) {
@@ -1161,7 +1236,7 @@
 
   function setPiece(piece) {
     entry.piece = piece;
-    renderScoreModal();
+    setAutoPiece(false);
   }
 
   function pressKey(d) {
@@ -1245,10 +1320,11 @@
     if (entry.split) splitEl.innerHTML = 'From the helper: ' + entry.split.map(i => esc(CATS[i.cat].label) + ' <strong>' + (i.pts > 0 && i.cat === 'magic' ? '+' : '') + i.pts + '</strong>').join(' · ');
 
     $('smPieceWrap').classList.toggle('hidden', !twoTracks);
-    $('smPiece').classList.toggle('hidden', autoPiece);
-    $('smMeeple').classList.toggle('on', entry.piece !== 'messenger');
-    $('smMessenger').classList.toggle('on', entry.piece === 'messenger');
-    $('autoPiece').checked = autoPiece;
+    $('smMeeple').classList.toggle('on', !autoPiece && entry.piece !== 'messenger');
+    $('smMessenger').classList.toggle('on', !autoPiece && entry.piece === 'messenger');
+    $('smAuto').classList.toggle('on', autoPiece);
+    const moving = v !== 0 ? v : (queueForEntry() ? state.queue.items.reduce((sum, i) => sum + i.pts, 0) : 0);
+    $('smAuto').textContent = autoPiece && moving !== 0 ? 'Auto: ' + (pickPiece(p.id, moving) === 'messenger' ? 'Messenger' : 'Meeple') : 'Auto';
 
     const track = trackHTML(p);
     $('smTrack').innerHTML = track;
@@ -1256,7 +1332,17 @@
     $('smRobberWrap').classList.toggle('hidden', !exp('robbers'));
     if (exp('robbers')) $('smRobber').innerHTML = robberHTML(p);
 
-    $('smQueueBtn').classList.toggle('hidden', state.finalScoring);
+    const extras = [exp('traders') && 'Goods', exp('gold') && 'Gold', exp('robbers') && 'Robber'].filter(Boolean);
+    const onExtras = extras.length > 0 && entry.tab === 'extras';
+    $('smTabs').classList.toggle('hidden', !extras.length);
+    $('smTabExtras').textContent = extras.join(', ').replace(/, ([^,]*)$/, ' & $1');
+    $('smTabPoints').classList.toggle('on', !onExtras);
+    $('smTabExtras').classList.toggle('on', onExtras);
+    $('smPoints').classList.toggle('hidden', onExtras);
+    $('smExtras').classList.toggle('hidden', !onExtras);
+    $('smDone').classList.toggle('hidden', !onExtras);
+    $('smAdd').classList.toggle('hidden', onExtras);
+    $('smQueueBtn').classList.toggle('hidden', state.finalScoring || onExtras);
     $('smQueueBtn').disabled = v <= 0;
     const add = $('smAdd');
     if (v !== 0) {
@@ -1271,7 +1357,6 @@
     }
 
     if (!$('helper').classList.contains('hidden')) helperRefresh();
-    updateAutoHint();
     renderQueue();
   }
 
@@ -1291,6 +1376,27 @@
   }
 
   // Moves ONE piece by the total of all items, but credits each item to its own source.
+  let toastTimer = null;
+
+  function showScored(p, delta, srcText) {
+    const pts = (delta < 0 ? '−' : '+') + Math.abs(delta);
+    $('toastText').textContent = p.name + ' ' + pts + ' ' + srcText;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 6000);
+    const card = document.querySelector('[data-pid="' + p.id + '"]');
+    if (!card) return;
+    const tag = document.createElement('span');
+    tag.className = 'gain';
+    tag.textContent = pts;
+    card.appendChild(tag);
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $('toast').classList.remove('show');
+  }
+
   function commitScore(playerId, items, piece, twoTracks, fromQueue) {
     const points = items.reduce((sum, i) => sum + i.pts, 0);
 
@@ -1344,8 +1450,10 @@
     }
     if (second) grantMessage(scorer, newScore, true);
 
+    state.done = false;
     saveState();
     render();
+    showScored(scorer, delta, srcText);
 
     if (second) openTileModal();
     else if (ask) askDark(scorer.id, newScore, piece);
@@ -1956,14 +2064,13 @@
     $('board').classList.toggle('hidden', hide || mode !== 'drawn');
     $('photoLegend').classList.toggle('hidden', hide || mode !== 'photo' || calibrating || !spots);
     $('calibBar').classList.toggle('hidden', !calibrating);
-    $('boardExtra').classList.toggle('hidden', hide);
 
     const hideBtn = $('btnHideBoard');
     hideBtn.textContent = hide ? '👁 Show board' : '🙈 Hide board';
     hideBtn.disabled = calibrating;
 
     const toggle = $('btnToggleBoard');
-    toggle.textContent = mode === 'photo' ? 'Show drawn board' : 'Show photo board';
+    toggle.textContent = mode === 'photo' ? '🗺 Show drawn board' : '🗺 Show photo board';
     toggle.disabled = calibrating;
 
     if (hide) return;
@@ -1991,57 +2098,50 @@
     return bar + chips;
   }
 
+  const openCards = new Set();
+
+  function toggleCard(e, pid) {
+    e.stopPropagation();
+    if (!openCards.delete(pid)) openCards.add(pid);
+    render();
+  }
+
   function playerCardHTML(p) {
     const twoTracks = exp('messengers') && !state.finalScoring;
-    const total = playerTotal(p);
-    const robbersOn = piece => exp('robbers')
-      ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id && piece === 'meeple')
-      : [];
-    const robberTags = piece => robbersOn(piece).map(t => '<span class="robber-tag">🦹 ' + esc(t.name) + "'s Robber here</span>").join('');
-    const dark = v => (exp('messengers') && !state.finalScoring && v % 5 === 0) ? '<span class="dark-tag">DARK</span>' : '';
+    const open = openCards.has(p.id);
+    const dark = v => v % 5 === 0 ? ' dark' : '';
+    const track = (label, v) => '<span class="pc-track' + dark(v) + '"' + (dark(v) ? ' title="On a dark space"' : '') + '>' + label + ' <b>' + v + '</b></span>';
 
-    let robberStatusHTML = '';
+    const bits = [];
+    if (exp('traders')) GOODS.forEach(g => bits.push('<span title="' + g.label + '">' + g.icon + ' <b>' + p.goods[g.id] + '</b></span>'));
+    if (exp('gold')) bits.push('<span title="Gold bars">🪙 <b>' + p.gold + '</b></span>');
     if (exp('robbers')) {
-      if (p.robberTarget) {
-        const victim = state.players.find(v => v.id === p.robberTarget.playerId);
-        robberStatusHTML = '<div class="robber-status"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span></div>';
-      } else {
-        robberStatusHTML = '<div class="robber-status"><span style="color:var(--muted);">🦹 Robber in supply</span></div>';
-      }
+      const victim = p.robberTarget && state.players.find(v => v.id === p.robberTarget.playerId);
+      if (victim) bits.push('<span class="pc-robbing">🦹 on ' + esc(victim.name) + '</span>');
     }
+    const thieves = exp('robbers') ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id) : [];
 
-    const meepleLabel = state.finalScoring ? 'Combined Score' : (twoTracks ? 'Meeple Track' : 'Score Track');
-    const meepleRow =
-      '<div class="piece-row"><div class="piece-info">' +
-      '<span class="piece-label">' + meepleLabel + '</span>' +
-      '<div><span class="piece-score">' + p.meeple + '</span>' + dark(p.meeple) + '</div>' +
-      robberTags('meeple') + '</div></div>';
-
-    const messengerRow = !twoTracks ? '' :
-      '<div class="piece-row"><div class="piece-info">' +
-      '<span class="piece-label">Messenger Track</span>' +
-      '<div><span class="piece-score">' + p.messenger + '</span>' + dark(p.messenger) + '</div>' +
-      '</div></div>';
-
-    let goodsRow = '';
-    if (exp('traders')) {
-      goodsRow = '<div class="piece-row"><span class="piece-label">Trade goods</span><div class="readout">' +
-        GOODS.map(g => '<span title="' + g.label + '">' + g.icon + ' <b>' + p.goods[g.id] + '</b></span>').join('') + '</div></div>';
-    }
-
-    let goldRow = '';
-    if (exp('gold')) {
-      goldRow = '<div class="piece-row"><span class="piece-label">🪙 Gold bars <small>(' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at end)</small></span><b>' + p.gold + '</b></div>';
-    }
-
-    return '<div class="player-card tappable" style="border-color:' + p.color + '" role="button" tabindex="0" ' +
+    return '<div class="player-card tappable" data-pid="' + p.id + '" style="border-color:' + p.color + '" role="button" tabindex="0" ' +
       'aria-label="Score for ' + esc(p.name) + '" onclick="openScoreModal(\'' + p.id + '\')" ' +
-      'onkeydown="if (event.key === \'Enter\' || event.key === \' \') { event.preventDefault(); openScoreModal(\'' + p.id + '\'); }">' +
-      '<div class="player-header">' +
-      '<div class="player-name"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + '</div>' +
-      '<div class="total-badge">' + total + '</div></div>' +
-      meepleRow + messengerRow + catBreakdownHTML(p) + goodsRow + goldRow + robberStatusHTML +
-      '<div class="tap-hint">👆 Tap to add points</div></div>';
+      'onkeydown="if (event.target === this && (event.key === \'Enter\' || event.key === \' \')) { event.preventDefault(); openScoreModal(\'' + p.id + '\'); }">' +
+      '<div class="pc-top">' +
+      '<div class="player-name"><span class="dot" style="background:' + p.color + '"></span><span class="pc-name">' + esc(p.name) + '</span></div>' +
+      '<div class="total-badge">' + playerTotal(p) + '</div>' +
+      '<button class="pc-more" onclick="toggleCard(event, \'' + p.id + '\')" aria-expanded="' + open + '" aria-label="Points breakdown for ' + esc(p.name) + '">' + (open ? '▴' : '▾') + '</button></div>' +
+      (twoTracks ? '<div class="pc-row">' + track('Meeple', p.meeple) + track('Messenger', p.messenger) + '</div>' : '') +
+      (bits.length ? '<div class="pc-row pc-bits">' + bits.join('') + '</div>' : '') +
+      thieves.map(t => '<div class="robber-tag">🦹 ' + esc(t.name) + "'s Robber is here</div>").join('') +
+      (open ? '<div class="pc-detail">' + (catBreakdownHTML(p) || '<small>No points yet.</small>') +
+        (exp('gold') ? '<small>Gold: ' + p.gold + ' at ' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at the end</small>' : '') + '</div>' : '') +
+      '</div>';
+  }
+
+  function finishGame() {
+    pushHistory();
+    state.done = true;
+    saveState();
+    render();
+    window.scrollTo(0, 0);
   }
 
   function resultsHTML() {
@@ -2057,17 +2157,25 @@
     const showUn = rows.some(r => r.cats.un !== 0);
     const top = rows.length ? rows[0].total : 0;
 
-    let h = '<h3>' + (state.finalScoring ? '🏆 Results' : 'Points by source') + '</h3><table><thead><tr><th>Player</th><th>Total</th>' +
+    const first = rows.filter(r => r.total === top).map(r => esc(r.p.name));
+    const names = first.length > 1 ? first.slice(0, -1).join(', ') + ' and ' + first[first.length - 1] : first[0];
+    const verb = state.done ? (first.length > 1 ? ' share the win' : ' wins') : (first.length > 1 ? ' are level' : ' is in front');
+
+    let h = '<div class="winner' + (state.done ? ' done' : '') + '">' + (state.done ? '<span class="cup">🏆</span>' : '') +
+      '<strong>' + names + verb + '</strong><span>' + top + ' points</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Player</th><th>Total</th>' +
       cols.map(k => '<th title="' + CATS[k].label + '">' + CATS[k].icon + ' ' + CATS[k].label + '</th>').join('') +
       (showUn ? '<th>Unassigned</th>' : '') + '</tr></thead><tbody>';
     rows.forEach(r => {
       const win = state.finalScoring && r.total === top && top > 0;
-      h += '<tr class="' + (win ? 'win' : '') + '"><td><span class="dot" style="background:' + r.p.color + '"></span> ' + (win ? '🏆 ' : '') + esc(r.p.name) + '</td>' +
+      h += '<tr class="' + (win ? 'win' : '') + '"><td><span class="dot" style="background:' + r.p.color + '"></span> ' + (win && state.done ? '🏆 ' : '') + esc(r.p.name) + '</td>' +
         '<td class="tot">' + r.total + '</td>' +
         cols.map(k => '<td>' + (r.cats[k] || '–') + '</td>').join('') +
         (showUn ? '<td>' + (r.cats.un || '–') + '</td>' : '') + '</tr>';
     });
-    return h + '</tbody></table>' + (state.finalScoring ? '<button style="width:100%; margin-top:12px;" onclick="resetGame()">🔁 Play again</button>' : '');
+    return h + '</tbody></table></div>' + (state.done
+      ? '<button class="res-btn" onclick="resetGame()">🔁 Play again</button>'
+      : '<button class="res-btn" style="background:var(--success);" onclick="finishGame()">All points added: show the winner</button>');
   }
 
   /* ---------- Main render ---------- */
@@ -2076,7 +2184,9 @@
     const setupView = $('setupView');
     const gameView = $('gameView');
     renderDeckSwitch();
-    $('btnReset').textContent = state.started ? 'New game' : 'Clear';
+    $('btnReset').textContent = state.started ? '🔁 New game' : 'Clear setup';
+    ['btnAwake', 'boardExtra'].forEach(id => $(id).classList.toggle('hidden', !state.started));
+    updateAwake();
 
     if (!state.started) {
       setupView.classList.remove('hidden');
@@ -2099,7 +2209,8 @@
     $('btnFinalPhase').classList.remove('hidden');
     $('btnFinalPhase').disabled = state.finalScoring;
     $('btnExp').classList.remove('hidden');
-    $('phaseNotice').classList.toggle('hidden', !state.finalScoring);
+    $('phaseNotice').classList.toggle('hidden', !state.finalScoring || state.done);
+    $('tapNote').classList.toggle('hidden', state.finalScoring || state.players.some(p => playerTotal(p) > 0));
     $('expPickerGame').innerHTML = expPickerHTML();
 
     renderTileBanner();
@@ -2117,11 +2228,49 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('msgModal').classList.contains('hidden')) { closeMsg(false); return; }
+    if (e.key === 'Escape' && !$('menuModal').classList.contains('hidden')) { closeMenu(); return; }
     if (e.key === 'Escape' && !$('helper').classList.contains('hidden')) { closeHelper(); return; }
     if (e.key === 'Escape' && !$('rulesModal').classList.contains('hidden')) { closeRules(); return; }
     if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
     else if (e.key === 'Escape' && tileModalOpen() && $('msgModal').classList.contains('hidden')) closeTileModal();
   });
+
+  /* ---------- Menu ---------- */
+
+  function openMenu() { $('menuModal').classList.remove('hidden'); }
+  function closeMenu() { $('menuModal').classList.add('hidden'); }
+
+  /* ---------- Keep the screen on during a game ---------- */
+
+  const AWAKE_IDLE = 30 * 60 * 1000; // let the screen sleep if nobody has touched it for half an hour
+  let awakeOn = true, wakeLock = null, wakePending = false, lastTouch = Date.now();
+  try { awakeOn = localStorage.getItem('carcassonne_mr_awake') !== '0'; } catch (e) {}
+
+  function updateAwake() {
+    const can = 'wakeLock' in navigator;
+    $('btnAwake').classList.toggle('hidden', !can || !state.started);
+    $('btnAwake').textContent = '💡 Keep screen on: ' + (awakeOn ? 'On' : 'Off');
+    if (!can) return;
+    const want = awakeOn && state.started && document.visibilityState === 'visible' && Date.now() - lastTouch < AWAKE_IDLE;
+    if (!want && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    if (want && !wakeLock && !wakePending) {
+      wakePending = true;
+      navigator.wakeLock.request('screen').then(lock => {
+        wakeLock = lock;
+        lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+      }).catch(() => {}).then(() => { wakePending = false; });
+    }
+  }
+
+  function toggleAwake() {
+    awakeOn = !awakeOn;
+    try { localStorage.setItem('carcassonne_mr_awake', awakeOn ? '1' : '0'); } catch (e) {}
+    updateAwake();
+  }
+
+  document.addEventListener('pointerdown', () => { lastTouch = Date.now(); updateAwake(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lastTouch = Date.now(); updateAwake(); });
+  setInterval(updateAwake, 60000);
 
   /* ---------- Rules: quick reference and the player's own copy of the rulebook ---------- */
 
