@@ -13,43 +13,64 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carcassonne">
 <style>
+  @font-face { font-family: Almendra; src: url(almendra-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+  /* Citadel: warm stone by candlelight */
   :root {
-    --bg: #1e2229;
-    --card: #282d37;
-    --border: #3a4150;
-    --text: #f0f4f8;
-    --muted: #9aa5b1;
-    --accent: #3b82f6;
-    --dark-space: #f59e0b;
-    --robber: #ef4444;
-    --success: #10b981;
+    color-scheme: dark;
+    --page: #26211d; --page-text: #f4e9cf; --page-muted: #b9ab90;
+    --card: #39322b; --bg: #2a241f; --border: #574c40; --line: rgba(244,233,207,0.1);
+    --text: #f4e9cf; --muted: #c0b196;
+    --btn: #51473b; --btn-text: #f4e9cf;
+    --accent: #8fb0c9; --accent-text: #17212a; --sel: rgba(143,176,201,0.2);
+    --success: #e3b04b; --go-text: #241a08;
+    --dark-space: #e3b04b; --amber-text: #f3cf85; --amber-tint: rgba(227,176,75,0.15);
+    --robber: #b8412f; --danger-text: #ffffff; --red-text: #f5ab9d; --red-tint: rgba(184,65,47,0.25);
+    --gain: #f3cf85; --link: #b5d0e4; --outline: #f4e9cf;
+    --cell: #453c33; --cell-dark: #6b4d1a; --toast: #15110e;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+  /* Meadow: limestone tiles on grass */
+  :root[data-look="meadow"] {
+    color-scheme: light;
+    --page: #5b7a35; --page-text: #ffffff; --page-muted: #fafcf4;
+    --card: #f1ecd9; --bg: #e2dbc0; --border: #b7ad8a; --line: rgba(43,38,24,0.14);
+    --text: #2b2618; --muted: #5c5340;
+    --btn: #d3caa9; --btn-text: #2b2618;
+    --accent: #2b5673; --accent-text: #ffffff; --sel: rgba(43,86,115,0.16);
+    --success: #2f5220; --go-text: #ffffff;
+    --dark-space: #a8690a; --amber-text: #6a4103; --amber-tint: #f3dfae;
+    --robber: #a5301f; --danger-text: #ffffff; --red-text: #8c2415; --red-tint: #f0cfc5;
+    --gain: #2f5220; --link: #ffffff; --outline: #2b2618;
+    --cell: #d3caa9; --cell-dark: #c08a2d; --toast: #f1ecd9;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; }
+  button, input, select, textarea { font-family: inherit; }
+  body { margin: 0; padding: 16px; background: var(--page); color: var(--text); }
   .container { max-width: 960px; margin: 0 auto; }
   header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
   h1 { margin: 0; font-size: 1.4rem; }
-  button { background: var(--accent); color: white; border: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem; }
+  button { background: var(--accent); color: var(--accent-text); border: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem; }
   button:hover { opacity: 0.9; }
-  button.secondary { background: var(--border); }
-  button.danger { background: var(--robber); }
-  button.warning { background: var(--dark-space); color: #111; }
+  button.secondary { background: var(--btn); color: var(--btn-text); }
+  button.go { background: var(--success); color: var(--go-text); }
+  button.danger { background: var(--robber); color: var(--danger-text); }
+  button.warning { background: var(--success); color: var(--go-text); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button.mini { padding: 5px 13px; font-size: 1.05rem; line-height: 1.3; background: var(--border); }
   input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 11px 13px; border-radius: 8px; font-size: 1.05rem; }
   input[type=checkbox] { padding: 0; }
 
   .banner { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; display: none; justify-content: space-between; align-items: center; gap: 10px; }
   .banner.show { display: flex; }
-  .banner.message { background: rgba(245, 158, 11, 0.2); border: 1px solid var(--dark-space); color: #fcd34d; }
-  .banner.robbery { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--robber); color: #fca5a5; }
+  .banner.message { background: var(--amber-tint); border: 1px solid var(--dark-space); color: var(--amber-text); }
+  .banner.robbery { background: var(--red-tint); border: 1px solid var(--robber); color: var(--red-text); }
 
   .setup-box, .score-panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .player-card { background: var(--card); border: 2px solid var(--border); border-radius: 10px; padding: 14px; position: relative; }
   .player-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
   .player-name { font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.3); flex-shrink: 0; }
+  .dot { width: 20px; height: 20px; flex-shrink: 0; vertical-align: -4px; stroke: var(--outline); stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
   .total-badge { font-size: 1.3rem; font-weight: 800; }
 
   .piece-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
@@ -71,7 +92,7 @@
   .log-wrap[open] summary::before { content: "▾ "; }
   .log-wrap[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .log-wrap .log { border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
-  .log div { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .log div { padding: 4px 0; border-bottom: 1px solid var(--line); }
   .hidden { display: none !important; }
 
   /* ---------- Expansions picker ---------- */
@@ -99,10 +120,10 @@
   .results { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 20px; overflow-x: auto; }
   .results h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--muted); }
   .results table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
-  .results th, .results td { padding: 6px 8px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.07); white-space: nowrap; }
+  .results th, .results td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .results th:first-child, .results td:first-child { text-align: left; }
   .results td.tot { font-weight: 800; font-size: 1rem; }
-  .results tr.win td { background: rgba(245,158,11,0.12); }
+  .results tr.win td { background: var(--amber-tint); }
 
   /* ---------- Drawn board ---------- */
   .board {
@@ -117,11 +138,11 @@
     padding: 6px;
     margin-bottom: 20px;
   }
-  .cell { position: relative; background: #323947; border-radius: 4px; min-width: 0; min-height: 0; overflow: hidden; }
-  .cell.dark { background: #5a4310; box-shadow: inset 0 0 0 1px var(--dark-space); }
+  .cell { position: relative; background: var(--cell); border-radius: 4px; min-width: 0; min-height: 0; overflow: hidden; }
+  .cell.dark { background: var(--cell-dark); box-shadow: inset 0 0 0 1px var(--dark-space); }
   .cell.start { box-shadow: inset 0 0 0 2px var(--success); }
   .cn { position: absolute; top: 1px; left: 2px; font-size: clamp(6px, 1.2vw, 10px); color: var(--muted); line-height: 1; pointer-events: none; }
-  .cell.dark .cn { color: #fcd34d; font-weight: 700; }
+  .cell.dark .cn { color: var(--amber-text); font-weight: 700; }
   .toks { position: absolute; inset: 0; padding-top: clamp(6px, 1.3vw, 11px); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
   .tok { display: block; width: clamp(9px, 2.3vw, 22px); height: clamp(9px, 2.3vw, 22px); margin: -1px; filter: drop-shadow(0 0 1px #fff); }
   .tok svg { width: 100%; height: 100%; display: block; }
@@ -130,7 +151,7 @@
   .legend-keys { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); margin-bottom: 8px; align-items: center; }
   .legend-keys span { display: inline-flex; align-items: center; gap: 4px; }
   .legend-keys .tok { filter: none; margin: 0; width: 1.4em; height: 1.4em; }
-  .legend-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); flex-wrap: wrap; }
+  .legend-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .legend-row .lap { color: var(--dark-space); font-weight: 700; }
 
   /* ---------- Photo board ---------- */
@@ -141,19 +162,19 @@
   .auto-label input { width: 20px; height: 20px; padding: 0; }
   .auto-hint { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
   .auto-hint strong { color: var(--text); }
-  .queue-box { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-top: 12px; background: rgba(59,130,246,0.12); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+  .queue-box { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-top: 12px; background: var(--sel); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
   .queue-btns { display: flex; gap: 8px; }
   .robber-modal { border-color: var(--robber); }
-  .choice-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); }
+  .choice-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
   .choice-btn small { color: var(--muted); font-weight: 400; }
   .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
   .modal { background: var(--card); border: 2px solid var(--dark-space); border-radius: 12px; padding: 20px; max-width: 420px; width: 100%; }
   .modal .btn-col { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-  a.btn-link { display: inline-block; background: var(--border); color: white; text-decoration: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 1rem; }
+  a.btn-link { display: inline-block; background: var(--btn); color: var(--btn-text); text-decoration: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 1rem; }
   a.btn-link:hover { opacity: 0.9; }
-  footer { margin: 24px 0 8px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-  footer a { color: #93c5fd; }
-  .calib-bar { background: rgba(59,130,246,0.15); border: 1px solid var(--accent); color: #93c5fd; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 0.9rem; }
+  footer { margin: 24px 0 8px; text-align: center; font-size: 0.85rem; color: var(--page-muted); }
+  footer a { color: var(--link); }
+  .calib-bar { background: var(--sel); border: 1px solid var(--accent); color: var(--link); padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 0.9rem; }
   .calib-bar button { padding: 8px 13px; font-size: 0.9rem; }
   .photo-board { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; background: var(--card); }
   .photo-board img { width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
@@ -165,7 +186,7 @@
   .ptok svg { width: 100%; height: 100%; display: block; }
   .cmark { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: rgba(59,130,246,0.9); color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); border: 1px solid #fff; }
   .cmark.first { background: var(--success); }
-  .img-error { padding: 14px; color: #fca5a5; font-size: 0.9rem; }
+  .img-error { padding: 14px; color: var(--red-text); font-size: 0.9rem; }
   .photo-legend { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 20px; font-size: 0.9rem; }
 
   /* ---------- Tap-a-card score popup ---------- */
@@ -189,37 +210,37 @@
   .sm-title .nm { display: flex; align-items: center; gap: 8px; }
   .sm-title small { font-weight: 400; font-size: 0.85rem; color: var(--muted); }
   .sm-x { padding: 8px 14px; flex-shrink: 0; }
-  .sm-warn { background: rgba(239,68,68,0.18); border: 1px solid var(--robber); color: #fca5a5; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.9rem; }
+  .sm-warn { background: var(--red-tint); border: 1px solid var(--robber); color: var(--red-text); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.9rem; }
   .seg { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
   .seg button { flex: 1; background: transparent; color: var(--muted); padding: 10px 8px; border-radius: 8px; }
-  .seg button.on { background: var(--accent); color: #fff; }
-  .seg button.on.neg { background: var(--robber); }
+  .seg button.on { background: var(--accent); color: var(--accent-text); }
+  .seg button.on.neg { background: var(--robber); color: var(--danger-text); }
   .sm-display { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 6px 0 6px; }
   .sm-display .lbl { color: var(--muted); font-size: 0.95rem; }
   .sm-display .val { font-size: 2.3rem; font-weight: 800; min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }
   .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-  .keypad button { background: var(--bg); border: 1px solid var(--border); font-size: 1.4rem; padding: 0; height: 48px; }
+  .keypad button { background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 1.4rem; padding: 0; height: 48px; }
   .keypad button.fn { color: var(--muted); font-size: 1.2rem; }
   .sm-sec { margin-bottom: 14px; }
-  .sm-sec-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .sm-sec-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
   .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
-  .src-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg); border: 2px solid var(--border); padding: 7px 2px; font-size: 0.78rem; }
+  .src-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg); color: var(--text); border: 2px solid var(--border); padding: 7px 2px; font-size: 0.78rem; }
   .src-btn .ic { font-size: 1.35rem; line-height: 1.1; }
-  .src-btn.on { border-color: var(--accent); background: rgba(59,130,246,0.2); }
+  .src-btn.on { border-color: var(--accent); background: var(--sel); }
   .src-btn:disabled { opacity: 0.3; }
   .trk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
   .trk { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
   .trk-name { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
   .trk-ctl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .trk-ctl b { font-size: 1.4rem; min-width: 2ch; text-align: center; }
-  .step { background: var(--border); width: 46px; height: 42px; padding: 0; font-size: 1.4rem; line-height: 1; }
+  .step { background: var(--btn); color: var(--btn-text); width: 46px; height: 42px; padding: 0; font-size: 1.4rem; line-height: 1; }
   .rob-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
   .sm-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); margin-top: 6px; background: var(--card); border-top: 1px solid var(--border); }
   .sm-foot button { padding: 14px 10px; }
   .sm-foot .go { flex: 1; background: var(--success); font-size: 1.1rem; }
   .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .tile-grid button { background: var(--bg); border: 2px solid var(--border); font-size: 0.82rem; padding: 9px 6px; text-align: left; }
-  .tile-grid button.on { border-color: var(--accent); background: rgba(59,130,246,0.2); }
+  .tile-grid button { background: var(--bg); color: var(--text); border: 2px solid var(--border); font-size: 0.82rem; padding: 9px 6px; text-align: left; }
+  .tile-grid button.on { border-color: var(--accent); background: var(--sel); }
   .tile-drawn { border: 2px solid var(--dark-space); border-radius: 8px; padding: 12px; margin-bottom: 10px; text-align: center; }
   .tile-drawn small { display: block; color: var(--muted); }
   .tile-drawn b { font-size: 1.2rem; }
@@ -251,14 +272,15 @@
   .pc-track { background: var(--bg); border: 1px solid transparent; border-radius: 6px; padding: 4px 9px; font-size: 0.85rem; color: var(--muted); }
   .pc-track b { color: var(--text); font-size: 1rem; margin-left: 2px; }
   .pc-track.dark { border-color: var(--dark-space); }
-  .pc-track.dark b { color: #fcd34d; }
+  .pc-track.dark b { color: var(--amber-text); }
   .pc-bits { gap: 4px 14px; font-size: 0.9rem; }
-  .pc-robbing { color: #fca5a5; }
+  .pc-robbing { color: var(--red-text); }
   .pc-detail { margin-top: 8px; border-top: 1px solid var(--border); }
   .pc-detail small { color: var(--muted); }
-  .gain { position: absolute; right: 86px; top: 6px; font-size: 1.3rem; font-weight: 800; color: #6ee7b7; pointer-events: none; opacity: 0; animation: gain 1.6s ease-out; }
-  @keyframes gain { 0% { opacity: 0; transform: translate(-34px, 8px); } 20%, 70% { opacity: 1; transform: translate(-34px, 0); } 100% { opacity: 0; transform: translate(-34px, -10px); } }
-  .toast { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 45; display: none; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); background: #0f1217; border: 1px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 16px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+  /* Points just scored: briefly takes the meeple's place on the colour band, clear of the name and total. */
+  .gain { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--pc); color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000; pointer-events: none; opacity: 0; animation: gain 2.5s ease-out; }
+  @keyframes gain { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
+  .toast { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 45; display: none; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); background: var(--toast); border: 1px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 16px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
   .toast.show { display: flex; }
   .toast button { white-space: nowrap; }
   .score-modal { padding: 10px 12px 0; }
@@ -284,20 +306,54 @@
   .winner { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 4px 0 12px; }
   .winner strong { font-size: 1.3rem; }
   .winner span { color: var(--muted); }
-  .winner.done { background: rgba(245,158,11,0.14); border: 1px solid var(--dark-space); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .winner.done { background: var(--amber-tint); border: 1px solid var(--dark-space); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
   .winner.done strong { font-size: 1.6rem; }
   .winner .cup { font-size: 2.2rem; line-height: 1.1; }
   .res-btn { width: 100%; margin-top: 12px; }
-  @media (prefers-reduced-motion: reduce) { .gain { animation-duration: 0.01s; } .player-card.tappable { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .player-card.tappable { transition: none; } }
+
+  /* ---------- Look ---------- */
+  h1, h2, h3, .sm-title, .player-name, .winner strong, .tile-drawn b { font-family: Almendra, Georgia, serif; font-weight: 700; }
+  h1 { font-size: 1.75rem; color: var(--page-text); display: flex; align-items: center; gap: 8px; }
+  h2, h3 { font-size: 1.25rem !important; color: var(--text) !important; }
+  .player-name { font-size: 1.4rem; line-height: 1.15; }
+  .sm-title { font-size: 1.45rem; line-height: 1.1; }
+  .sm-title small { font-family: system-ui, -apple-system, sans-serif; }
+  .ico { width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -0.22em; flex-shrink: 0; }
+  .ico .cut { fill: none; stroke: var(--ico-cut, var(--card)); stroke-width: 1.5; }
+  .src-btn .ico, .trk .ico { --ico-cut: var(--bg); }
+  .head-btns .ico { --ico-cut: var(--btn); }
+  h1 .ico { --ico-cut: var(--page); }
+  .tap-note { color: var(--page-muted); }
+  .player-card { display: flex; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .pc-band { position: relative; width: 46px; flex-shrink: 0; background: var(--pc); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
+  .pc-band .dot { width: 30px; height: 30px; fill: #fff; stroke: rgba(0,0,0,0.75); stroke-width: 1.4; }
+  .pc-main { flex: 1; min-width: 0; padding: 10px 12px; }
+  .pc-bits > span { display: inline-flex; align-items: center; gap: 5px; }
+  .pc-bits { color: var(--muted); } .pc-bits b { color: var(--text); }
+  .robber-tag { background: var(--red-tint); color: var(--red-text); --ico-cut: var(--red-tint); }
+  .banner { background: var(--card) !important; border-radius: 6px; }
+  .modal { border: 1px solid var(--border); }
+  .score-modal { border-width: 1px; border-top: 7px solid var(--border); }
+  .src-btn .ic { font-size: 1.25rem; line-height: 1; }
+  .legend-row .dot, td .dot { width: 18px; height: 18px; }
+  .winner .cup { color: var(--dark-space); font-size: 2.6rem; }
+  .winner.done strong { font-size: 2rem; }
+  .cell.dark { box-shadow: inset 0 0 0 1px var(--border); }
+  .cell.dark .cn { color: var(--text); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .player-card.tappable:focus-visible { outline-color: var(--page-text); }
+  @media (max-width: 480px) { header { gap: 6px; } h1 { font-size: 1.2rem; gap: 4px; } .head-btns { gap: 5px; } .head-btns button { padding: 12px 8px; } #btnMenu { min-width: 42px; } }
+  .grid { align-items: start; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>🏰 Carcassonne<span class="wide"> Scorer</span></h1>
+    <h1><span data-ic="city"></span> Carcassonne<span class="wide"> Scorer</span></h1>
     <div class="head-btns">
       <button id="btnUndo" class="secondary" onclick="undo()" disabled>↩ Undo</button>
-      <button class="secondary" onclick="openRules()">📜 Rules</button>
+      <button class="secondary" onclick="openRules()"><span data-ic="book"></span> Rules</button>
       <button id="btnMenu" class="secondary" onclick="openMenu()" aria-label="Menu" aria-haspopup="dialog">⋯</button>
     </div>
   </header>
@@ -336,7 +392,14 @@
             <button class="deck-own" onclick="setAppDeck(false)">Our own tiles</button>
           </div>
         </div>
-    <button onclick="startGame()" style="background:var(--success); width:100%; padding:10px; margin-top:6px;">Start Game</button>
+    <h3 style="margin:14px 0 8px;">3. Look</h3>
+    <div id="lookPick" class="seg" role="group" aria-label="Look">
+      <button data-l="auto" onclick="setLook('auto')">Automatic</button>
+      <button data-l="meadow" onclick="setLook('meadow')">Meadow</button>
+      <button data-l="citadel" onclick="setLook('citadel')">Citadel</button>
+    </div>
+    <p class="book-note" style="margin:6px 0 10px;">Automatic follows your device. You can change this later in the ⋯ menu.</p>
+    <button class="go" onclick="startGame()" style="width:100%; padding:14px; margin-top:6px;">Start Game</button>
   </div>
 
   <div id="gameView" class="hidden">
@@ -348,12 +411,12 @@
 
     <div id="results" class="results"></div>
     <p id="phaseNotice" class="tap-note hidden">Goods, gold and Robber bonuses are in. Tap a card to add fields and unfinished features.</p>
-    <p id="tapNote" class="tap-note">👆 Tap a player's card to add points.</p>
+    <p id="tapNote" class="tap-note">Tap a player's card to add points.</p>
     <div id="queueBox" class="queue-box hidden" style="margin:0 0 14px;"></div>
     <div id="playerGrid" class="grid"></div>
 
     <div class="board-tools">
-      <button id="btnHideBoard" class="secondary" onclick="toggleBoardVisible()">🙈 Hide board</button>
+      <button id="btnHideBoard" class="secondary" onclick="toggleBoardVisible()">Hide board</button>
     </div>
 
     <div id="calibBar" class="calib-bar hidden">
@@ -365,7 +428,7 @@
     </div>
 
     <div id="photoBoard" class="photo-board hidden">
-      <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="renderPhotoBoard()" onerror="boardImgError()">
+      <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="window.renderPhotoBoard && renderPhotoBoard()" onerror="window.boardImgError && boardImgError()">
       <div id="photoTokens" class="photo-tokens"></div>
       <div id="calibMarks" class="calib-marks"></div>
       <div id="calibLayer" class="calib-layer" onclick="onCalibClick(event)"></div>
@@ -393,7 +456,7 @@
             <button id="smMinus" class="neg" onclick="setSign(-1)" aria-label="Deduct points">−</button>
           </div>
           <span id="smValue" class="val">0</span>
-          <button id="smHelperBtn" class="secondary" onclick="openHelper()">🧮 Helper</button>
+          <button id="smHelperBtn" class="secondary" onclick="openHelper()"><span data-ic="abacus"></span> Helper</button>
         </div>
         <div id="smSplit" class="auto-hint hidden" style="margin:0 0 10px; text-align:center;"></div>
         <div class="keypad">
@@ -427,9 +490,9 @@
     </div>
 
     <div id="helper" class="modal-back score-back hidden" style="z-index:55;" onclick="if (event.target === this) closeHelper()">
-      <div class="modal score-modal" style="border-color:var(--accent); padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+      <div class="modal score-modal" style="padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="hTitle">
         <div class="sm-head">
-          <div id="hTitle" class="sm-title">🧮 Score helper<small id="hFor"></small></div>
+          <div id="hTitle" class="sm-title">Score helper<small id="hFor"></small></div>
           <button class="secondary sm-x" onclick="closeHelper()" aria-label="Close helper">✕</button>
         </div>
         <div class="helper" style="margin-top:0;">
@@ -464,7 +527,7 @@
 
     <div id="robberModal" class="modal-back hidden" onclick="if (event.target === this) closeRobberModal()">
       <div class="modal robber-modal">
-        <h3 style="margin:0 0 6px;">🦹 Place <span id="robberOwnerName"></span>'s Robber</h3>
+        <h3 style="margin:0 0 6px;">Place <span id="robberOwnerName"></span>'s Robber</h3>
         <p style="margin:0; color:var(--muted);">Who should it rob? It steals half of their next score, whichever piece moves.</p>
         <div id="robberChoices" class="btn-col"></div>
         <button class="secondary" style="margin-top:10px; width:100%;" onclick="closeRobberModal()">Cancel</button>
@@ -478,21 +541,22 @@
   </div>
 
   <div id="menuModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeMenu()">
-    <div class="modal score-modal" style="border-color:var(--border); padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="modal score-modal" style="padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
       <div class="sm-head">
         <div id="menuTitle" class="sm-title">Menu</div>
         <button class="secondary sm-x" onclick="closeMenu()" aria-label="Close menu">✕</button>
       </div>
-      <div class="menu-list" onclick="if (event.target.closest('button, a')) closeMenu()">
-        <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">🏁 Final Scoring</button>
-        <button id="btnExp" class="secondary" onclick="toggleExpPanel()">⚙ Expansions in this game</button>
+      <div class="menu-list" onclick="if (event.target.closest('button, a') && !event.target.closest('#btnLook')) closeMenu()">
+        <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">Final Scoring</button>
+        <button id="btnExp" class="secondary" onclick="toggleExpPanel()">Expansions in this game</button>
+        <button id="btnLook" class="secondary" onclick="nextLook()"></button>
         <button id="btnAwake" class="secondary" onclick="toggleAwake()"></button>
         <span id="boardExtra" class="board-extra">
           <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Show drawn board</button>
-          <button class="secondary" onclick="startCalibration()">📍 Calibrate photo board</button>
-          <button class="secondary" onclick="copySpots()">📋 Copy board positions</button>
+          <button class="secondary" onclick="startCalibration()">Calibrate photo board</button>
+          <button class="secondary" onclick="copySpots()">Copy board positions</button>
         </span>
-        <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 Help</a>
+        <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">Help</a>
         <button id="btnReset" class="danger" onclick="resetGame()">New game</button>
       </div>
     </div>
@@ -505,19 +569,19 @@
 
   <div id="darkModal" class="modal-back hidden">
     <div class="modal">
-      <h3 style="margin:0 0 8px;">📜 Dark space!</h3>
+      <h3 style="margin:0 0 8px;"><span data-ic="message"></span> Dark space</h3>
       <p id="darkModalText" style="margin:0; color:var(--muted);"></p>
       <div class="btn-col">
-        <button id="darkYes" style="background:var(--success);" onclick="answerDark(true)">Yes</button>
+        <button id="darkYes" class="go" onclick="answerDark(true)">Yes</button>
         <button id="darkNo" class="secondary" onclick="answerDark(false)">No, not their turn</button>
       </div>
     </div>
   </div>
 
   <div id="tileModal" class="modal-back score-back hidden">
-      <div class="modal score-modal" style="border-color:var(--dark-space); padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="tileTitle">
+      <div class="modal score-modal" style="padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="tileTitle">
         <div class="sm-head">
-          <div class="sm-title"><span id="tileTitle">📜 Message tile</span><small id="tileWho"></small></div>
+          <div class="sm-title"><span id="tileTitle"><span data-ic="message"></span> Message tile</span><small id="tileWho"></small></div>
           <button class="secondary sm-x" onclick="closeTileModal()" aria-label="Resolve later">✕</button>
         </div>
         <div id="tileDrawn" class="tile-drawn hidden"><small>You drew</small><b id="tileDrawnName"></b></div>
@@ -543,7 +607,7 @@
         </div>
         <div id="tilePreview" class="auto-hint" style="margin:0 0 10px; text-align:center;"></div>
         <div class="btn-col" style="margin-top:0;">
-          <button id="tileResolve" class="hidden" style="background:var(--success);" onclick="resolveTile(false)"></button>
+          <button id="tileResolve" class="go hidden" onclick="resolveTile(false)"></button>
           <button id="tileTwo" class="secondary" onclick="resolveTile(true)">Take 2 points instead</button>
         </div>
       </div>
@@ -552,13 +616,13 @@
   <div id="rulesModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeRules()">
     <div class="modal score-modal" style="padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
       <div class="sm-head">
-        <div class="sm-title"><span id="rulesTitle">📜 Rules</span><small id="offlineState"></small></div>
+        <div class="sm-title"><span id="rulesTitle">Rules</span><small id="offlineState"></small></div>
         <button class="secondary sm-x" onclick="closeRules()" aria-label="Close rules">✕</button>
       </div>
       <div class="sm-sec">
         <div class="sm-sec-title">Full rulebook</div>
         <div id="bookHave" class="btn-col hidden" style="margin-top:0;">
-          <a id="bookOpen" class="btn-link" target="_blank" rel="noopener" style="text-align:center; background:var(--success);">📖 Open rulebook</a>
+          <a id="bookOpen" class="btn-link" target="_blank" rel="noopener" style="text-align:center; background:var(--success); color:var(--go-text);">Open rulebook</a>
           <small id="bookName" class="book-note"></small>
           <button class="secondary" onclick="removeRulebook()">Remove from this device</button>
         </div>
@@ -590,8 +654,8 @@
   </div>
 
   <footer>
-    <a href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">📖 README &amp; help</a> ·
-    <a href="https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf" target="_blank" rel="noopener">📜 Official Big Box rules</a> ·
+    <a href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">README &amp; help</a> ·
+    <a href="https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf" target="_blank" rel="noopener">Official Big Box rules</a> ·
     <a href="https://github.com/cooper645/carcassonne-scorer" target="_blank" rel="noopener">GitHub repo</a>
   </footer>
 </div>
@@ -651,25 +715,49 @@
     { id: 'crop',      name: 'The Crop Circles',    note: 'No scoring. Nothing tracked.' }
   ];
 
+  // One small hand-drawn set, so the app looks the same on every device.
+  const ICONS = {
+    city: '<path d="M3 21V6h3.500v2.500H9V6h6v2.500h2.500V6H21v15h-7v-4a2 2 0 0 0-4 0v4z"/>',
+    road: '<path fill-rule="evenodd" d="M9 3h6l6 18H3zM11.300 5v3h1.400V5zM11.100 10.500V14h1.800v-3.500zM10.800 16.500V21h2.400v-4.500z"/>',
+    field: '<path d="M2 13C7 7.500 17 7.500 22 13v8H2z"/><path class="cut" d="M8 21c.5-4 1.500-7 3-9.500M16 21c-.5-4-1.500-7-3-9.500M2.500 18c1.500-2.500 3-4 5-5M21.500 18c-1.500-2.500-3-4-5-5"/>',
+    monastery: '<path d="M11 1.500h2v2h2v2h-2V8l6 4.500V21h-5v-4a2 2 0 0 0-4 0v4H5v-8.500L11 8V5.500H9v-2h2z"/>',
+    garden: '<path d="M12 2.500l3 3 3-2V8a6 6 0 0 1-5 5.900V17c1.500-2.200 4-3 6.500-3 0 4-3 6-6.500 6v1.500h-2V20c-3.500 0-6.500-2-6.500-6 2.500 0 5 .8 6.500 3v-3.100A6 6 0 0 1 6 8V3.500l3 2z"/>',
+    message: '<path d="M2 5h20v14H2z"/><path class="cut" d="M2.500 6l9.500 7.500L21.500 6"/>',
+    goods: '<path d="M3 5h18v15H3z"/><path class="cut" d="M3 9.500h18M3 15.500h18M8 5v15M16 5v15"/>',
+    gold: '<path d="M7 7h10l5 11H2z"/><path class="cut" d="M7.500 10.500h9"/>',
+    magic: '<path d="M13.500 2L17 15c3.200.4 5 1.300 5 2.500 0 2-4.500 3.500-10 3.500S2 19.500 2 17.500c0-1.200 1.800-2.100 5-2.500z"/><path class="cut" d="M7.300 14.500c3 1 6.400 1 9.400 0"/>',
+    stolen: '<g transform="translate(0 -1)"><circle cx="12" cy="6" r="4"/><path d="M12 10C8 10 7 12 5 13L2 12V15L6 17L7 22H10L12 19L14 22H17L18 17L22 15V12L19 13C17 12 16 10 12 10Z"/></g><path class="cut" d="M8 5h8" style="stroke-width:2.200"/>',
+    other: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
+    cloth: '<path d="M3 6.500a3 3 0 0 1 6 0h12V19H9a3 3 0 0 1-6 0z"/><path class="cut" d="M9 6.500V19M13 6.500V19M17 6.500V19"/>',
+    barrel: '<path d="M7 2.500h10c2.700 5.500 2.700 13.500 0 19H7c-2.700-5.500-2.700-13.500 0-19z"/><path class="cut" d="M5.500 8h13M5.500 16h13"/>',
+    wheat: '<path d="M11 22V9h2v13zM12 1.500c2 2 2 4.500 0 6.500-2-2-2-4.500 0-6.500zM18 5.500c.2 3-1.500 5-4.500 5.200C13.300 7.800 15 5.800 18 5.500zM6 5.500c-.2 3 1.500 5 4.500 5.200C10.700 7.800 9 5.800 6 5.500zM18 11c.2 3-1.500 5-4.500 5.200-.2-2.900 1.500-4.900 4.500-5.200zM6 11c-.2 3 1.500 5 4.500 5.200.2-2.900-1.500-4.900-4.500-5.200z"/>',
+    cup: '<path d="M7 3h10v2h4v3c0 2.800-2 4.500-4.600 4.900A5.500 5.500 0 0 1 13 15.400V18h4v3H7v-3h4v-2.600a5.500 5.500 0 0 1-3.400-2.500C5 12.500 3 10.800 3 8V5h4zM5 7v1c0 1.300.8 2.200 2 2.600V7zm14 0h-2v3.600c1.200-.4 2-1.300 2-2.600z"/>',
+    book: '<path d="M2 4c4-1 7-.5 10 1.500C15 3.500 18 3 22 4v15c-4-1-7-.5-10 1.500C9 18.500 6 18 2 19z"/><path class="cut" d="M12 5.500v15"/>',
+    abacus: '<path fill-rule="evenodd" d="M2 3h20v18H2zM4.500 5.500v5h15v-5zM4.500 13v5.500h15V13z"/><path d="M7 5h2.500v6H7zM11 5h2.500v6H11zM10.500 12.500H13v6h-2.500zM14.500 12.500H17v6h-2.500z"/>'
+  };
+  function ic(name) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
+  // Older saved logs hold emoji; draw them with the same icons.
+  const LOG_ICONS = { '📜': 'message', '🦹': 'stolen', '🪙': 'gold', '📦': 'goods', '🏁': 'cup' };
+
   const CATS = {
-    city:      { label: 'City',          icon: '🏰', color: '#f97316' },
-    road:      { label: 'Road',          icon: '🛣️', color: '#a78bfa' },
-    field:     { label: 'Field',         icon: '🌾', color: '#84cc16' },
-    monastery: { label: 'Monastery',     icon: '⛪', color: '#38bdf8' },
-    garden:    { label: 'Garden',        icon: '🌷', color: '#34d399' },
-    message:   { label: 'Message',       icon: '📜', color: '#fbbf24' },
-    goods:     { label: 'Trade goods',   icon: '📦', color: '#f472b6' },
-    gold:      { label: 'Gold',          icon: '🪙', color: '#facc15' },
-    magic:     { label: 'Magician/Witch',icon: '🧙', color: '#c084fc' },
-    stolen:    { label: 'Robbery',       icon: '🦹', color: '#ef4444' },
-    other:     { label: 'Other',         icon: '➕', color: '#9aa5b1' }
+    city:      { label: 'City',          icon: ic('city'), color: '#f97316' },
+    road:      { label: 'Road',          icon: ic('road'), color: '#a78bfa' },
+    field:     { label: 'Field',         icon: ic('field'), color: '#84cc16' },
+    monastery: { label: 'Monastery',     icon: ic('monastery'), color: '#38bdf8' },
+    garden:    { label: 'Garden',        icon: ic('garden'), color: '#34d399' },
+    message:   { label: 'Message',       icon: ic('message'), color: '#fbbf24' },
+    goods:     { label: 'Trade goods',   icon: ic('goods'), color: '#f472b6' },
+    gold:      { label: 'Gold',          icon: ic('gold'), color: '#facc15' },
+    magic:     { label: 'Magician/Witch',icon: ic('magic'), color: '#c084fc' },
+    stolen:    { label: 'Robbery',       icon: ic('stolen'), color: '#ef4444' },
+    other:     { label: 'Other',         icon: ic('other'), color: '#9aa5b1' }
   };
   const CAT_ORDER = ['city', 'road', 'field', 'monastery', 'garden', 'message', 'goods', 'gold', 'magic', 'stolen', 'other'];
 
   const GOODS = [
-    { id: 'cloth',  label: 'Cloth',  icon: '🧵' },
-    { id: 'barrel', label: 'Barrel', icon: '🛢️' },
-    { id: 'wheat',  label: 'Wheat',  icon: '🌾' }
+    { id: 'cloth',  label: 'Cloth',  icon: ic('cloth') },
+    { id: 'barrel', label: 'Barrel', icon: ic('barrel') },
+    { id: 'wheat',  label: 'Wheat',  icon: ic('wheat') }
   ];
   const GOODS_BONUS = 10;
   const ROBBER_END_BONUS = 3; // a Robber still on the board at the end scores this for its owner
@@ -867,7 +955,7 @@
       return;
     }
     showMsg('Start a new game?', 'This ends the current game and clears its scores.', {
-      okLabel: '🔁 Play again, same players', onOk: () => newGame(true),
+      okLabel: 'Play again, same players', onOk: () => newGame(true),
       altLabel: 'Clear everything', onAlt: () => newGame(false)
     });
   }
@@ -1137,7 +1225,7 @@
   function renderTileBanner() {
     const p = state.tile && state.players.find(x => x.id === state.tile.playerId);
     if (p && exp('messengers') && !state.finalScoring) {
-      showBanner('bannerMessage', '📜 ' + p.name + ' has a Message tile to resolve (dark space ' + state.tile.space + ').');
+      showBanner('bannerMessage', p.name + ' has a Message tile to resolve (dark space ' + state.tile.space + ').');
     } else {
       hideBanner('bannerMessage');
     }
@@ -1278,7 +1366,7 @@
       ).join('') + '</div>';
     }
     if (exp('gold')) {
-      h += '<div class="trk"><div class="trk-name">🪙 Gold bars <small>(' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at the end)</small></div><div class="trk-ctl">' +
+      h += '<div class="trk"><div class="trk-name">' + ic('gold') + ' Gold bars <small>(' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at the end)</small></div><div class="trk-ctl">' +
         '<button class="step"' + lock + ' onclick="adjGold(\'' + p.id + '\',-1)" aria-label="Remove gold">−</button>' +
         '<b>' + p.gold + '</b>' +
         '<button class="step"' + lock + ' onclick="adjGold(\'' + p.id + '\',1)" aria-label="Add gold">+</button></div></div>';
@@ -1289,10 +1377,10 @@
   function robberHTML(p) {
     if (p.robberTarget) {
       const victim = state.players.find(v => v.id === p.robberTarget.playerId);
-      return '<div class="rob-row"><span style="color:#fca5a5;">🦹 Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span>' +
+      return '<div class="rob-row"><span style="color:var(--red-text);">' + ic('stolen') + ' Robbing <strong>' + esc(victim ? victim.name : '?') + '</strong></span>' +
         '<button class="secondary" onclick="recallRobber(\'' + p.id + '\')">Recall</button></div>';
     }
-    return '<div class="rob-row"><span style="color:var(--muted);">🦹 Robber in supply</span>' +
+    return '<div class="rob-row"><span style="color:var(--muted);">' + ic('stolen') + ' Robber in supply</span>' +
       '<button class="danger" onclick="openRobberModal(\'' + p.id + '\')">Place Robber</button></div>';
   }
 
@@ -1303,13 +1391,13 @@
     const v = entryValue();
     const total = playerTotal(p);
 
-    $('smPanel').style.borderColor = p.color;
-    $('smTitle').innerHTML = '<span class="nm"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + '</span>' +
+    $('smPanel').style.borderTopColor = p.color;
+    $('smTitle').innerHTML = '<span class="nm">' + dot(p.color) + '' + esc(p.name) + '</span>' +
       '<small>' + (twoTracks ? 'Meeple ' + p.meeple + ' · Messenger ' + p.messenger + ' · ' : '') + 'Total ' + total + '</small>';
 
     const thieves = exp('robbers') ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id) : [];
     $('smWarn').innerHTML = thieves.map(t =>
-      '<div class="sm-warn">🦹 ' + esc(t.name) + "'s Robber is on " + esc(p.name) + '. It steals half of the next score.</div>').join('');
+      '<div class="sm-warn">' + ic('stolen') + ' ' + esc(t.name) + "'s Robber is on " + esc(p.name) + '. It steals half of the next score.</div>').join('');
 
     $('smPlus').classList.toggle('on', entry.sign > 0);
     $('smMinus').classList.toggle('on', entry.sign < 0);
@@ -1384,7 +1472,7 @@
     $('toast').classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 6000);
-    const card = document.querySelector('[data-pid="' + p.id + '"]');
+    const card = document.querySelector('[data-pid="' + p.id + '"] .pc-band');
     if (!card) return;
     const tag = document.createElement('span');
     tag.className = 'gain';
@@ -1522,7 +1610,7 @@
     }
     const total = q.items.reduce((sum, i) => sum + i.pts, 0);
     const piece = twoTracks ? queuePiece(total) : 'meeple';
-    const html = '<span>🧾 Queued for <strong>' + esc(p.name) + '</strong>: ' +
+    const html = '<span>Queued for <strong>' + esc(p.name) + '</strong>: ' +
       q.items.map(i => esc(CATS[i.cat].label) + ' ' + i.pts).join(' · ') +
       ' = <strong>' + total + '</strong>' + (twoTracks ? ' → ' + (piece === 'messenger' ? 'Messenger' : 'Meeple') : '') + '</span>' +
       '<span class="queue-btns"><button onclick="applyQueue()">Apply ' + total + ' pts</button>' +
@@ -1532,7 +1620,7 @@
     if (inModal && q.playerId === entry.pid) {
       modalBox.innerHTML = '<div class="queue-box" style="margin:0 0 14px;">' + html + '</div>';
     } else if (inModal) {
-      modalBox.innerHTML = '<div class="queue-box" style="margin:0 0 14px;"><span>🧾 ' + esc(p.name) + ' has a queued score. Apply or clear it before queueing for someone else.</span>' +
+      modalBox.innerHTML = '<div class="queue-box" style="margin:0 0 14px;"><span>' + esc(p.name) + ' has a queued score. Apply or clear it before queueing for someone else.</span>' +
         '<span class="queue-btns"><button class="secondary" onclick="clearQueue()">Clear</button></span></div>';
     } else {
       modalBox.innerHTML = '';
@@ -1764,7 +1852,7 @@
     $('robberOwnerName').textContent = owner.name;
     $('robberChoices').innerHTML = state.players.filter(t => t.id !== ownerId).map(t =>
       '<button class="choice-btn" onclick="confirmPlaceRobber(\'' + t.id + '\')">' +
-      '<span style="display:flex; align-items:center; gap:8px;"><span class="dot" style="background:' + t.color + '"></span>' + esc(t.name) + '</span>' +
+      '<span style="display:flex; align-items:center; gap:8px;">' + dot(t.color) + '' + esc(t.name) + '</span>' +
       '<small>' + (exp('messengers') && !state.finalScoring ? 'Meeple at ' : 'Score ') + t.meeple + '</small></button>'
     ).join('');
     $('robberModal').classList.remove('hidden');
@@ -1809,6 +1897,8 @@
   /* ---------- Token graphics ---------- */
 
   const MEEPLE_SHAPE = '<circle cx="12" cy="6" r="4"/><path d="M12 10C8 10 7 12 5 13L2 12V15L6 17L7 22H10L12 19L14 22H17L18 17L22 15V12L19 13C17 12 16 10 12 10Z"/>';
+
+  function dot(color) { return '<svg class="dot" viewBox="0 0 24 24" fill="' + color + '" aria-hidden="true">' + MEEPLE_SHAPE + '</svg>'; }
 
   function meepleSVG(color) {
     return '<svg viewBox="0 0 24 24" fill="' + color + '" stroke="#fff" stroke-width="1">' + MEEPLE_SHAPE + '</svg>';
@@ -1872,12 +1962,12 @@
       const lapM = Math.floor(p.meeple / TRACK_LEN);
       const lapG = Math.floor(p.messenger / TRACK_LEN);
       const lapText = n => n > 0 ? ' <span class="lap">+' + (n * TRACK_LEN) + '</span>' : '';
-      let line = '<span class="dot" style="background:' + p.color + '"></span><strong>' + esc(p.name) + '</strong> ' +
+      let line = '' + dot(p.color) + '<strong>' + esc(p.name) + '</strong> ' +
         '<span>' + (twoTracks ? 'Meeple ' : 'Score ') + p.meeple + lapText(lapM) + '</span>';
       if (twoTracks) line += '<span>· Messenger ' + p.messenger + lapText(lapG) + '</span>';
       if (exp('robbers') && p.robberTarget) {
         const v = state.players.find(x => x.id === p.robberTarget.playerId);
-        line += '<span>· 🦹 on ' + esc(v ? v.name : '?') + '</span>';
+        line += '<span>' + ic('stolen') + ' on ' + esc(v ? v.name : '?') + '</span>';
       }
       return '<div class="legend-row">' + line + '</div>';
     }).join('');
@@ -2066,11 +2156,11 @@
     $('calibBar').classList.toggle('hidden', !calibrating);
 
     const hideBtn = $('btnHideBoard');
-    hideBtn.textContent = hide ? '👁 Show board' : '🙈 Hide board';
+    hideBtn.textContent = hide ? 'Show board' : 'Hide board';
     hideBtn.disabled = calibrating;
 
     const toggle = $('btnToggleBoard');
-    toggle.textContent = mode === 'photo' ? '🗺 Show drawn board' : '🗺 Show photo board';
+    toggle.textContent = mode === 'photo' ? 'Show drawn board' : 'Show photo board';
     toggle.disabled = calibrating;
 
     if (hide) return;
@@ -2089,7 +2179,7 @@
   function catBreakdownHTML(p) {
     const total = playerTotal(p);
     const unassigned = total - CAT_ORDER.reduce((s, k) => s + p.cats[k], 0);
-    const parts = CAT_ORDER.filter(k => p.cats[k] > 0).map(k => ({ k, v: p.cats[k], c: CATS[k].color, l: CATS[k].icon + ' ' + CATS[k].label }));
+    const parts = CAT_ORDER.filter(k => p.cats[k] > 0).map(k => ({ k, v: p.cats[k], c: CATS[k].color, l: CATS[k].label }));
     if (unassigned > 0) parts.push({ k: 'un', v: unassigned, c: '#4b5563', l: 'Unassigned' });
     const sum = parts.reduce((s, x) => s + x.v, 0);
     if (!sum) return '<div class="cat-chips"><span class="chip" style="color:var(--muted);">No points yet</span></div>';
@@ -2114,26 +2204,27 @@
 
     const bits = [];
     if (exp('traders')) GOODS.forEach(g => bits.push('<span title="' + g.label + '">' + g.icon + ' <b>' + p.goods[g.id] + '</b></span>'));
-    if (exp('gold')) bits.push('<span title="Gold bars">🪙 <b>' + p.gold + '</b></span>');
+    if (exp('gold')) bits.push('<span title="Gold bars">' + ic('gold') + ' <b>' + p.gold + '</b></span>');
     if (exp('robbers')) {
       const victim = p.robberTarget && state.players.find(v => v.id === p.robberTarget.playerId);
-      if (victim) bits.push('<span class="pc-robbing">🦹 on ' + esc(victim.name) + '</span>');
+      if (victim) bits.push('<span class="pc-robbing">' + ic('stolen') + ' on ' + esc(victim.name) + '</span>');
     }
     const thieves = exp('robbers') ? state.players.filter(t => t.robberTarget && t.robberTarget.playerId === p.id) : [];
 
-    return '<div class="player-card tappable" data-pid="' + p.id + '" style="border-color:' + p.color + '" role="button" tabindex="0" ' +
+    return '<div class="player-card tappable" data-pid="' + p.id + '" style="--pc:' + p.color + '" role="button" tabindex="0" ' +
       'aria-label="Score for ' + esc(p.name) + '" onclick="openScoreModal(\'' + p.id + '\')" ' +
       'onkeydown="if (event.target === this && (event.key === \'Enter\' || event.key === \' \')) { event.preventDefault(); openScoreModal(\'' + p.id + '\'); }">' +
+      '<div class="pc-band">' + dot(p.color) + '</div><div class="pc-main">' +
       '<div class="pc-top">' +
-      '<div class="player-name"><span class="dot" style="background:' + p.color + '"></span><span class="pc-name">' + esc(p.name) + '</span></div>' +
+      '<div class="player-name"><span class="pc-name">' + esc(p.name) + '</span></div>' +
       '<div class="total-badge">' + playerTotal(p) + '</div>' +
       '<button class="pc-more" onclick="toggleCard(event, \'' + p.id + '\')" aria-expanded="' + open + '" aria-label="Points breakdown for ' + esc(p.name) + '">' + (open ? '▴' : '▾') + '</button></div>' +
       (twoTracks ? '<div class="pc-row">' + track('Meeple', p.meeple) + track('Messenger', p.messenger) + '</div>' : '') +
       (bits.length ? '<div class="pc-row pc-bits">' + bits.join('') + '</div>' : '') +
-      thieves.map(t => '<div class="robber-tag">🦹 ' + esc(t.name) + "'s Robber is here</div>").join('') +
+      thieves.map(t => '<div class="robber-tag">' + ic('stolen') + ' ' + esc(t.name) + "'s Robber is here</div>").join('') +
       (open ? '<div class="pc-detail">' + (catBreakdownHTML(p) || '<small>No points yet.</small>') +
         (exp('gold') ? '<small>Gold: ' + p.gold + ' at ' + goldPerBar(p.gold) + ' each = ' + goldPoints(p.gold) + ' pts at the end</small>' : '') + '</div>' : '') +
-      '</div>';
+      '</div></div>';
   }
 
   function finishGame() {
@@ -2161,21 +2252,21 @@
     const names = first.length > 1 ? first.slice(0, -1).join(', ') + ' and ' + first[first.length - 1] : first[0];
     const verb = state.done ? (first.length > 1 ? ' share the win' : ' wins') : (first.length > 1 ? ' are level' : ' is in front');
 
-    let h = '<div class="winner' + (state.done ? ' done' : '') + '">' + (state.done ? '<span class="cup">🏆</span>' : '') +
+    let h = '<div class="winner' + (state.done ? ' done' : '') + '">' + (state.done ? '<span class="cup">' + ic('cup') + '</span>' : '') +
       '<strong>' + names + verb + '</strong><span>' + top + ' points</span></div>' +
       '<div class="table-wrap"><table><thead><tr><th>Player</th><th>Total</th>' +
       cols.map(k => '<th title="' + CATS[k].label + '">' + CATS[k].icon + ' ' + CATS[k].label + '</th>').join('') +
       (showUn ? '<th>Unassigned</th>' : '') + '</tr></thead><tbody>';
     rows.forEach(r => {
       const win = state.finalScoring && r.total === top && top > 0;
-      h += '<tr class="' + (win ? 'win' : '') + '"><td><span class="dot" style="background:' + r.p.color + '"></span> ' + (win && state.done ? '🏆 ' : '') + esc(r.p.name) + '</td>' +
+      h += '<tr class="' + (win ? 'win' : '') + '"><td>' + dot(r.p.color) + ' ' + (win && state.done ? ic('cup') + ' ' : '') + esc(r.p.name) + '</td>' +
         '<td class="tot">' + r.total + '</td>' +
         cols.map(k => '<td>' + (r.cats[k] || '–') + '</td>').join('') +
         (showUn ? '<td>' + (r.cats.un || '–') + '</td>' : '') + '</tr>';
     });
     return h + '</tbody></table></div>' + (state.done
-      ? '<button class="res-btn" onclick="resetGame()">🔁 Play again</button>'
-      : '<button class="res-btn" style="background:var(--success);" onclick="finishGame()">All points added: show the winner</button>');
+      ? '<button class="res-btn" onclick="resetGame()">Play again</button>'
+      : '<button class="res-btn go" onclick="finishGame()">All points added: show the winner</button>');
   }
 
   /* ---------- Main render ---------- */
@@ -2184,7 +2275,7 @@
     const setupView = $('setupView');
     const gameView = $('gameView');
     renderDeckSwitch();
-    $('btnReset').textContent = state.started ? '🔁 New game' : 'Clear setup';
+    $('btnReset').textContent = state.started ? 'New game' : 'Clear setup';
     ['btnAwake', 'boardExtra'].forEach(id => $(id).classList.toggle('hidden', !state.started));
     updateAwake();
 
@@ -2195,7 +2286,7 @@
       $('btnExp').classList.add('hidden');
       $('setupPlayerList').innerHTML = state.players.map(p =>
         '<div style="background:var(--bg); padding:6px 12px; border-radius:20px; border:1px solid var(--border); display:flex; align-items:center; gap:8px;">' +
-        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '' + dot(p.color) + '' +
         '<span>' + esc(p.name) + '</span>' +
         '<span style="cursor:pointer; color:var(--robber); font-weight:bold;" onclick="removeSetupPlayer(\'' + p.id + '\')">×</span>' +
         '</div>'
@@ -2222,7 +2313,7 @@
     $('playerGrid').innerHTML = state.players.map(playerCardHTML).join('');
     $('results').classList.toggle('hidden', !state.finalScoring);
     if (state.finalScoring) $('results').innerHTML = resultsHTML();
-    $('gameLog').innerHTML = state.logs.map(l => '<div>' + esc(l) + '</div>').join('');
+    $('gameLog').innerHTML = state.logs.map(l => '<div>' + esc(l).replace(/📜|🦹|🪙|📦|🏁/gu, m => ic(LOG_ICONS[m])) + '</div>').join('');
     $('logCount').textContent = '(' + state.logs.length + ')';
   }
 
@@ -2234,6 +2325,39 @@
     if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
     else if (e.key === 'Escape' && tileModalOpen() && $('msgModal').classList.contains('hidden')) closeTileModal();
   });
+
+  /* ---------- Look ---------- */
+
+  const LOOKS = { auto: 'Automatic', meadow: 'Meadow (light)', citadel: 'Citadel (dark)' };
+  const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
+  let look = 'auto';
+  try { look = localStorage.getItem('carcassonne_mr_look') || 'auto'; } catch (e) {}
+  if (!LOOKS[look]) look = 'auto';
+
+  function applyLook() {
+    const meadow = look === 'meadow' || (look === 'auto' && prefersLight.matches);
+    document.documentElement.dataset.look = meadow ? 'meadow' : 'citadel';
+    document.querySelector('meta[name="theme-color"]').content = meadow ? '#5b7a35' : '#26211d';
+    $('btnLook').textContent = 'Look: ' + LOOKS[look];
+    document.querySelectorAll('#lookPick button').forEach(b => {
+      b.classList.toggle('on', b.dataset.l === look);
+      b.setAttribute('aria-pressed', b.dataset.l === look);
+    });
+  }
+
+  function setLook(l) {
+    look = l;
+    try { localStorage.setItem('carcassonne_mr_look', l); } catch (e) {}
+    applyLook();
+  }
+
+  function nextLook() {
+    const keys = Object.keys(LOOKS);
+    setLook(keys[(keys.indexOf(look) + 1) % keys.length]);
+  }
+
+  prefersLight.addEventListener('change', applyLook);
+  applyLook();
 
   /* ---------- Menu ---------- */
 
@@ -2249,7 +2373,7 @@
   function updateAwake() {
     const can = 'wakeLock' in navigator;
     $('btnAwake').classList.toggle('hidden', !can || !state.started);
-    $('btnAwake').textContent = '💡 Keep screen on: ' + (awakeOn ? 'On' : 'Off');
+    $('btnAwake').textContent = 'Keep screen on: ' + (awakeOn ? 'On' : 'Off');
     if (!can) return;
     const want = awakeOn && state.started && document.visibilityState === 'visible' && Date.now() - lastTouch < AWAKE_IDLE;
     if (!want && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
@@ -2407,8 +2531,11 @@
   }
 
   $('btnUndo').disabled = historyStack.length === 0;
+  document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
   if (!state.started) pickFreeColour();
   render();
+  // The photo can finish loading (or fail) before this script runs.
+  if ($('boardImg').complete && !$('boardImg').naturalWidth) boardImgError();
   resumeDark();
 </script>
 </body>
