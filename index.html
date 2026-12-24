@@ -2110,7 +2110,7 @@
       (exp('messengers') && !state.finalScoring ? '<span>' + messengerSVG('#9aa5b1') + 'Messenger</span>' : '') +
       (exp('robbers') ? '<span>' + robberSVG('#9aa5b1') + 'Robber</span>' : '') +
       (exp('messengers') ? '<span><i class="rb-dot"></i>Dark space</span>' : '') +
-      '<span><b class="rb-two">2</b>Second lap</span></div>';
+      '<span><b class="rb-two">2</b>Lap counter</span></div>';
     $('board').innerHTML = '<svg class="rb" viewBox="0 0 ' + cols * 100 + ' ' + rows * 100 + '" style="max-width:' + Math.floor(width) + 'px" role="img" aria-label="Scoring road, 50 spaces">' + h + '</svg>' + keys;
     walkPieces(at);
   }
