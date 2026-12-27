@@ -11,4 +11,4 @@ Please include a summary of the changes and which issue (if any) is fixed.
 - [ ] Tested on both desktop and mobile screen sizes.
 - [ ] Verified that existing browser `localStorage` data does not break on reload.
 - [ ] Tested with the photo board visible and hidden.
-- [ ] Updated `README.md` if new expansions or controls were added.
+- [ ] Updated `README.md` and `docs/` if new expansions or controls were added.

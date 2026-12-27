@@ -10,6 +10,7 @@
 #   IP=192.168.1.50/24  GATEWAY=192.168.1.1  CT_NAME=carcassonne-scorer  AUTO_UPDATE=yes  YES=1
 set -Eeuo pipefail
 
+SCRIPTS="${SCRIPTS:-https://raw.githubusercontent.com/cooper645/carcassonne-scorer/main/proxmox}"
 CREATED=""
 
 say() { printf '\n\033[1;32m%s\033[0m\n' "$*"; }
@@ -28,52 +29,6 @@ ask() { # question, default (y or n)
   read -r -p "$1 " reply </dev/tty || die "there is no terminal to answer questions. Add YES=1 to accept the defaults."
   reply="${reply:-$2}"
   [[ "$reply" =~ ^[Yy] ]]
-}
-
-# Runs inside the container, now and for every later update.
-update_script() {
-  cat <<'UPDATE'
-#!/bin/sh
-# Installs the latest Carcassonne Scorer release. Run: update-scorer
-set -eu
-REPO=cooper645/carcassonne-scorer
-WEB="${WEB:-/var/www/carcassonne-scorer}"
-OWN_BOARD="${OWN_BOARD:-/root/board.jpg}" # put your own board photo here to keep it across updates
-
-info=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" || true)
-tag=$(printf '%s\n' "$info" | sed -n 's/.*"tag_name": *"\(v[0-9][0-9.]*\)".*/\1/p')
-[ -n "$tag" ] || { echo "Could not reach GitHub to find the latest version. Nothing was changed." >&2; exit 1; }
-
-if [ "$(cat "$WEB/.version" 2>/dev/null || true)" = "$tag" ]; then
-  echo "Carcassonne Scorer $tag is already the latest version."
-else
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
-  wget -qO "$tmp/app.tar.gz" "https://github.com/$REPO/archive/refs/tags/$tag.tar.gz"
-  mkdir "$tmp/src" "$tmp/web"
-  tar -xzf "$tmp/app.tar.gz" -C "$tmp/src"
-  cd "$tmp"/src/*/
-  # The Dockerfile lists exactly which files make up the app.
-  files=$(sed -n 's/^COPY \(.*\) \/usr\/share\/nginx\/html\/.*$/\1/p' Dockerfile)
-  # shellcheck disable=SC2086
-  cp $files "$tmp/web/"
-  [ -s "$tmp/web/index.html" ] || { echo "The download looks incomplete. Nothing was changed." >&2; exit 1; }
-  echo "$tag" > "$tmp/web/.version"
-  chmod 755 "$tmp/web"
-  mkdir -p "$(dirname "$WEB")"
-  rm -rf "$WEB.new" "$WEB.old"
-  cp -R "$tmp/web" "$WEB.new"
-  if [ -d "$WEB" ]; then mv "$WEB" "$WEB.old"; fi
-  mv "$WEB.new" "$WEB"
-  rm -rf "$WEB.old"
-  echo "Carcassonne Scorer $tag installed."
-fi
-
-if [ -f "$OWN_BOARD" ]; then
-  cp "$OWN_BOARD" "$WEB/board.jpg"
-  chmod 644 "$WEB/board.jpg"
-fi
-UPDATE
 }
 
 nginx_conf() {
@@ -164,7 +119,8 @@ INFO
   say "Installing the app"
   pct exec "$ctid" -- apk add --no-cache -q nginx
   tmp="$(mktemp -d)"
-  update_script > "$tmp/update-scorer" # goes in /usr/bin because "pct exec" does not search /usr/local/bin
+  wget -qO "$tmp/update-scorer" "$SCRIPTS/update-scorer"
+  # It goes in /usr/bin because "pct exec" does not search /usr/local/bin.
   nginx_conf > "$tmp/default.conf"
   pct push "$ctid" "$tmp/update-scorer" /usr/bin/update-scorer --perms 755
   pct push "$ctid" "$tmp/default.conf" /etc/nginx/http.d/default.conf --perms 644

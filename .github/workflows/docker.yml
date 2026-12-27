@@ -6,7 +6,7 @@ on:
   release:
     types: [published]
   pull_request:
-    paths: [Dockerfile, index.html, sw.js, .github/workflows/docker.yml]
+    paths: [Dockerfile, index.html, sw.js, "assets/**", .github/workflows/docker.yml]
   workflow_dispatch:
 
 permissions:
