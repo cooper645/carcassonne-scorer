@@ -251,6 +251,7 @@ carcassonne-scorer/
 ├── README.md                  This file
 └── .github/
     ├── workflows/docker.yml   Publishes the Docker image for each release
+    ├── FUNDING.yml            Adds the Sponsor button on GitHub
     ├── ISSUE_TEMPLATE/        Templates for bug reports and feature requests
     ├── ACCESSIBILITY.md       Accessibility statement
     ├── CODE_OF_CONDUCT.md     Community standards
@@ -259,8 +260,13 @@ carcassonne-scorer/
     └── pull_request_template.md   Template for pull requests
 ```
 
+## Support this project
+
+Carcassonne Scorer is free for everyone, with no adverts, and nothing is locked behind a payment. If it's made your game nights easier, you can [buy me a coffee](https://buymeacoffee.com/cooper645). It's appreciated, never expected.
+
 ## Notes
 
+- This is an unofficial fan project. It isn't affiliated with or endorsed by Hans im Glück, who publish Carcassonne.
 - Game data and board calibration live in your browser's local storage, so they are not shared between devices. Everyone should watch one screen.
 - Scoring rules are based on the Big Box rulebook (C3 edition) and the 2025 Towers & Thieves rulebook, and may differ slightly from older versions. Robbers are played as a house rule, as described above.
 - **Official rules:** if a ruling needs checking during play, the publisher hosts the [Big Box rulebook (PDF)](https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf) this scorer's Message tiles and trade goods follow (also linked in the app footer). The [Towers & Thieves rules (PDF)](https://www.hans-im-glueck.de/wp-content/uploads/2025/11/CC_ERW_4_2025_rules_EN.pdf) are there too. The rulebook is the publisher's copyright, so it is not included in this repository. Other editions differ, so check it matches the one in your box.

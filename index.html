@@ -153,7 +153,8 @@
   a.btn-link { display: inline-block; background: var(--btn); color: var(--btn-text); text-decoration: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 1rem; }
   a.btn-link:hover { opacity: 0.9; }
   footer { margin: 24px 0 8px; text-align: center; font-size: 0.85rem; color: var(--page-muted); }
-  footer a { color: var(--link); }
+  footer a { color: var(--link); display: inline-block; padding: 3px 0; }
+  footer p { margin: 8px 0 0; }
   .calib-bar { background: var(--sel); border: 1px solid var(--accent); color: var(--link); padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 0.9rem; }
   .calib-bar button { padding: 8px 13px; font-size: 0.9rem; }
   .photo-board { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; background: var(--card); }
@@ -770,7 +771,9 @@
   <footer>
     <a href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">README &amp; help</a> ·
     <a href="https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf" target="_blank" rel="noopener">Official Big Box rules</a> ·
-    <a href="https://github.com/cooper645/carcassonne-scorer" target="_blank" rel="noopener">GitHub repo</a>
+    <a href="https://github.com/cooper645/carcassonne-scorer" target="_blank" rel="noopener">GitHub repo</a> ·
+    <a href="https://buymeacoffee.com/cooper645" target="_blank" rel="noopener">Support this project</a>
+    <p>An unofficial fan project, not affiliated with Hans im Glück.</p>
   </footer>
 </div>
 
@@ -2834,7 +2837,7 @@
   /* ---------- Updates (self-hosted copies) ---------- */
 
   // Must match the release tag, without the v. The Docker workflow checks this.
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.2.1';
   const RELEASES_API = 'https://api.github.com/repos/cooper645/carcassonne-scorer/releases/latest';
   const CHECK_EVERY = 24 * 60 * 60 * 1000;
   // The live site updates itself, so only copies hosted elsewhere need to look.
