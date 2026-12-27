@@ -1,7 +1,7 @@
-# 🏰 Carcassonne Scorer (Big Box)
+# 🏰 Carcassonne Scorer
 
 > [!NOTE]
-> A web-based score tracker for Carcassonne with the Big Box expansions. It runs entirely in the browser, with no accounts, no backend and no database.
+> A web-based score tracker for Carcassonne and its expansions. It runs entirely in the browser, with no accounts, no backend and no database.
 
 ## Start here
 
@@ -23,6 +23,15 @@ Then open it once from the new icon while you're online. After that, it works wi
 > Always open it the same way. A game started in the browser may not show up in the home screen version, or the other way round.
 
 You only need the [hosting](#hosting) or [fork](#fork-and-host-your-own) sections if you want to run your own copy.
+
+## Expansions included
+
+- **Big Box:** Expansion 1 (Inns & Cathedrals), Expansion 2 (Traders & Builders) and the mini expansions
+- **Expansion 4:** Towers & Thieves (2025 edition)
+
+Pick any mix of them when you set up a game, or none for the base game. See [what the app does for each one](#supported-expansions).
+
+**Need one that isn't here?** More will be added as we get them. If you need one sooner, [request it here](https://github.com/cooper645/carcassonne-scorer/issues/new?template=feature_request.md) (you'll need a free GitHub account) and say which edition you have.
 
 ## Features
 
@@ -50,13 +59,19 @@ You only need the [hosting](#hosting) or [fork](#fork-and-host-your-own) section
 
 ## Supported expansions
 
+### Big Box: large expansions
+
+| Expansion | What the app does |
+|-----------|-------------------|
+| 1. Inns & Cathedrals | Inn and Cathedral options in the Score helper |
+| 2. Traders & Builders | 🧵Cloth, 🛢️Barrel and 🌾Wheat counters, end bonus, 🐷Pig in the Score helper |
+
+### Big Box: mini expansions
+
 | Expansion | What the app does |
 |-----------|-------------------|
 | The River | Setup only, nothing to score |
 | The Abbot | Adds the Garden scoring source |
-| Inns & Cathedrals | Inn and Cathedral options in the Score helper |
-| Towers & Thieves (2025) | Watchmen counter, Thief tile popup, stolen tile, end bonus |
-| Traders & Builders | 🧵Cloth, 🛢️Barrel and 🌾Wheat counters, end bonus, 🐷Pig in the Score helper |
 | The Flying Machines | No scoring, nothing tracked |
 | The Messengers | Second track, occupied-space check, Message tile popup (up to two per turn), optional Auto-pick |
 | The Ferries | No scoring, nothing tracked |
@@ -64,6 +79,12 @@ You only need the [hosting](#hosting) or [fork](#fork-and-host-your-own) section
 | Magician & Witch | Mage (+1 per tile) and Witch (halves, rounded up) options in the Score helper for cities and roads, plus a manual +/- source |
 | The Robbers | 🦹Robber placement through a popup, stealing half of the robbed player's next score |
 | The Crop Circles | No scoring, nothing tracked |
+
+### Sold separately
+
+| Expansion | What the app does |
+|-----------|-------------------|
+| 4. Towers & Thieves (2025) | Watchmen counter, Thief tile popup, stolen tile, end bonus |
 
 ## How to use
 
@@ -172,7 +193,7 @@ carcassonne-scorer/
 ## Notes
 
 - Game data and board calibration live in your browser's local storage, so they are not shared between devices. Everyone should watch one screen.
-- Scoring rules are based on the Big Box rulebook (C3 edition) and may differ slightly from older versions. Robbers are played as a house rule, as described above.
+- Scoring rules are based on the Big Box rulebook (C3 edition) and the 2025 Towers & Thieves rulebook, and may differ slightly from older versions. Robbers are played as a house rule, as described above.
 - **Official rules:** if a ruling needs checking during play, the publisher hosts the [Big Box rulebook (PDF)](https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf) this scorer's Message tiles and trade goods follow (also linked in the app footer). The [Towers & Thieves rules (PDF)](https://www.hans-im-glueck.de/wp-content/uploads/2025/11/CC_ERW_4_2025_rules_EN.pdf) are there too. The rulebook is the publisher's copyright, so it is not included in this repository. Other editions differ, so check it matches the one in your box.
 
 > [!WARNING]

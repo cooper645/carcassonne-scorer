@@ -1,7 +1,7 @@
 {
   "name": "Carcassonne Scorer",
   "short_name": "Carcassonne",
-  "description": "Score tracker for Carcassonne with the Big Box expansions",
+  "description": "Score tracker for Carcassonne and its expansions",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
