@@ -27,7 +27,7 @@
     --dark-space: #e3b04b; --amber-text: #f3cf85; --amber-tint: rgba(227,176,75,0.15);
     --robber: #b8412f; --danger-text: #ffffff; --red-text: #f5ab9d; --red-tint: rgba(184,65,47,0.25);
     --gain: #f3cf85; --link: #b5d0e4; --outline: #f4e9cf;
-    --cell: #453c33; --cell-dark: #6b4d1a; --toast: #15110e;
+    --toast: #15110e;
   }
   /* Meadow: limestone tiles on grass */
   :root[data-look="meadow"] {
@@ -41,7 +41,7 @@
     --dark-space: #a8690a; --amber-text: #6a4103; --amber-tint: #f3dfae;
     --robber: #a5301f; --danger-text: #ffffff; --red-text: #8c2415; --red-tint: #f0cfc5;
     --gain: #2f5220; --link: #ffffff; --outline: #2b2618;
-    --cell: #d3caa9; --cell-dark: #c08a2d; --toast: #f1ecd9;
+    --toast: #f1ecd9;
   }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; }
@@ -126,13 +126,6 @@
   .results tr.win td { background: var(--amber-tint); }
 
   /* ---------- Drawn board ---------- */
-  .tok { display: inline-block; }
-  .tok svg { width: 100%; height: 100%; display: block; }
-  .legend-keys { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); margin-bottom: 8px; align-items: center; }
-  .legend-keys span { display: inline-flex; align-items: center; gap: 4px; }
-  .legend-keys .tok { filter: none; margin: 0; width: 1.4em; height: 1.4em; }
-  .legend-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .legend-row .lap { color: var(--dark-space); font-weight: 700; }
 
   /* ---------- Photo board ---------- */
   .board-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -168,7 +161,6 @@
   .cmark { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: rgba(59,130,246,0.9); color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); border: 1px solid #fff; }
   .cmark.first { background: var(--success); }
   .img-error { padding: 14px; color: var(--red-text); font-size: 0.9rem; }
-  .photo-legend { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 20px; font-size: 0.9rem; }
 
   /* ---------- Tap-a-card score popup ---------- */
   .tap-note { margin: 0 0 12px; font-size: 0.9rem; color: var(--muted); }
@@ -320,7 +312,7 @@
   .modal { border: 1px solid var(--border); }
   .score-modal { border-width: 1px; border-top: 7px solid var(--border); }
   .src-btn .ic { font-size: 1.25rem; line-height: 1; }
-  .legend-row .dot, td .dot { width: 18px; height: 18px; }
+  td .dot { width: 18px; height: 18px; }
   .winner .cup { color: var(--dark-space); font-size: 2.6rem; }
   .winner.done strong { font-size: 2rem; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -366,30 +358,15 @@
   @media (min-width: 700px) { .score-modal { max-height: 96vh; max-height: 96dvh; } .score-back { padding: 8px; } }
   .keypad button { height: clamp(46px, calc((94vh - 441px) / 4), 72px); height: clamp(46px, calc((94dvh - 441px) / 4), 72px); font-size: 1.55rem; }
 
-  /* ---------- Road board ---------- */
-  :root { --grass: #38452a; --tree: #4c5f36; --road: #8d7a5c; --road-edge: #1d1814; --stone: #d9caa6; --stone-text: #2b2417; --stone-dark: #a8580f; --stone-dark-text: #ffffff; --start: #8c3324; }
-  :root[data-look="meadow"] { --grass: #8fae4f; --tree: #56782c; --road: #d9c594; --road-edge: #6f5c37; --stone: #f7f0da; --stone-text: #2b2618; --stone-dark: #8a3f0c; --stone-dark-text: #ffffff; --start: #7d2a1c; }
-  .road-board { background: var(--grass); border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-bottom: 20px; }
-  .rb { display: block; width: 100%; height: auto; margin: 0 auto; }
-  .rb-edge, .rb-road { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-  .rb-edge { stroke: var(--road-edge); stroke-width: 64; }
-  .rb-road { stroke: var(--road); stroke-width: 56; }
-  .rb-tree { fill: var(--tree); }
-  .rb-stone { fill: var(--stone); stroke: var(--road-edge); stroke-width: 3; }
-  .rb-stone.dark { fill: var(--stone-dark); }
-  .rb-start { fill: var(--start); stroke: var(--road-edge); stroke-width: 3; }
-  .rb-num { font-size: 32px; font-weight: 700; text-anchor: middle; fill: var(--stone-text); }
-  .rb-num.dark { fill: var(--stone-dark-text); }
-  .rb-num.small { font-size: 24px; text-anchor: start; fill: #fff; stroke: #000; stroke-width: 5; paint-order: stroke; stroke-linejoin: round; }
-  .rb-lap { font-size: 28px; font-weight: 700; text-anchor: middle; fill: #fff; stroke: #000; stroke-width: 5; paint-order: stroke; }
-  .rb-piece { pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
-  .rb-lapmark circle { fill: #fff; stroke: #000; stroke-width: 2; }
-  .rb-lapmark text { font-size: 20px; font-weight: 800; text-anchor: middle; fill: #000; }
-  .rb-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; padding: 6px 10px; border-radius: 5px; background: var(--card); color: var(--text); font-size: 0.85rem; }
-  .rb-key span { display: inline-flex; align-items: center; gap: 5px; }
-  .rb-key svg { width: 18px; height: 18px; }
-  .rb-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--stone-dark); }
-  .rb-two { width: 17px; height: 17px; border-radius: 50%; background: #fff; color: #000; border: 1px solid #000; font-size: 0.7rem; display: grid; place-items: center; }
+  /* ---------- Board pieces and key ---------- */
+  .walk { width: 100%; height: 100%; }
+  .lap { position: absolute; top: -28%; right: -28%; min-width: 58%; height: 58%; border-radius: 99px; background: #fff; color: #000; border: 1px solid #000; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+  .board-key { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px clamp(7px, 2.4%, 20px); padding: 4px 6px; background: rgba(24,18,12,0.72); color: #fff; font-size: clamp(0.64rem, 2.7cqw, 0.88rem); line-height: 1.3; pointer-events: none; }
+  .board-key span { display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; }
+  .board-key svg { width: 1.35em; height: 1.35em; }
+  .key-dark { width: 1em; height: 1em; border-radius: 3px; background: #7a4a2c; border: 1px solid #fff; }
+  .key-lap { min-width: 1.35em; height: 1.35em; border-radius: 99px; background: #fff; color: #000; font-size: 0.85em; display: grid; place-items: center; }
+  .photo-board { container-type: inline-size; }
 
   /* Two-line title beside the castle on narrow screens */
   @media (max-width: 600px) {
@@ -511,7 +488,6 @@
     <div id="boardCol" class="board-col">
     <div class="board-tools">
       <button id="btnHideBoard" class="secondary" onclick="toggleBoardVisible()">Hide board</button>
-      <button id="btnToggleBoard" class="secondary" onclick="toggleBoardMode()">Photo board</button>
     </div>
 
     <div id="calibBar" class="calib-bar hidden">
@@ -524,14 +500,13 @@
 
     <div id="photoBoard" class="photo-board hidden">
       <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="window.boardImgLoaded && boardImgLoaded()" onerror="window.boardImgError && boardImgError()">
-      <div id="photoTokens" class="photo-tokens"></div>
+      <div id="boardKey" class="board-key"></div>
+      <div id="photoTokens" class="photo-tokens" role="img"></div>
       <div id="calibMarks" class="calib-marks"></div>
       <div id="calibLayer" class="calib-layer" onclick="onCalibClick(event)"></div>
     </div>
+    <p id="needSpots" class="tap-note hidden">Your own board photo needs setting up once: open the ⋯ menu and choose <b>Calibrate board photo</b>.</p>
     <div id="imgError" class="img-error hidden">Couldn't load board.jpg. Make sure the file is in the repo root and named exactly <code>board.jpg</code> (lowercase).</div>
-    <div id="photoLegend" class="photo-legend hidden"></div>
-
-    <div id="board" class="road-board"></div>
     </div>
     </div>
 
@@ -674,7 +649,7 @@
         <button id="btnIcons" class="secondary" onclick="setIcons(icons === 'colour' ? 'plain' : 'colour')"></button>
         <button id="btnAwake" class="secondary" onclick="toggleAwake()"></button>
         <span id="boardExtra" class="board-extra">
-          <button class="secondary" onclick="startCalibration()">Calibrate photo board</button>
+          <button class="secondary" onclick="startCalibration()">Calibrate board photo</button>
           <button class="secondary" onclick="copySpots()">Copy board positions</button>
         </span>
         <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">Help</a>
@@ -887,7 +862,7 @@
   // Positions of spaces 0 to 49 on the supplied board.jpg, as percentages, so they fit any screen size.
   // If you host your own board.jpg, paste the output of "Copy board positions" here and set BAKED_SIZE to your photo's
   // width and height in pixels. Everyone using your copy then gets them without calibrating.
-  const BAKED_SPOTS = [[93.0,86.7],[74.6,85.0],[65.3,84.9],[55.6,84.8],[46.4,86.2],[37.8,86.1],[28.6,87.5],[17.6,88.9],[8.1,85.4],[8.0,68.2],[8.0,56.0],[7.7,43.0],[7.3,30.4],[7.3,18.5],[16.2,11.8],[23.3,9.7],[31.2,8.3],[39.0,8.5],[46.7,9.0],[54.3,9.5],[61.6,9.7],[69.5,8.9],[76.8,8.2],[84.1,8.2],[92.9,9.2],[94.3,19.8],[94.3,31.2],[83.9,29.9],[76.6,30.1],[70.1,30.8],[63.6,31.8],[56.9,32.4],[50.0,32.3],[42.6,31.8],[36.3,32.1],[29.8,32.7],[22.4,36.0],[21.5,44.8],[24.6,54.7],[31.7,56.7],[38.3,56.5],[44.3,55.4],[51.2,54.0],[58.3,54.1],[65.2,54.2],[72.0,53.6],[79.1,52.9],[86.3,50.7],[93.3,54.6],[91.7,64.8]];
+  const BAKED_SPOTS = [[89.5,80],[74.6,85.0],[65.3,84.9],[55.6,84.8],[46.4,86.2],[37.8,86.1],[28.6,87.5],[17.6,88.9],[8.1,85.4],[8.0,68.2],[8.0,56.0],[7.7,43.0],[7.3,30.4],[7.3,18.5],[16.2,11.8],[23.3,9.7],[31.2,8.3],[39.0,8.5],[46.7,9.0],[54.3,9.5],[61.6,9.7],[69.5,8.9],[76.8,8.2],[84.1,8.2],[92.9,9.2],[94.3,19.8],[94.3,31.2],[83.9,29.9],[76.6,30.1],[70.1,30.8],[63.6,31.8],[56.9,32.4],[50.0,32.3],[42.6,31.8],[36.3,32.1],[29.8,32.7],[22.4,36.0],[21.5,44.8],[24.6,54.7],[31.7,56.7],[38.3,56.5],[44.3,55.4],[51.2,54.0],[58.3,54.1],[65.2,54.2],[72.0,53.6],[79.1,52.9],[86.3,50.7],[93.3,54.6],[91.7,64.8]];
   const BAKED_SIZE = [1600, 1107];
 
   /* ---------- State ---------- */
@@ -901,7 +876,6 @@
   let activeRobberPlacerId = null;
   let calibrating = false;
   let calibSpots = [];
-  let boardMode = null;
   let imgFailed = false;
 
   function esc(s) {
@@ -971,7 +945,6 @@
   }
   let spots = spotsFor(BAKED_SIZE[0], BAKED_SIZE[1]); // until the photo has loaded
   let boardHidden = false;
-  try { boardMode = localStorage.getItem('carcassonne_mr_board'); } catch (e) {}
   try { boardHidden = localStorage.getItem('carcassonne_mr_boardhidden') === '1'; } catch (e) {}
 
   function saveState() {
@@ -2115,134 +2088,57 @@
     return out;
   }
 
-  function legendHTML() {
-    const twoTracks = exp('messengers') && !state.finalScoring;
-    const keys =
-      '<div class="legend-keys">' +
-      '<span><span class="tok">' + meepleSVG('#9aa5b1') + '</span> Meeple</span>' +
-      (twoTracks ? '<span><span class="tok">' + messengerSVG('#9aa5b1') + '</span> Messenger</span>' : '') +
-      (exp('robbers') ? '<span><span class="tok">' + robberSVG('#9aa5b1') + '</span> Robber</span>' : '') +
-      (exp('messengers') ? '<span style="color:var(--dark-space);">■ Dark space (every 5)</span>' : '') +
-      '</div>';
-
-    const rows = state.players.map(p => {
-      const lapM = Math.floor(p.meeple / TRACK_LEN);
-      const lapG = Math.floor(p.messenger / TRACK_LEN);
-      const lapText = n => n > 0 ? ' <span class="lap">+' + (n * TRACK_LEN) + '</span>' : '';
-      let line = '' + dot(p.color) + '<strong>' + esc(p.name) + '</strong> ' +
-        '<span>' + (twoTracks ? 'Meeple ' : 'Score ') + p.meeple + lapText(lapM) + '</span>';
-      if (twoTracks) line += '<span>· Messenger ' + p.messenger + lapText(lapG) + '</span>';
-      if (exp('robbers') && p.robberTarget) {
-        const v = state.players.find(x => x.id === p.robberTarget.playerId);
-        line += '<span>' + ic('stolen') + ' on ' + esc(v ? v.name : '?') + '</span>';
-      }
-      return '<div class="legend-row">' + line + '</div>';
-    }).join('');
-
-    return keys + rows;
+  function boardKeyHTML() {
+    const two = exp('messengers') && !state.finalScoring;
+    return '<span>' + meepleSVG('#9aa5b1') + 'Meeple</span>' +
+      (two ? '<span>' + messengerSVG('#9aa5b1') + 'Messenger</span>' : '') +
+      (exp('robbers') ? '<span>' + robberSVG('#9aa5b1') + 'Robber</span>' : '') +
+      (two ? '<span><i class="key-dark"></i>Dark space</span>' : '') +
+      '<span><b class="key-lap">2</b>Lap counter</span>';
   }
 
   /* ---------- Drawn board ---------- */
 
 
-  // The road winds back and forth so it fills whatever space there is. Pick the number of spaces per row that makes them largest.
-  function roadShape() {
-    const w = $('boardCol').clientWidth || 360;
-    const side = $('play').classList.contains('side');
-    const h = side ? Math.max(260, viewH() - 185 - towerBarH()) : Math.min(w * 0.95, viewH() * 0.8);
-    let best = { cols: 8, size: 0 };
-    for (let cols = 5; cols <= 17; cols++) {
-      const size = Math.min(w / cols, h / Math.ceil(TRACK_LEN / cols));
-      if (size > best.size) best = { cols, size };
-    }
-    return { cols: best.cols, rows: Math.ceil(TRACK_LEN / best.cols), width: Math.min(w, best.size * best.cols) };
-  }
-
   let lastSpots = {}; // where each piece was drawn last time, so a move can be shown
 
-  function renderBoard() {
-    const { cols, rows, width } = roadShape();
-    const at = i => {
-      const r = Math.floor(i / cols), k = i % cols;
-      return [(r % 2 ? cols - 1 - k : k) * 100 + 50, r * 100 + 50];
+  // Points along a smooth curve through the given spaces, in pixels from the last one, with the distance covered so far.
+  function smoothPath(pts) {
+    const end = pts[pts.length - 1], out = [];
+    const mix = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    let run = 0;
+    const add = (x, y) => {
+      const last = out[out.length - 1];
+      if (last) run += Math.hypot(x - last.x, y - last.y);
+      out.push({ x, y, run });
     };
-    const here = Array.from({ length: TRACK_LEN }, () => []);
-    collectTokens().forEach(t => here[t.space].push(t));
-
-    const line = Array.from({ length: TRACK_LEN }, (_, i) => at(i).join(' ')).join('L');
-    let h = '<path class="rb-edge" d="M' + line + '"/><path class="rb-road" d="M' + line + '"/>';
-
-    // A few trees on the grass between the rows.
-    for (let r = 1; r < rows; r++) {
-      for (let c = 1; c < cols; c++) {
-        if ((r * 7 + c * 5) % 4 === 0) h += '<g class="rb-tree" transform="translate(' + c * 100 + ' ' + r * 100 + ')"><circle r="13"/><circle cx="-10" cy="7" r="9"/><circle cx="10" cy="8" r="8"/></g>';
-      }
+    add(pts[0][0], pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)];
+      for (let k = 1; k <= 6; k++) add(mix(a[0], b[0], c[0], d[0], k / 6), mix(a[1], b[1], c[1], d[1], k / 6));
     }
-
-    for (let i = 0; i < TRACK_LEN; i++) {
-      const [x, y] = at(i);
-      const dark = exp('messengers') && i % 5 === 0;
-      const busy = here[i].length > 0;
-      h += '<g transform="translate(' + x + ' ' + y + ')"><title>Space ' + i + (busy ? ': ' + here[i].map(t => esc(t.title)).join(', ') : '') + '</title>' +
-        (i === 0 ? '<rect class="rb-start" x="-44" y="-44" width="88" height="88" rx="10"/>'
-          : '<circle class="rb-stone' + (dark ? ' dark' : '') + '" r="' + (dark ? 38 : 33) + '"/>') +
-        (busy ? '<text class="rb-num small" x="-45" y="-32">' + i + '</text>'
-          : '<text class="rb-num' + (dark ? ' dark' : '') + '" y="11">' + i + '</text>') + '</g>';
-    }
-
-    // Leftover room after space 49.
-    const spare = cols * rows - TRACK_LEN;
-    if (spare >= 2) {
-      const right = (rows - 1) % 2 === 0;
-      const mid = right ? (cols - spare / 2) * 100 : spare * 50;
-      h += '<text class="rb-lap" x="' + mid + '" y="' + (rows * 100 - 42) + '">back to 0</text>';
-    }
-
-    // Pieces go on top, spread out when they share a space.
-    here.forEach((list, i) => {
-      const n = list.length;
-      if (!n) return;
-      const [x, y] = at(i);
-      const per = Math.ceil(Math.sqrt(n)), lines = Math.ceil(n / per);
-      const size = [0, 70, 54, 40, 32][per] || 100 / per;
-      const step = Math.min(size, 96 / per);
-      list.forEach((t, j) => {
-        const row = Math.floor(j / per), inRow = row === lines - 1 ? n - row * per : per;
-        const px = x + (j % per - (inRow - 1) / 2) * step, py = y + (row - (lines - 1) / 2) * step;
-        h += '<g class="rb-piece" data-key="' + t.key + '" transform="translate(' + px + ' ' + py + ')"><g>' +
-          '<svg x="' + -size / 2 + '" y="' + -size / 2 + '" width="' + size + '" height="' + size + '"' + t.svg.slice(4) +
-          (t.lap ? '<g class="rb-lapmark" transform="translate(' + size * 0.36 + ' ' + -size * 0.36 + ')"><circle r="15"/><text y="6">' + (t.lap + 1) + '</text></g>' : '') +
-          '</g></g>';
-      });
-    });
-
-    const keys = '<div class="rb-key"><span>' + meepleSVG('#9aa5b1') + 'Meeple</span>' +
-      (exp('messengers') && !state.finalScoring ? '<span>' + messengerSVG('#9aa5b1') + 'Messenger</span>' : '') +
-      (exp('robbers') ? '<span>' + robberSVG('#9aa5b1') + 'Robber</span>' : '') +
-      (exp('messengers') ? '<span><i class="rb-dot"></i>Dark space</span>' : '') +
-      '<span><b class="rb-two">2</b>Lap counter</span></div>';
-    $('board').innerHTML = '<svg class="rb" viewBox="0 0 ' + cols * 100 + ' ' + rows * 100 + '" style="max-width:' + Math.floor(width) + 'px" role="img" aria-label="Scoring road, 50 spaces">' + h + '</svg>' + keys;
-    walkPieces(at);
+    return out.map(p => ({ transform: 'translate(' + (p.x - end[0]).toFixed(1) + 'px,' + (p.y - end[1]).toFixed(1) + 'px)', offset: run ? Math.min(1, p.run / run) : 1 }));
   }
 
-  // Walk a piece along the road from its old space to its new one.
-  function walkPieces(at) {
+  // Walk each piece that has moved along the track, from its old space to its new one.
+  function walkPieces() {
     const now = {};
     state.players.forEach(p => { now[p.id + ':m'] = p.meeple; now[p.id + ':g'] = p.messenger; });
+    const w = $('photoBoard').clientWidth, h = $('photoBoard').clientHeight;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     Object.keys(now).forEach(key => {
       const from = lastSpots[key], to = now[key];
-      if (still || from === undefined || from === to || Math.abs(to - from) > 60) return;
-      const el = document.querySelector('.rb-piece[data-key="' + key + '"]');
+      if (still || !w || !h || from === undefined || from === to || Math.abs(to - from) > 60) return;
+      const el = document.querySelector('.ptok[data-key="' + key + '"]');
       if (!el || !el.animate) return;
-      const [ex, ey] = at(to % TRACK_LEN), dir = to > from ? 1 : -1, frames = [];
+      const pts = [], dir = to > from ? 1 : -1;
       for (let v = from; ; v += dir) {
-        const [x, y] = at(((v % TRACK_LEN) + TRACK_LEN) % TRACK_LEN);
-        frames.push({ transform: 'translate(' + (x - ex) + 'px,' + (y - ey) + 'px)' });
+        const s = spots[((v % TRACK_LEN) + TRACK_LEN) % TRACK_LEN];
+        pts.push([s[0] * w / 100, s[1] * h / 100]);
         if (v === to) break;
       }
-      el.parentNode.appendChild(el);
-      el.firstChild.animate(frames, { duration: Math.min(1800, 350 + 130 * frames.length), easing: 'ease-in-out' });
+      el.style.zIndex = 2;
+      el.firstChild.animate(smoothPath(pts), { duration: Math.min(3000, 500 + 140 * pts.length), easing: 'ease-in-out' });
     });
     lastSpots = now;
   }
@@ -2300,27 +2196,8 @@
 
   /* ---------- Photo board + calibration ---------- */
 
-  function currentMode() {
-    if (calibrating) return 'photo';
-    if (!spots) return 'drawn';
-    return boardMode === 'photo' ? 'photo' : 'drawn';
-  }
 
-  function saveBoardMode() {
-    try { localStorage.setItem('carcassonne_mr_board', boardMode || ''); } catch (e) {}
-  }
 
-  function toggleBoardMode() {
-    if (calibrating) return;
-    if (currentMode() === 'photo') {
-      boardMode = 'drawn';
-    } else {
-      if (!spots) { startCalibration(); return; }
-      boardMode = 'photo';
-    }
-    saveBoardMode();
-    renderBoardArea();
-  }
 
   function saveBoardHidden() {
     try { localStorage.setItem('carcassonne_mr_boardhidden', boardHidden ? '1' : '0'); } catch (e) {}
@@ -2375,13 +2252,11 @@
     try { localStorage.setItem('carcassonne_mr_calib', JSON.stringify({ w: img.naturalWidth, h: img.naturalHeight, spots: spots })); } catch (e) {}
     calibrating = false;
     calibSpots = [];
-    boardMode = 'photo';
-    saveBoardMode();
     renderBoardArea();
   }
 
   function copySpots() {
-    if (!spots) { notify('No board positions saved yet. Click "Calibrate photo board" first.'); return; }
+    if (!spots) { notify('No board positions saved yet. Choose "Calibrate board photo" first.'); return; }
     const json = JSON.stringify(spots);
     const manual = () => showMsg('Copy these positions', 'Select all and copy, then paste into BAKED_SPOTS in index.html to share them across devices.', { area: json });
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2402,7 +2277,7 @@
 
   function boardImgError() {
     imgFailed = true;
-    $('imgError').classList.remove('hidden');
+    if (state.started) renderBoardArea();
   }
 
   function renderPhotoBoard() {
@@ -2424,55 +2299,55 @@
     }
 
     marks.innerHTML = '';
+    $('boardKey').innerHTML = boardKeyHTML();
     if (!spots) { layer.innerHTML = ''; return; }
 
     const w = wrap.clientWidth || 600;
-    const size = Math.max(16, Math.min(46, w * 0.055));
+    const full = Math.max(16, Math.min(46, w * 0.055));
     const groups = spots.map(() => []);
-    collectTokens().forEach(t => groups[t.space].push(t));
+    const tokens = collectTokens();
+    tokens.forEach(t => groups[t.space].push(t));
 
+    // Pieces sharing a space sit in neat rows, a little smaller the more there are.
     let html = '';
     groups.forEach((list, i) => {
       const n = list.length;
-      const radius = n <= 1 ? 0 : size * (0.35 + 0.08 * n);
+      if (!n) return;
+      const per = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / per);
+      const size = full * ([1, 1, 0.82, 0.7, 0.62][per] || 0.55), step = size * 1.02;
       list.forEach((t, j) => {
-        const ang = -Math.PI / 2 + (2 * Math.PI * j) / n;
-        const dx = (radius * Math.cos(ang)).toFixed(1);
-        const dy = (radius * Math.sin(ang)).toFixed(1);
-        html += '<div class="ptok" title="' + esc(t.title) + '" style="left:' + spots[i][0] + '%;top:' + spots[i][1] + '%;' +
-          'width:' + size + 'px;height:' + size + 'px;' +
-          'transform:translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px);">' + t.svg + '</div>';
+        const row = Math.floor(j / per), inRow = row === rows - 1 ? n - row * per : per;
+        const dx = ((j % per - (inRow - 1) / 2) * step).toFixed(1), dy = ((row - (rows - 1) / 2) * step).toFixed(1);
+        html += '<div class="ptok" data-key="' + t.key + '" title="' + esc(t.title) + '" style="left:' + spots[i][0] + '%;top:' + spots[i][1] + '%;' +
+          'width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;' +
+          'transform:translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px);"><div class="walk">' + t.svg +
+          (t.lap ? '<b class="lap" style="font-size:' + (size * 0.42).toFixed(1) + 'px;">' + (t.lap + 1) + '</b>' : '') + '</div></div>';
       });
     });
     layer.innerHTML = html;
-    $('photoLegend').innerHTML = legendHTML();
+    layer.setAttribute('aria-label', tokens.map(t => t.title).join(', '));
+    walkPieces();
   }
 
   function renderBoardArea() {
-    const mode = currentMode();
     const hide = boardHidden && !calibrating;
-    $('photoBoard').classList.toggle('hidden', hide || mode !== 'photo');
-    $('imgError').classList.toggle('hidden', hide || !(mode === 'photo' && imgFailed));
-    $('board').classList.toggle('hidden', hide || mode !== 'drawn');
-    $('photoLegend').classList.toggle('hidden', hide || mode !== 'photo' || calibrating || !spots);
+    $('photoBoard').classList.toggle('hidden', hide || imgFailed);
+    $('imgError').classList.toggle('hidden', hide || !imgFailed);
+    $('needSpots').classList.toggle('hidden', hide || imgFailed || calibrating || !!spots);
+    $('boardKey').classList.toggle('hidden', calibrating || !spots);
     $('calibBar').classList.toggle('hidden', !calibrating);
-
-    const hideBtn = $('btnHideBoard');
-    hideBtn.textContent = hide ? 'Show board' : 'Hide board';
-    hideBtn.disabled = calibrating;
-
-    const toggle = $('btnToggleBoard');
-    toggle.textContent = mode === 'photo' ? 'Road board' : 'Photo board';
-    toggle.classList.toggle('hidden', hide);
-    toggle.disabled = calibrating;
+    $('btnHideBoard').textContent = hide ? 'Show board' : 'Hide board';
+    $('btnHideBoard').disabled = calibrating;
 
     const wasSide = $('play').classList.contains('side');
     fitLayout();
-    if (wasSide !== $('play').classList.contains('side')) fitCards();
+    const side = $('play').classList.contains('side');
+    if (wasSide !== side) fitCards();
+    // Side by side, keep the whole board in view.
+    const img = $('boardImg'), shape = img.naturalWidth ? img.naturalWidth / img.naturalHeight : BAKED_SIZE[0] / BAKED_SIZE[1];
+    $('photoBoard').style.maxWidth = side ? Math.max(320, Math.round((viewH() - 150 - towerBarH()) * shape)) + 'px' : '';
 
-    if (hide) return;
-    if (mode === 'photo') renderPhotoBoard();
-    else renderBoard();
+    if (!hide && !imgFailed) renderPhotoBoard();
   }
 
   window.addEventListener('resize', () => { if (state.started && sizeChanged()) relayout(); });
