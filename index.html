@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Carcassonne Scorer — Big Box</title>
+<title>Carcassonne Scorer</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -238,7 +238,7 @@
   .head-btns { display: flex; gap: 6px; }
   .head-btns button { padding: 11px 12px; white-space: nowrap; }
   #btnMenu { font-size: 1.2rem; line-height: 1; min-width: 46px; }
-  @media (max-width: 480px) { h1 { font-size: 1.05rem; } .wide { display: none; } body { padding: 12px; } .head-btns button { font-size: 0.92rem; padding: 12px 10px; } }
+  @media (max-width: 480px) { h1 { font-size: 1.05rem; } body { padding: 12px; } .head-btns button { font-size: 0.92rem; padding: 12px 10px; } }
   .menu-list { display: flex; flex-direction: column; gap: 8px; }
   .menu-list button, .menu-list a { width: 100%; text-align: left; padding: 13px 14px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
@@ -389,12 +389,42 @@
   .rb-key svg { width: 18px; height: 18px; }
   .rb-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--stone-dark); }
   .rb-two { width: 17px; height: 17px; border-radius: 50%; background: #fff; color: #000; border: 1px solid #000; font-size: 0.7rem; display: grid; place-items: center; }
+
+  /* Two-line title beside the castle on narrow screens */
+  @media (max-width: 600px) {
+    h1 { gap: 7px; }
+    h1 .ico { width: 34px; height: 34px; }
+    .title { display: flex; flex-direction: column; line-height: 1; }
+    .title-2 { font-size: 1.05em; margin-top: 2px; }
+  }
+
+  @media (max-width: 374px) { .head-btns .ico { display: none; } h1 { font-size: 1.05rem; gap: 5px; } h1 .ico { width: 26px; height: 26px; } .head-btns button { padding: 12px 6px; } #btnMenu { min-width: 36px; } }
+
+  /* Towers & Thieves */
+  .tower-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; color: var(--page-text); font-size: 0.95rem; }
+  .tower-bar button .ico { --ico-cut: var(--btn); }
+  .tower-bar button { padding: 10px 14px; }
+  .thief-nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .thief-nums button, .thief-nums input { width: 100%; height: 46px; padding: 0; text-align: center; font-size: 1.2rem; font-weight: 600; background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 8px; }
+  .thief-nums input { font-size: 1rem; }
+  .thief-nums .on { border-color: var(--accent); background: var(--sel); }
+  .thief-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+  .thief-row .who { flex: 1; min-width: 110px; display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .thief-row .seg { margin: 0; flex: 1 1 230px; }
+  .thief-row .seg button { padding: 9px 6px; font-size: 0.9rem; white-space: nowrap; }
+  .thief-steps { margin: 0 0 10px; padding-left: 20px; font-size: 0.92rem; line-height: 1.45; }
+  [data-icons="colour"] .ico-tower { color: #d3ab80; } [data-icons="colour"][data-look="meadow"] .ico-tower { color: #7a5230; }
+  .book { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 6px; }
+  .book-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .book-row > a, .book-row > button { flex: 1; text-align: center; padding: 11px 8px; }
+  .book-row small { flex-basis: 100%; }
+  .go-link { background: var(--success) !important; color: var(--go-text) !important; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1><span data-ic="city"></span> Carcassonne<span class="wide"> Scorer</span></h1>
+    <h1><span data-ic="city"></span><span class="title"><span>Carcassonne</span> <span class="title-2">Scorer</span></span></h1>
     <div class="head-btns">
       <button id="btnUndo" class="secondary" onclick="undo()" disabled>↩ Undo</button>
       <button class="secondary" onclick="openRules()"><span data-ic="book"></span> Rules</button>
@@ -461,6 +491,10 @@
     <p id="phaseNotice" class="tap-note hidden">Goods, gold and Robber bonuses are in. Tap a card to add fields and unfinished features.</p>
     <p id="tapNote" class="tap-note">Tap a player's card to add points.</p>
     <div id="queueBox" class="queue-box hidden" style="margin:0 0 14px;"></div>
+    <div id="towerBar" class="tower-bar hidden">
+      <button class="secondary" onclick="openThief()"><span data-ic="tower"></span> Thief tile drawn</button>
+      <span id="towerInfo"></span>
+    </div>
     <div id="play" class="play">
     <div id="playerGrid" class="grid"></div>
 
@@ -587,6 +621,30 @@
       </div>
     </div>
 
+    <div id="watchModal" class="modal-back hidden" onclick="if (event.target === this) closeWatch()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="watchTitle">
+        <h3 id="watchTitle" style="margin:0 0 6px;"></h3>
+        <p style="margin:0 0 10px; color:var(--muted);">Is the tower empty, or does this replace someone's watchman? A replaced watchman goes back to its owner, who scores 2 points.</p>
+        <button class="go" style="width:100%; margin-bottom:10px;" onclick="placeWatch()">The tower was empty</button>
+        <div id="watchRows"></div>
+        <button class="secondary" style="margin-top:6px; width:100%;" onclick="closeWatch()">Cancel</button>
+      </div>
+    </div>
+
+    <div id="thiefModal" class="modal-back score-back hidden" onclick="if (event.target === this) closeThief()">
+      <div class="modal score-modal" style="padding-bottom:14px;" role="dialog" aria-modal="true" aria-labelledby="thiefTitle">
+        <div class="sm-head">
+          <div class="sm-title"><span id="thiefTitle">Thief tile</span><small id="thiefSub"></small></div>
+          <button class="secondary sm-x" onclick="closeThief()" aria-label="Close">✕</button>
+        </div>
+        <div class="sm-sec-title">Number on the thief symbol</div>
+        <div id="thiefNums" class="thief-nums sm-sec">
+          <input id="thiefOther" type="number" inputmode="numeric" min="1" max="99" placeholder="Other" aria-label="Other number" oninput="setThief(this.value, true)">
+        </div>
+        <div id="thiefBody"></div>
+      </div>
+    </div>
+
     <details id="logDetails" class="log-wrap">
       <summary>Game Log <span id="logCount"></span></summary>
       <div id="gameLog" class="log"></div>
@@ -673,18 +731,9 @@
         <button class="secondary sm-x" onclick="closeRules()" aria-label="Close rules">✕</button>
       </div>
       <div class="sm-sec">
-        <div class="sm-sec-title">Full rulebook</div>
-        <div id="bookHave" class="btn-col hidden" style="margin-top:0;">
-          <a id="bookOpen" class="btn-link" target="_blank" rel="noopener" style="text-align:center; background:var(--success); color:var(--go-text);">Open rulebook</a>
-          <small id="bookName" class="book-note"></small>
-          <button class="secondary" onclick="removeRulebook()">Remove from this device</button>
-        </div>
-        <div id="bookNone" class="btn-col" style="margin-top:0;">
-          <p class="book-note">Download the PDF once, then add it here to read it offline. It stays on this device only.</p>
-          <a class="btn-link" style="text-align:center;" href="https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf" target="_blank" rel="noopener">1. Download from the publisher</a>
-          <button onclick="document.getElementById('bookFile').click()">2. Add rulebook (PDF)</button>
-          <input id="bookFile" type="file" accept="application/pdf,.pdf" class="hidden" onchange="addRulebook(this)">
-        </div>
+        <div class="sm-sec-title">Full rulebooks</div>
+        <p class="book-note" style="margin:0 0 8px;">Download a PDF once, then add it here to read it offline. It stays on this device only.</p>
+        <div id="books"></div>
       </div>
       <div class="sm-sec">
         <div class="sm-sec-title">Quick reference</div>
@@ -758,6 +807,7 @@
     { id: 'river',     name: 'The River',           note: 'Setup only. Nothing to score.' },
     { id: 'abbot',     name: 'The Abbot',           note: 'Adds the Garden scoring source.' },
     { id: 'inns',      name: 'Inns & Cathedrals',   note: 'Inn and Cathedral options in the Score helper.' },
+    { id: 'towers',    name: 'Towers & Thieves',    note: 'The 2025 fourth expansion. Tracks watchmen and scores them when a thief tile is drawn.' },
     { id: 'traders',   name: 'Traders & Builders',  note: 'Tracks Cloth, Barrels and Wheat (10-pt end bonus each). Pig in Score helper.' },
     { id: 'flying',    name: 'The Flying Machines', note: 'No scoring. Nothing tracked.' },
     { id: 'messengers',name: 'The Messengers',      note: 'Second (Messenger) track and dark-space Message draws.' },
@@ -780,6 +830,7 @@
     gold: '<path d="M7 7h10l5 11H2z"/><path class="cut" d="M7.500 10.500h9"/>',
     magic: '<path d="M13.500 2L17 15c3.200.4 5 1.300 5 2.500 0 2-4.500 3.500-10 3.500S2 19.500 2 17.500c0-1.200 1.800-2.100 5-2.500z"/><path class="cut" d="M7.300 14.500c3 1 6.400 1 9.400 0"/>',
     stolen: '<g transform="translate(0 -1)"><circle cx="12" cy="6" r="4"/><path d="M12 10C8 10 7 12 5 13L2 12V15L6 17L7 22H10L12 19L14 22H17L18 17L22 15V12L19 13C17 12 16 10 12 10Z"/></g><path class="cut" d="M8 5h8" style="stroke-width:2.200"/>',
+    tower: '<path d="M6 2h3v2h1.500V2h3v2H15V2h3v6l-2 2v12h-2.500v-4a1.500 1.500 0 0 0-3 0v4H8V10L6 8z"/>',
     other: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
     cloth: '<path d="M3 6.500a3 3 0 0 1 6 0h12V19H9a3 3 0 0 1-6 0z"/><path class="cut" d="M9 6.500V19M13 6.500V19M17 6.500V19"/>',
     barrel: '<path d="M7 2.500h10c2.700 5.500 2.700 13.500 0 19H7c-2.700-5.500-2.700-13.500 0-19z"/><path class="cut" d="M5.500 8h13M5.500 16h13"/>',
@@ -801,11 +852,12 @@
     message:   { label: 'Message',       icon: ic('message'), color: '#fbbf24' },
     goods:     { label: 'Trade goods',   icon: ic('goods'), color: '#f472b6' },
     gold:      { label: 'Gold',          icon: ic('gold'), color: '#facc15' },
+    tower:     { label: 'Watchmen',      icon: ic('tower'), color: '#b08968' },
     magic:     { label: 'Magician/Witch',icon: ic('magic'), color: '#c084fc' },
     stolen:    { label: 'Robbery',       icon: ic('stolen'), color: '#ef4444' },
     other:     { label: 'Other',         icon: ic('other'), color: '#9aa5b1' }
   };
-  const CAT_ORDER = ['city', 'road', 'field', 'monastery', 'garden', 'message', 'goods', 'gold', 'magic', 'stolen', 'other'];
+  const CAT_ORDER = ['city', 'road', 'field', 'monastery', 'garden', 'message', 'goods', 'gold', 'tower', 'magic', 'stolen', 'other'];
 
   const GOODS = [
     { id: 'cloth',  label: 'Cloth',  icon: ic('cloth') },
@@ -823,7 +875,7 @@
   /* ---------- State ---------- */
 
   function freshState() {
-    return { started: false, finalScoring: false, done: false, drew: null, draws: 0, ask: null, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
+    return { started: false, finalScoring: false, done: false, drew: null, draws: 0, ask: null, askNext: [], stolenTile: null, tile: null, deck: [], queue: emptyQueue(), expansions: {}, players: [], logs: [] };
   }
 
   let state = freshState();
@@ -859,6 +911,7 @@
       p.cats = Object.assign(emptyCats(), p.cats || {});
       p.goods = Object.assign({ cloth: 0, barrel: 0, wheat: 0 }, p.goods || {});
       p.gold = p.gold || 0;
+      p.watch = p.watch || 0;
       return p;
     });
     s.logs = s.logs || [];
@@ -868,6 +921,8 @@
     if (typeof s.draws !== 'number') s.draws = s.drew ? 1 : 0;
     if (!s.tile || typeof s.tile.playerId !== 'string') s.tile = null;
     if (!s.ask || typeof s.ask.playerId !== 'string') s.ask = null;
+    if (!Array.isArray(s.askNext)) s.askNext = [];
+    if (typeof s.stolenTile !== 'number') s.stolenTile = null;
     if (!Array.isArray(s.deck) || s.deck.length !== 8) s.deck = [];
     if (!s.queue || !Array.isArray(s.queue.items)) s.queue = emptyQueue();
     return s;
@@ -954,7 +1009,8 @@
       robberTarget: null,
       cats: emptyCats(),
       goods: { cloth: 0, barrel: 0, wheat: 0 },
-      gold: 0
+      gold: 0,
+      watch: 0
     };
   }
 
@@ -1028,6 +1084,8 @@
     closeRobberModal();
     closeScoreModal();
     closeTileModal();
+    closeWatch();
+    closeThief();
     $('darkModal').classList.add('hidden');
     $('expPanel').classList.add('hidden');
     $('logDetails').open = false;
@@ -1308,11 +1366,17 @@
     if (!d) return;
     const p = state.players.find(x => x.id === d.playerId);
     if (!p) return;
-    if (yes) grantMessage(p, d.space, false);
+    if (yes) { grantMessage(p, d.space, false); state.askNext = []; }
     else log('Dark space ' + d.space + ': no Message draw for ' + p.name + (d.again ? ' (already drew this turn, or not their turn).' : " (not their turn)."));
     saveState();
     render();
     if (yes) openTileModal();
+    else askNextDark();
+  }
+
+  function askNextDark() {
+    const n = state.askNext.shift();
+    if (n) askDark(n.playerId, n.space, n.piece);
   }
 
   // Ask again if the app was refreshed or closed before the question was answered.
@@ -1422,6 +1486,12 @@
         '<b>' + p.gold + '</b>' +
         '<button class="step"' + lock + ' onclick="adjGold(\'' + p.id + '\',1)" aria-label="Add gold">+</button></div></div>';
     }
+    if (exp('towers')) {
+      h += '<div class="trk" style="margin-top:8px;"><div class="trk-name">' + ic('tower') + ' Watchmen on towers</div><div class="trk-ctl">' +
+        '<button class="step"' + lock + ' onclick="removeWatch(\'' + p.id + '\')" aria-label="Remove a watchman">−</button>' +
+        '<b>' + p.watch + '</b>' +
+        '<button class="step"' + lock + ' onclick="openWatch(\'' + p.id + '\')" aria-label="Place a watchman">+</button></div></div>';
+    }
     return h;
   }
 
@@ -1471,10 +1541,10 @@
     $('smRobberWrap').classList.toggle('hidden', !exp('robbers'));
     if (exp('robbers')) $('smRobber').innerHTML = robberHTML(p);
 
-    const extras = [exp('traders') && 'Goods', exp('gold') && 'Gold', exp('robbers') && 'Robber'].filter(Boolean);
+    const extras = [exp('traders') && 'Goods', exp('gold') && 'Gold', exp('towers') && 'Watchmen', exp('robbers') && 'Robber'].filter(Boolean);
     const onExtras = extras.length > 0 && entry.tab === 'extras';
     $('smTabs').classList.toggle('hidden', !extras.length);
-    $('smTabExtras').textContent = extras.join(', ').replace(/, ([^,]*)$/, ' & $1');
+    $('smTabExtras').textContent = extras.length > 3 || (extras.length > 2 && exp('towers')) ? 'Extras' : extras.join(', ').replace(/, ([^,]*)$/, ' & $1');
     $('smTabPoints').classList.toggle('on', !onExtras);
     $('smTabExtras').classList.toggle('on', onExtras);
     $('smPoints').classList.toggle('hidden', onExtras);
@@ -1536,17 +1606,10 @@
     $('toast').classList.remove('show');
   }
 
-  function commitScore(playerId, items, piece, twoTracks, fromQueue) {
+  // Move one piece and credit the points, settling any Robber on that player. The caller saves and renders.
+  function creditPoints(scorer, items, piece, twoTracks) {
     const points = items.reduce((sum, i) => sum + i.pts, 0);
-
-    pushHistory();
-    hideBanner('bannerMessage');
-    hideBanner('bannerRobbery');
-
-    const scorer = state.players.find(p => p.id === playerId);
-    // Are these the points from the Message tile this player is holding?
-    const fromTile = !!state.tile && state.tile.playerId === scorer.id && items.some(i => i.cat === 'message');
-    if (fromTile) state.tile = null;
+    const msgs = [];
     const oldScore = scorer[piece];
     const newScore = Math.max(0, oldScore + points);
     const delta = newScore - oldScore;
@@ -1556,7 +1619,6 @@
       const attachedRobbers = state.players.filter(p => p.robberTarget && p.robberTarget.playerId === scorer.id);
       if (attachedRobbers.length > 0) {
         const stolenPoints = Math.ceil(delta / 2);
-        const msgs = [];
         attachedRobbers.forEach(thief => {
           thief.meeple += stolenPoints;
           thief.cats.stolen += stolenPoints;
@@ -1564,17 +1626,30 @@
           msgs.push(thief.name + ' stole ' + stolenPoints + ' pts from ' + scorer.name + ' & recovered their Robber!');
           log('🦹 ' + thief.name + "'s robber stole " + stolenPoints + ' pts from ' + scorer.name + '!');
         });
-        showBanner('bannerRobbery', msgs.join(' | '));
       }
     }
 
     scorer[piece] = newScore;
     items.forEach(i => { scorer.cats[i.cat] += (items.length === 1 ? delta : i.pts); });
-    if (fromQueue) state.queue = emptyQueue();
 
     const pieceLabel = state.finalScoring ? 'Total' : (twoTracks ? (piece === 'meeple' ? 'Meeple' : 'Messenger') : 'Score');
     const srcText = items.length === 1 ? CATS[items[0].cat].label : '(' + items.map(i => CATS[i.cat].label + ' ' + i.pts).join(', ') + ')';
     log(scorer.name + ' ' + (delta >= 0 ? '+' : '') + delta + ' ' + srcText + ' on ' + pieceLabel + ' (' + oldScore + ' → ' + newScore + ').');
+    return { delta, newScore, srcText, msgs };
+  }
+
+  function commitScore(playerId, items, piece, twoTracks, fromQueue) {
+    pushHistory();
+    hideBanner('bannerMessage');
+    hideBanner('bannerRobbery');
+
+    const scorer = state.players.find(p => p.id === playerId);
+    // Are these the points from the Message tile this player is holding?
+    const fromTile = !!state.tile && state.tile.playerId === scorer.id && items.some(i => i.cat === 'message');
+    if (fromTile) state.tile = null;
+    const { delta, newScore, srcText, msgs } = creditPoints(scorer, items, piece, twoTracks);
+    if (msgs.length) showBanner('bannerRobbery', msgs.join(' | '));
+    if (fromQueue) state.queue = emptyQueue();
 
     const darkLanding = twoTracks && delta > 0 && newScore % 5 === 0;
     const taken = darkLanding && spaceTaken(scorer.id, piece, newScore);
@@ -1820,7 +1895,7 @@
 
   function computeEndBonuses() {
     const res = {};
-    state.players.forEach(p => res[p.id] = { goods: 0, gold: 0, robber: 0 });
+    state.players.forEach(p => res[p.id] = { goods: 0, gold: 0, robber: 0, tower: 0 });
     const lines = [];
     if (exp('traders')) {
       GOODS.forEach(g => {
@@ -1849,6 +1924,14 @@
         }
       });
     }
+    if (exp('towers')) {
+      const each = WATCH_END + (state.stolenTile || 0);
+      state.players.forEach(p => {
+        if (!p.watch) return;
+        res[p.id].tower = p.watch * each;
+        lines.push(p.name + ': ' + watchmen(p.watch) + ' × ' + each + (state.stolenTile ? ' (' + WATCH_END + ' + stolen tile ' + state.stolenTile + ')' : '') + ' = +' + p.watch * each);
+      });
+    }
     return { res, lines };
   }
 
@@ -1859,7 +1942,7 @@
     const bonus = computeEndBonuses();
     let msg = "This combines each player's tracks into one total and turns off Message draws.";
     if (bonus.lines.length) msg += '\n\nThese end-game bonuses will be added:\n• ' + bonus.lines.join('\n• ');
-    else if (exp('traders') || exp('gold') || exp('robbers')) msg += '\n\nNo end-game bonuses to add.';
+    else if (exp('traders') || exp('gold') || exp('robbers') || exp('towers')) msg += '\n\nNo end-game bonuses to add.';
     askConfirm('Enter Final Scoring?', msg, 'Enter Final Scoring', () => enterFinalScoring(bonus));
   }
 
@@ -1884,6 +1967,12 @@
         p.cats.gold += b.gold;
         log('🪙 ' + p.name + ' +' + b.gold + ' for ' + p.gold + ' gold.');
       }
+      if (b.tower) {
+        p.meeple += b.tower;
+        p.cats.tower += b.tower;
+        log(p.name + ' +' + b.tower + ' for ' + watchmen(p.watch) + ' on towers.');
+      }
+      p.watch = 0;
       if (b.robber) {
         p.meeple += b.robber;
         p.cats.other += b.robber;
@@ -1891,6 +1980,7 @@
         log('🦹 ' + p.name + ' +' + b.robber + ' for a Robber still on the board (returned to supply).');
       }
     });
+    state.stolenTile = null;
     saveState();
     render();
   }
@@ -2039,7 +2129,7 @@
   function roadShape() {
     const w = $('boardCol').clientWidth || 360;
     const side = $('play').classList.contains('side');
-    const h = side ? Math.max(260, viewH() - 185) : Math.min(w * 0.95, viewH() * 0.8);
+    const h = side ? Math.max(260, viewH() - 185 - towerBarH()) : Math.min(w * 0.95, viewH() * 0.8);
     let best = { cols: 8, size: 0 };
     for (let cols = 5; cols <= 17; cols++) {
       const size = Math.min(w / cols, h / Math.ceil(TRACK_LEN / cols));
@@ -2161,7 +2251,7 @@
     const grid = $('playerGrid'), n = grid.children.length;
     if (!n) return;
     const width = grid.clientWidth, GAP = 10, NARROW = exp('messengers') && !state.finalScoring ? 288 : 236, MIN = fitW < 700 ? 1 : 0.95, MAX = 2.1;
-    const room = viewH() - 84 - ($('play').classList.contains('side') || boardHidden ? 20 : 56);
+    const room = viewH() - 84 - towerBarH() - ($('play').classList.contains('side') || boardHidden ? 20 : 56);
     const set = (cols, scale) => {
       grid.style.setProperty('--s', scale.toFixed(3));
       grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
@@ -2399,6 +2489,7 @@
     const bits = [];
     if (exp('traders')) GOODS.forEach(g => bits.push('<span title="' + g.label + '">' + g.icon + ' <b>' + p.goods[g.id] + '</b></span>'));
     if (exp('gold')) bits.push('<span title="Gold bars">' + ic('gold') + ' <b>' + p.gold + '</b></span>');
+    if (exp('towers') && !state.finalScoring) bits.push('<span title="Watchmen on towers">' + ic('tower') + ' <b>' + p.watch + '</b></span>');
     if (exp('robbers')) {
       const victim = p.robberTarget && state.players.find(v => v.id === p.robberTarget.playerId);
       if (victim) bits.push('<span class="pc-robbing">' + ic('stolen') + ' on ' + esc(victim.name) + '</span>');
@@ -2499,6 +2590,7 @@
     $('expPickerGame').innerHTML = expPickerHTML();
 
     renderTileBanner();
+    renderTowerBar();
     if (scoreModalOpen()) renderScoreModal();
     else renderQueue();
 
@@ -2516,11 +2608,164 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('msgModal').classList.contains('hidden')) { closeMsg(false); return; }
     if (e.key === 'Escape' && !$('menuModal').classList.contains('hidden')) { closeMenu(); return; }
+    if (e.key === 'Escape' && !$('watchModal').classList.contains('hidden')) { closeWatch(); return; }
+    if (e.key === 'Escape' && !$('thiefModal').classList.contains('hidden')) { closeThief(); return; }
     if (e.key === 'Escape' && !$('helper').classList.contains('hidden')) { closeHelper(); return; }
     if (e.key === 'Escape' && !$('rulesModal').classList.contains('hidden')) { closeRules(); return; }
     if (e.key === 'Escape' && scoreModalOpen() && $('robberModal').classList.contains('hidden') && $('darkModal').classList.contains('hidden')) closeScoreModal();
     else if (e.key === 'Escape' && tileModalOpen() && $('msgModal').classList.contains('hidden')) closeTileModal();
   });
+
+  /* ---------- Towers & Thieves ---------- */
+
+  const WATCH_END = 5, WATCH_REPLACED = 2;
+  function watchmen(n) { return n + (n === 1 ? ' watchman' : ' watchmen'); }
+  function towerBarH() { const b = $('towerBar'); return b.classList.contains('hidden') ? 0 : b.offsetHeight + 10; }
+
+  function renderTowerBar() {
+    $('towerBar').classList.toggle('hidden', !exp('towers') || state.finalScoring);
+    const out = state.players.reduce((n, p) => n + p.watch, 0);
+    $('towerInfo').textContent = watchmen(out) + ' out' + (state.stolenTile ? ', stolen tile: ' + state.stolenTile : '');
+  }
+
+  let watchPid = null;
+
+  function pieceButtons(call, id, pts, chosen) {
+    return '<div class="seg">' + ['meeple', 'messenger'].map(k => '<button class="' + (chosen === k ? 'on' : '') + '" onclick="' + call + '(\'' + id + '\', \'' + k + '\')">' +
+      (k === 'meeple' ? 'Meeple' : 'Messenger') + (pts ? ' +' + pts : '') + '</button>').join('') + '</div>';
+  }
+
+  function openWatch(pid) {
+    if (state.finalScoring) return;
+    watchPid = pid;
+    const p = state.players.find(x => x.id === pid);
+    const others = state.players.filter(x => x.id !== pid && x.watch > 0);
+    if (!others.length) { placeWatch(); return; }
+    $('watchTitle').textContent = p.name + ' places a watchman';
+    $('watchRows').innerHTML = others.map(o => '<div class="thief-row"><span class="who">' + dot(o.color) + "Replaces " + esc(o.name) + "'s</span>" +
+      (exp('messengers') ? pieceButtons('placeWatch', o.id, WATCH_REPLACED, null)
+        : '<button onclick="placeWatch(\'' + o.id + '\', \'meeple\')">' + esc(o.name) + ' +2</button>') + '</div>').join('');
+    $('watchModal').classList.remove('hidden');
+  }
+
+  function closeWatch() { watchPid = null; $('watchModal').classList.add('hidden'); }
+
+  function placeWatch(ownerId, piece) {
+    const p = state.players.find(x => x.id === watchPid);
+    const owner = ownerId && state.players.find(x => x.id === ownerId);
+    closeWatch();
+    if (!p) return;
+    pushHistory();
+    hideBanner('bannerRobbery');
+    p.watch++;
+    log(p.name + ' places a watchman on a tower' + (owner ? ", replacing " + owner.name + "'s" : '') + ' (now ' + p.watch + ').');
+    let got = null;
+    if (owner) {
+      owner.watch--;
+      // It is never the owner's turn here, so a dark space earns no Message tile.
+      got = creditPoints(owner, [{ cat: 'tower', pts: WATCH_REPLACED }], piece, exp('messengers'));
+      if (got.msgs.length) showBanner('bannerRobbery', got.msgs.join(' | '));
+    }
+    saveState();
+    render();
+    if (got) showScored(owner, got.delta, got.srcText);
+  }
+
+  function removeWatch(pid) {
+    const p = state.players.find(x => x.id === pid);
+    if (state.finalScoring || !p || !p.watch) return;
+    pushHistory();
+    p.watch--;
+    log(p.name + ' takes back a watchman (now ' + p.watch + ').');
+    saveState();
+    render();
+  }
+
+  let thief = { n: 0, pieces: {} };
+
+  function openThief() {
+    if (state.finalScoring) return;
+    thief = { n: 0, pieces: {} };
+    $('thiefNums').querySelectorAll('button').forEach(b => b.remove());
+    $('thiefOther').insertAdjacentHTML('beforebegin', [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button data-n="' + n + '" onclick="setThief(' + n + ')">' + n + '</button>').join(''));
+    $('thiefOther').value = '';
+    $('thiefModal').classList.remove('hidden');
+    renderThief();
+  }
+
+  function closeThief() { $('thiefModal').classList.add('hidden'); }
+
+  function setThief(v, typed) {
+    thief.n = Math.min(99, Math.max(0, parseInt(v, 10) || 0));
+    thief.pieces = {};
+    if (!typed) $('thiefOther').value = '';
+    renderThief();
+  }
+
+  function setThiefPiece(pid, piece) { thief.pieces[pid] = piece; renderThief(); }
+  function thiefEach() { return thief.n + (state.stolenTile || 0); }
+  function thiefPiece(p) {
+    if (!exp('messengers')) return 'meeple';
+    return thief.pieces[p.id] || (autoPiece ? pickPiece(p.id, p.watch * thiefEach()) : 'meeple');
+  }
+
+  function renderThief() {
+    const typed = $('thiefOther').value !== '';
+    $('thiefNums').querySelectorAll('button').forEach(b => b.classList.toggle('on', !typed && Number(b.dataset.n) === thief.n));
+    $('thiefOther').classList.toggle('on', typed);
+    const scoring = state.players.filter(p => p.watch > 0);
+    const old = state.stolenTile;
+    $('thiefSub').textContent = (scoring.length ? 'Watchmen score' : 'No watchmen: the tile is stolen') + (old ? '. Stolen tile: ' + old : '');
+    const steps = l => '<ol class="thief-steps">' + l.map(x => '<li>' + x + '</li>').join('') + '</ol>';
+    const floors = 'Add 1 floor to every tower without a watchman (5 floors maximum).';
+    if (!thief.n) { $('thiefBody').innerHTML = steps([floors, 'Pick the number above.']); return; }
+    if (!scoring.length) {
+      $('thiefBody').innerHTML = steps([floors, 'Put this tile face up beside the scoreboard' + (old ? ' and return the old one (' + old + ') to the box' : '') + '.',
+        'Draw and place a tower tile instead, or a land tile if there are none left.']) +
+        '<button class="go" style="width:100%;" onclick="applyThief()">Tile stolen: next one is worth +' + thief.n + '</button>';
+      return;
+    }
+    const each = thiefEach();
+    $('thiefBody').innerHTML = scoring.map(p => '<div class="thief-row"><span class="who">' + dot(p.color) + esc(p.name) + '</span><span>' +
+      p.watch + ' × ' + (old ? '(' + thief.n + ' + ' + old + ')' : each) + ' = <b>' + p.watch * each + '</b></span>' +
+      (exp('messengers') ? pieceButtons('setThiefPiece', p.id, 0, thiefPiece(p)) : '') + '</div>').join('') +
+      steps([floors, 'Score, then return every watchman to its owner' + (old ? ' and the stolen tile to the box' : '') + '.', 'Place the drawn tile as normal.']) +
+      '<button class="go" style="width:100%;" onclick="applyThief()">Score the watchmen</button>';
+  }
+
+  function applyThief() {
+    if (!thief.n) return;
+    const scoring = state.players.filter(p => p.watch > 0);
+    const n = thief.n, each = thiefEach(), old = state.stolenTile, two = exp('messengers');
+    const moves = scoring.map(p => ({ p, piece: thiefPiece(p) })); // decide before anything moves
+    closeThief();
+    pushHistory();
+    hideBanner('bannerRobbery');
+    if (!scoring.length) {
+      state.stolenTile = n;
+      log('Thief tile ' + n + ' stolen: no watchmen on any tower' + (old ? ' (replaces ' + old + ')' : '') + '.');
+      saveState();
+      render();
+      return;
+    }
+    log('Thief tile ' + n + (old ? ' plus stolen tile ' + old : '') + ': ' + each + ' points per watchman.');
+    let msgs = [];
+    moves.forEach(m => {
+      m.got = creditPoints(m.p, [{ cat: 'tower', pts: m.p.watch * each }], m.piece, two);
+      msgs = msgs.concat(m.got.msgs);
+      m.p.watch = 0;
+    });
+    state.stolenTile = null;
+    if (msgs.length) showBanner('bannerRobbery', msgs.join(' | '));
+    // Only the player whose turn it is can draw a Message tile, so ask about each one on a free dark space.
+    state.askNext = !two ? [] : moves.filter(m => m.p[m.piece] % 5 === 0 && !spaceTaken(m.p.id, m.piece, m.p[m.piece]))
+      .map(m => ({ playerId: m.p.id, space: m.p[m.piece], piece: m.piece }));
+    saveState();
+    render();
+    moves.forEach(m => showScored(m.p, m.got.delta, 'Watchmen'));
+    if (moves.length > 1) $('toastText').textContent = 'Watchmen scored for ' + moves.length + ' players';
+    askNextDark();
+  }
 
   /* ---------- Look ---------- */
 
@@ -2633,6 +2878,15 @@
       'Road with an inn: 2 per tile if completed, nothing if unfinished.',
       'City with a cathedral: 3 per tile and coat of arms if completed, nothing if unfinished.',
       'The large meeple counts as two, both for majority and as farmers.'] },
+    { id: 'towers', title: 'Towers & Thieves (2025)', items: [
+      'Placing a tile with a foundation starts a tower with 1 floor.',
+      'Instead of placing a meeple on the tile, you may put it on a tower as a watchman, if the tile just placed is in that tower\'s range.',
+      'Range: the tower\'s own tile, plus as many tiles in each straight direction as it has floors. Gaps count.',
+      'If that replaces another player\'s watchman, its owner takes it back and scores 2.',
+      'Thief tile drawn: first add 1 floor to every tower without a watchman (5 maximum).',
+      'Then each watchman scores the number shown, plus the stolen tile if there is one. All watchmen go home.',
+      'No watchmen out? The tile is stolen: keep it beside the scoreboard and place a tower tile instead.',
+      'Final scoring: 5 per watchman still on a tower, plus the stolen tile\'s number for each.'] },
     { id: 'traders', title: 'Traders & Builders', items: [
       'Extending the feature your builder is on earns a second tile that turn (once only).',
       'Pig: with the majority in its field, each city there is worth 4 instead of 3.',
@@ -2676,7 +2930,23 @@
       (off.length ? '<div class="sm-sec-title" style="margin-top:10px;">Not in this game</div>' + off.map(r => block(r, ' qr-off')).join('') : '');
   }
 
-  let bookUrl = null;
+  // Each player adds their own copies. sfx keeps the element ids apart.
+  const BOOKS = [
+    { key: 'rulebook', sfx: '', name: 'Big Box', url: 'https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf' },
+    { key: 'towers', sfx: 'Towers', name: 'Towers & Thieves', url: 'https://www.hans-im-glueck.de/wp-content/uploads/2025/11/CC_ERW_4_2025_rules_EN.pdf' }
+  ];
+  const bookUrls = {};
+
+  function renderBooks() {
+    $('books').innerHTML = BOOKS.map((b, i) =>
+      '<div class="book"><b>' + esc(b.name) + '</b>' +
+      '<div id="bookHave' + b.sfx + '" class="book-row hidden"><a id="bookOpen' + b.sfx + '" class="btn-link go-link" target="_blank" rel="noopener">Open</a>' +
+      '<button class="secondary" onclick="removeRulebook(' + i + ')" aria-label="Remove the ' + esc(b.name) + ' rulebook from this device">Remove</button>' +
+      '<small id="bookName' + b.sfx + '" class="book-note"></small></div>' +
+      '<div id="bookNone' + b.sfx + '" class="book-row"><a class="btn-link" href="' + b.url + '" target="_blank" rel="noopener">1. Download</a>' +
+      '<button onclick="$(\'bookFile' + b.sfx + '\').click()">2. Add PDF</button>' +
+      '<input id="bookFile' + b.sfx + '" type="file" accept="application/pdf,.pdf" class="hidden" onchange="addRulebook(this, ' + i + ')"></div></div>').join('');
+  }
 
   // The rulebook is kept in IndexedDB: it is too big for localStorage.
   function bookStore(mode, action) {
@@ -2694,22 +2964,23 @@
     });
   }
 
-  function showRulebook(book) {
-    if (bookUrl) URL.revokeObjectURL(bookUrl);
-    bookUrl = book ? URL.createObjectURL(book.blob) : null;
-    $('bookHave').classList.toggle('hidden', !book);
-    $('bookNone').classList.toggle('hidden', !!book);
+  function showRulebook(i, book) {
+    const b = BOOKS[i];
+    if (bookUrls[b.key]) URL.revokeObjectURL(bookUrls[b.key]);
+    bookUrls[b.key] = book ? URL.createObjectURL(book.blob) : null;
+    $('bookHave' + b.sfx).classList.toggle('hidden', !book);
+    $('bookNone' + b.sfx).classList.toggle('hidden', !!book);
     if (book) {
-      $('bookOpen').href = bookUrl;
-      $('bookName').textContent = book.name + ' (' + (book.blob.size / 1048576).toFixed(1) + ' MB), saved on this device';
+      $('bookOpen' + b.sfx).href = bookUrls[b.key];
+      $('bookName' + b.sfx).textContent = book.name + ' (' + (book.blob.size / 1048576).toFixed(1) + ' MB), saved on this device';
     }
   }
 
-  function loadRulebook() {
-    return bookStore('readonly', st => st.get('rulebook')).then(showRulebook).catch(() => showRulebook(null));
+  function loadRulebooks() {
+    BOOKS.forEach((b, i) => bookStore('readonly', st => st.get(b.key)).then(book => showRulebook(i, book)).catch(() => showRulebook(i, null)));
   }
 
-  function addRulebook(input) {
+  function addRulebook(input, i) {
     const file = input.files && input.files[0];
     input.value = '';
     if (!file) return;
@@ -2717,21 +2988,22 @@
     file.slice(0, 5).text().then(head => {
       if (head !== '%PDF-') { notify('That is not a PDF. Choose the rulebook PDF you downloaded.'); return; }
       const book = { name: file.name, blob: file.slice(0, file.size, 'application/pdf') };
-      return bookStore('readwrite', st => st.put(book, 'rulebook')).then(() => {
+      return bookStore('readwrite', st => st.put(book, BOOKS[i].key)).then(() => {
         // Ask the browser not to clear it when space runs low.
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-        showRulebook(book);
+        showRulebook(i, book);
       });
     }).catch(failed);
   }
 
-  function removeRulebook() {
-    bookStore('readwrite', st => st.delete('rulebook')).then(() => showRulebook(null)).catch(() => {});
+  function removeRulebook(i) {
+    bookStore('readwrite', st => st.delete(BOOKS[i].key)).then(() => showRulebook(i, null)).catch(() => {});
   }
 
   function openRules() {
     renderQuickRef();
-    loadRulebook();
+    renderBooks();
+    loadRulebooks();
     $('rulesModal').classList.remove('hidden');
   }
 
