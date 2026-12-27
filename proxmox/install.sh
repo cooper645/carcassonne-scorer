@@ -89,9 +89,9 @@ server {
 NGINX
 }
 
-first_storage() { # prefer the storage a standard install uses for disks, otherwise the first active one
+first_storage() { # prefer the storage a standard install uses, otherwise the first active one
   pvesm status -content "$1" 2>/dev/null | awk '
-    NR > 1 && $3 == "active" { if (first == "") first = $1; if ($1 == "local-lvm" || $1 == "local-zfs") best = $1 }
+    NR > 1 && $3 == "active" { if (first == "") first = $1; if ($1 == "local-lvm" || $1 == "local-zfs" || ($1 == "local" && best == "")) best = $1 }
     END { print (best != "" ? best : first) }'
 }
 
@@ -103,7 +103,7 @@ main() {
     command -v "$c" >/dev/null || die "this only works on a Proxmox VE host ('$c' was not found)."
   done
 
-  local ctid storage tstorage bridge name ip net auto template addr tmp
+  local ctid storage tstorage bridge name ip net auto arch template addr tmp
   ctid="${CTID:-$(pvesh get /cluster/nextid)}"
   storage="${STORAGE:-$(first_storage rootdir)}"
   tstorage="${TEMPLATE_STORAGE:-$(first_storage vztmpl)}"
@@ -137,8 +137,9 @@ INFO
 
   say "Getting the Alpine template"
   pveam update >/dev/null || true
-  template="$(pveam available --section system | awk '$2 ~ /^alpine-/ { print $2 }' | sort -V | tail -n 1)"
-  [ -n "$template" ] || die "no Alpine template is available."
+  arch="$(dpkg --print-architecture)" # Proxmox lists templates for amd64 and arm64
+  template="$(pveam available --section system | awk -v a="_$arch.tar" '$2 ~ /^alpine-/ && index($2, a) { print $2 }' | sort -V | tail -n 1)"
+  [ -n "$template" ] || die "no Alpine template is available for this processor type ($arch)."
   if ! grep -qF "$template" <<<"$(pveam list "$tstorage")"; then pveam download "$tstorage" "$template"; fi
 
   say "Creating container $ctid"
