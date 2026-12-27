@@ -421,6 +421,9 @@
   .go-link { background: var(--success) !important; color: var(--go-text) !important; }
   .vote-note { margin: 0 0 12px; font-size: 0.9rem; color: var(--muted); }
   .vote-note a { color: var(--text); font-weight: 600; display: inline-block; padding: 6px 0; }
+  .update-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--amber-tint); border: 1px solid var(--dark-space); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.92rem; line-height: 1.6; }
+  .update-note.hidden { display: none; }
+  .update-note a { color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -444,6 +447,10 @@
   </div>
 
   <div id="setupView" class="setup-box">
+    <div id="updateNote" class="update-note hidden">
+      <div><b id="updateText"></b><br><a id="updateNotes" target="_blank" rel="noopener">What's new</a> · <a href="https://github.com/cooper645/carcassonne-scorer#updating" target="_blank" rel="noopener">How to update</a></div>
+      <button class="secondary" onclick="dismissUpdate()" aria-label="Hide until the next version">✕</button>
+    </div>
     <h2 style="margin-top:0; font-size:1.1rem;">New Game Setup</h2>
     <h3 style="font-size:0.95rem; color:var(--muted); margin:0 0 8px;">1. Players</h3>
     <div class="controls-row" style="margin-bottom:12px;">
@@ -659,7 +666,7 @@
         <div id="menuTitle" class="sm-title">Menu</div>
         <button class="secondary sm-x" onclick="closeMenu()" aria-label="Close menu">✕</button>
       </div>
-      <div class="menu-list" onclick="if (event.target.closest('button, a') && !event.target.closest('#btnLook, #btnIcons')) closeMenu()">
+      <div class="menu-list" onclick="if (event.target.closest('button, a') && !event.target.closest('#btnLook, #btnIcons, #btnUpdates')) closeMenu()">
         <button id="btnFinalPhase" class="warning" onclick="toggleFinalScoring()">Final Scoring</button>
         <button id="btnExp" class="secondary" onclick="toggleExpPanel()">Expansions in this game</button>
         <button id="btnLook" class="secondary" onclick="nextLook()"></button>
@@ -670,8 +677,11 @@
           <button class="secondary" onclick="copySpots()">Copy board positions</button>
         </span>
         <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">Help</a>
+        <a id="menuUpdate" class="btn-link go-link hidden" href="https://github.com/cooper645/carcassonne-scorer#updating" target="_blank" rel="noopener"></a>
+        <button id="btnUpdates" class="secondary hidden" onclick="toggleUpdates()"></button>
         <button id="btnReset" class="danger" onclick="resetGame()">New game</button>
       </div>
+      <p id="appVersion" class="book-note" style="margin-top:12px;"></p>
     </div>
   </div>
 
@@ -2820,6 +2830,68 @@
   applyIcons();
   prefersLight.addEventListener('change', applyLook);
   applyLook();
+
+  /* ---------- Updates (self-hosted copies) ---------- */
+
+  // Must match the release tag, without the v. The Docker workflow checks this.
+  const APP_VERSION = '2.2.0';
+  const RELEASES_API = 'https://api.github.com/repos/cooper645/carcassonne-scorer/releases/latest';
+  const CHECK_EVERY = 24 * 60 * 60 * 1000;
+  // The live site updates itself, so only copies hosted elsewhere need to look.
+  const selfHosted = /^https?:$/.test(location.protocol) && location.hostname !== 'cooper645.github.io';
+  let upd = { on: true, at: 0, latest: '', hidden: '' }, checking = false;
+  try { upd = Object.assign(upd, JSON.parse(localStorage.getItem('carcassonne_mr_updates')) || {}); } catch (e) {}
+  function saveUpd() { try { localStorage.setItem('carcassonne_mr_updates', JSON.stringify(upd)); } catch (e) {} }
+
+  function newerThan(a, b) {
+    const x = a.split('.').map(Number), y = b.split('.').map(Number);
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+    return false;
+  }
+
+  function renderUpdates() {
+    const has = selfHosted && upd.on && !!upd.latest && newerThan(upd.latest, APP_VERSION);
+    $('appVersion').textContent = 'Version ' + APP_VERSION;
+    $('btnUpdates').classList.toggle('hidden', !selfHosted);
+    $('btnUpdates').textContent = 'Check for updates: ' + (upd.on ? 'On' : 'Off');
+    $('menuUpdate').classList.toggle('hidden', !has);
+    $('updateNote').classList.toggle('hidden', !has || upd.hidden === upd.latest);
+    if (!has) return;
+    $('menuUpdate').textContent = 'Update available: ' + upd.latest;
+    $('updateText').textContent = 'Version ' + upd.latest + ' is available. You have ' + APP_VERSION + '.';
+    $('updateNotes').href = 'https://github.com/cooper645/carcassonne-scorer/releases/tag/v' + upd.latest;
+  }
+
+  function checkUpdates() {
+    if (!selfHosted || !upd.on || checking || Math.abs(Date.now() - upd.at) < CHECK_EVERY) return;
+    checking = true;
+    fetch(RELEASES_API, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        const m = j && /^v?(\d+\.\d+\.\d+)$/.exec(j.tag_name);
+        if (!m) return;
+        upd.latest = m[1];
+        upd.at = Date.now();
+        saveUpd();
+        renderUpdates();
+      })
+      .catch(() => {}) // offline: try again next time
+      .then(() => { checking = false; });
+  }
+
+  function toggleUpdates() {
+    upd.on = !upd.on;
+    upd.at = 0; // look straight away when switched back on
+    saveUpd();
+    renderUpdates();
+    checkUpdates();
+  }
+
+  function dismissUpdate() { upd.hidden = upd.latest; saveUpd(); renderUpdates(); }
+
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdates(); });
+  renderUpdates();
+  checkUpdates();
 
   /* ---------- Menu ---------- */
 

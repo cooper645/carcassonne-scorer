@@ -1,5 +1,8 @@
 services:
   carcassonne-scorer:
+    # Ready-made image, rebuilt for every release. To update: docker compose pull && docker compose up -d
+    image: ghcr.io/cooper645/carcassonne-scorer:latest
+    # Only used if you build it yourself: docker compose up -d --build
     build: .
     container_name: carcassonne-scorer
     restart: unless-stopped

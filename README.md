@@ -48,6 +48,7 @@ Pick any mix of them when you set up a game, or none for the base game. See [wha
 - **Keeps the screen on** during a game, where the browser allows it (switch it off in the ⋯ menu).
 - **Two looks:** Meadow (light) and Citadel (dark). It follows your device by default, or pick one when setting up a game or with **Look** in the ⋯ menu. Icons can be plain or in colour.
 - **Rules in the app:** a Rules button with a short reference for the expansions in your game, plus room to add your own copy of the rulebook PDF (kept on that device only).
+- **Update notice:** self-hosted copies tell you when a new version is out.
 - **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
 - **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
@@ -139,20 +140,56 @@ If you don't have a photo, delete `board.jpg` or leave it out and the app uses i
 
 ### Option B: Self-host with Docker
 
-```bash
-git clone https://github.com/cooper645/carcassonne-scorer.git
-cd carcassonne-scorer
-docker compose up -d --build
+There's a ready-made image, so you don't need to download the code. It runs on Intel/AMD and ARM (such as a Raspberry Pi).
+
+1. Make a folder and save this in it as `docker-compose.yml`:
+
+```yaml
+services:
+  carcassonne-scorer:
+    image: ghcr.io/cooper645/carcassonne-scorer:latest
+    container_name: carcassonne-scorer
+    restart: unless-stopped
+    ports:
+      - "8085:80"
 ```
 
-Then open `http://YOUR-SERVER-IP:8085`.
-
-To update later:
+2. In that folder, start it:
 
 ```bash
-git pull
-docker compose up -d --build
+docker compose up -d
 ```
+
+3. Open `http://YOUR-SERVER-IP:8085`.
+
+To use a photo of your own scoring board, put `board.jpg` in the same folder and add this to the end of the file, level with `ports:`
+
+```yaml
+    volumes:
+      - ./board.jpg:/usr/share/nginx/html/board.jpg:ro
+```
+
+### Updating
+
+The app tells you when there's a new version, on the new game screen and in the **⋯** menu. To update, run this in the folder with your `docker-compose.yml`:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+Your games are safe, because they're saved in your browser and not in the container.
+
+- **Automatic updates:** to update every Monday at 4am, run `crontab -e` and add this line, with your own folder:
+
+```
+0 4 * * 1 cd /path/to/carcassonne-scorer && docker compose pull -q && docker compose up -d
+```
+
+- **Installed it with `git clone`?** Run `git pull` once to get the new `docker-compose.yml`, then use the command above from then on.
+- **GitHub Pages fork?** Open your fork on GitHub and choose **Sync fork**.
+- **Stay on one version:** change `latest` to a version number, such as `2.2.0`.
+
+About once a day, a self-hosted copy asks GitHub for the latest version number. It sends nothing about you or your games, though GitHub sees your IP address, as with any website. Turn it off with **Check for updates** in the **⋯** menu.
 
 ### Using it offline
 
@@ -178,10 +215,11 @@ carcassonne-scorer/
 ├── almendra-bold.woff2        Lettering for titles and player names
 ├── almendra-OFL.txt           Licence for that font
 ├── Dockerfile                 Builds a small Nginx container serving the app
-├── docker-compose.yml         Runs the container on port 8085
+├── docker-compose.yml         Runs the ready-made image on port 8085
 ├── LICENSE                    MIT License
 ├── README.md                  This file
 └── .github/
+    ├── workflows/docker.yml   Publishes the Docker image for each release
     ├── ISSUE_TEMPLATE/        Templates for bug reports and feature requests
     ├── ACCESSIBILITY.md       Accessibility statement
     ├── CODE_OF_CONDUCT.md     Community standards
