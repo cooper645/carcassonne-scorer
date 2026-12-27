@@ -523,7 +523,7 @@
     </div>
 
     <div id="photoBoard" class="photo-board hidden">
-      <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="window.renderPhotoBoard && renderPhotoBoard()" onerror="window.boardImgError && boardImgError()">
+      <img id="boardImg" src="board.jpg" alt="Carcassonne scoring board" draggable="false" onload="window.boardImgLoaded && boardImgLoaded()" onerror="window.boardImgError && boardImgError()">
       <div id="photoTokens" class="photo-tokens"></div>
       <div id="calibMarks" class="calib-marks"></div>
       <div id="calibLayer" class="calib-layer" onclick="onCalibClick(event)"></div>
@@ -884,8 +884,11 @@
 
   const TRACK_LEN = 50;
 
-  // Optional: paste the output of "Copy positions" here (replacing null) so every device shares the calibration.
-  const BAKED_SPOTS = null;
+  // Positions of spaces 0 to 49 on the supplied board.jpg, as percentages, so they fit any screen size.
+  // If you host your own board.jpg, paste the output of "Copy board positions" here and set BAKED_SIZE to your photo's
+  // width and height in pixels. Everyone using your copy then gets them without calibrating.
+  const BAKED_SPOTS = [[93.0,86.7],[74.6,85.0],[65.3,84.9],[55.6,84.8],[46.4,86.2],[37.8,86.1],[28.6,87.5],[17.6,88.9],[8.1,85.4],[8.0,68.2],[8.0,56.0],[7.7,43.0],[7.3,30.4],[7.3,18.5],[16.2,11.8],[23.3,9.7],[31.2,8.3],[39.0,8.5],[46.7,9.0],[54.3,9.5],[61.6,9.7],[69.5,8.9],[76.8,8.2],[84.1,8.2],[92.9,9.2],[94.3,19.8],[94.3,31.2],[83.9,29.9],[76.6,30.1],[70.1,30.8],[63.6,31.8],[56.9,32.4],[50.0,32.3],[42.6,31.8],[36.3,32.1],[29.8,32.7],[22.4,36.0],[21.5,44.8],[24.6,54.7],[31.7,56.7],[38.3,56.5],[44.3,55.4],[51.2,54.0],[58.3,54.1],[65.2,54.2],[72.0,53.6],[79.1,52.9],[86.3,50.7],[93.3,54.6],[91.7,64.8]];
+  const BAKED_SIZE = [1600, 1107];
 
   /* ---------- State ---------- */
 
@@ -956,15 +959,17 @@
       a.every(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]));
   }
 
-  function loadSpots() {
-    try {
-      const s = JSON.parse(localStorage.getItem('carcassonne_mr_spots'));
-      if (validSpots(s)) return s;
-    } catch (e) {}
-    return validSpots(BAKED_SPOTS) ? BAKED_SPOTS : null;
+  // Which positions fit the photo that actually loaded? The built-in ones only suit the picture they were made for.
+  // Calibrations are saved with the photo's size. Older ones have no size, so they are only used with a visitor's own photo.
+  function spotsFor(w, h) {
+    const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+    const own = read('carcassonne_mr_calib');
+    if (own && own.w === w && own.h === h && validSpots(own.spots)) return own.spots;
+    if (w === BAKED_SIZE[0] && h === BAKED_SIZE[1]) return validSpots(BAKED_SPOTS) ? BAKED_SPOTS : null;
+    const old = read('carcassonne_mr_spots');
+    return validSpots(old) ? old : null;
   }
-
-  let spots = loadSpots();
+  let spots = spotsFor(BAKED_SIZE[0], BAKED_SIZE[1]); // until the photo has loaded
   let boardHidden = false;
   try { boardMode = localStorage.getItem('carcassonne_mr_board'); } catch (e) {}
   try { boardHidden = localStorage.getItem('carcassonne_mr_boardhidden') === '1'; } catch (e) {}
@@ -2366,7 +2371,8 @@
 
   function finishCalibration() {
     spots = calibSpots.slice();
-    try { localStorage.setItem('carcassonne_mr_spots', JSON.stringify(spots)); } catch (e) {}
+    const img = $('boardImg');
+    try { localStorage.setItem('carcassonne_mr_calib', JSON.stringify({ w: img.naturalWidth, h: img.naturalHeight, spots: spots })); } catch (e) {}
     calibrating = false;
     calibSpots = [];
     boardMode = 'photo';
@@ -2380,12 +2386,18 @@
     const manual = () => showMsg('Copy these positions', 'Select all and copy, then paste into BAKED_SPOTS in index.html to share them across devices.', { area: json });
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(json).then(
-        () => notify('Positions copied. You can paste them into BAKED_SPOTS in index.html to share them across devices.', 'Copied'),
+        () => notify('Positions copied. You can paste them into BAKED_SPOTS in index.html, and set BAKED_SIZE, to share them across devices.', 'Copied'),
         manual
       );
     } else {
       manual();
     }
+  }
+
+  function boardImgLoaded() {
+    const img = $('boardImg');
+    spots = spotsFor(img.naturalWidth, img.naturalHeight);
+    if (state.started && !calibrating) renderBoardArea();
   }
 
   function boardImgError() {
@@ -2415,7 +2427,7 @@
     if (!spots) { layer.innerHTML = ''; return; }
 
     const w = wrap.clientWidth || 600;
-    const size = Math.max(14, Math.min(34, w * 0.04));
+    const size = Math.max(16, Math.min(46, w * 0.055));
     const groups = spots.map(() => []);
     collectTokens().forEach(t => groups[t.space].push(t));
 
@@ -2837,7 +2849,7 @@
   /* ---------- Updates (self-hosted copies) ---------- */
 
   // Must match the release tag, without the v. The Docker workflow checks this.
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.3.0';
   const RELEASES_API = 'https://api.github.com/repos/cooper645/carcassonne-scorer/releases/latest';
   const CHECK_EVERY = 24 * 60 * 60 * 1000;
   // The live site updates itself, so only copies hosted elsewhere need to look.
@@ -3099,7 +3111,7 @@
   if (!state.started) pickFreeColour();
   render();
   // The photo can finish loading (or fail) before this script runs.
-  if ($('boardImg').complete && !$('boardImg').naturalWidth) boardImgError();
+  if ($('boardImg').complete) { if ($('boardImg').naturalWidth) boardImgLoaded(); else boardImgError(); }
   resumeDark();
 </script>
 </body>

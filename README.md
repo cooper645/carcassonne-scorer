@@ -38,7 +38,7 @@ Pick any mix of them when you set up a game, or none for the base game. See [wha
 - **Pick your expansions** at setup (or change them mid-game _{not recommended though}_), and the scoring and tracking adapt.
 - **Road board:** a winding road of all 50 spaces, with pieces that walk to their new space and a small number for later laps.
 - **Fits your screen:** player cards grow to fill a phone, tablet or laptop. In landscape on bigger screens, the cards and board sit side by side.
-- **Photo scoring board:** your own `board.jpg` with meeple, messenger and robber tokens drawn on top, plus a one-time 50-space calibration. This can be hidden to make using this on smaller screens easier.
+- **Photo board:** a photo of the real scoreboard with your pieces on it, ready to use with no setup. Tap **Photo board** beside **Hide board** to switch to it.
 - **Points by source:** every score is tagged City, Road, Field, Monastery, Garden, Message, Magician/Witch or Other. Tap ▾ on a player card for the breakdown as you play, and a full results table appears at Final Scoring.
 - **Score helper:** works out city, road, monastery, garden and field points, including Cathedral, Inn, Pig, Mage and Witch modifiers.
 - **Trade goods:** Cloth, Barrel and Wheat counters, with a 10-point end bonus for whoever holds the most of each (ties all get it).
@@ -90,7 +90,7 @@ Pick any mix of them when you set up a game, or none for the base game. See [wha
 ## How to use
 
 1. Add 2 or more players, pick a colour for each, tick the expansions you're playing, then click **Start Game**.
-2. The road board needs no setup. To use a photo of your own board instead: open the **⋯** menu, click **Calibrate photo board** and click the centre of each of the 50 spaces in order, starting with the start space.
+2. Choose the **Road board** or **Photo board** with the button above the board. Both are ready to use, and **Hide board** gives the cards more room.
 3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on the popup's second tab as they are collected. The popup stays open so you can change several things at once.
 5. **Towers & Thieves only:** tap **+** beside **Watchmen on towers** (second tab of the player's popup) when a watchman is placed. When a thief tile turns up, tap **Thief tile drawn** above the player cards.
@@ -120,10 +120,10 @@ Pick any mix of them when you set up a game, or none for the base game. See [wha
 1. Click **Fork** at the top right of this repo.
 2. In your fork, go to **Settings → Pages**, set the source to the `main` branch and `/ (root)` folder, then click **Save**.
 3. After a minute or two your copy is live at `https://YOUR-USERNAME.github.io/carcassonne-scorer/`.
-4. Replace `board.jpg` with a top-down photo of **your own** scoring board (keep the file name `board.jpg`). Use **Add file → Upload files** and drag it in.
-5. Open your site, start a game, open the **⋯** menu and click **Calibrate photo board** to mark the 50 spaces on your photo.
+4. **Only if you want your own board photo:** replace `board.jpg` with a top-down photo of **your own** scoring board (keep the file name `board.jpg`). Use **Add file → Upload files** and drag it in.
+5. If you replaced the photo, open your site, start a game, open the **⋯** menu and click **Calibrate photo board** to mark the 50 spaces on your photo.
 
-If you don't have a photo, delete `board.jpg` or leave it out and the app uses its built-in road board.
+Without your own photo, there's nothing to calibrate, as the supplied one is already set up.
 
 > [!IMPORTANT]
 > When uploading your own scoring board photo, you must keep the exact file name `board.jpg`. Please only upload images you have the right to use.
@@ -275,4 +275,4 @@ Carcassonne Scorer is free for everyone, with no adverts, and nothing is locked 
 > Clearing your browser's site data will delete active games and wipe your saved board calibration.
 
 > [!TIP]
-> To share a single calibration across multiple devices, open the **⋯** menu, click **Copy board positions** and paste the output into `BAKED_SPOTS` near the top of the script in `index.html`.
+> Using your own board photo? To share a single calibration across multiple devices, open the **⋯** menu, click **Copy board positions** and paste the output into `BAKED_SPOTS` near the top of the script in `index.html`. Set `BAKED_SIZE` below it to your photo's width and height in pixels.
