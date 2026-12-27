@@ -40,7 +40,8 @@ REPO=cooper645/carcassonne-scorer
 WEB="${WEB:-/var/www/carcassonne-scorer}"
 OWN_BOARD="${OWN_BOARD:-/root/board.jpg}" # put your own board photo here to keep it across updates
 
-tag=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" | sed -n 's/.*"tag_name": *"\(v[0-9][0-9.]*\)".*/\1/p' | head -n 1)
+info=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" || true)
+tag=$(printf '%s\n' "$info" | sed -n 's/.*"tag_name": *"\(v[0-9][0-9.]*\)".*/\1/p')
 [ -n "$tag" ] || { echo "Could not reach GitHub to find the latest version. Nothing was changed." >&2; exit 1; }
 
 if [ "$(cat "$WEB/.version" 2>/dev/null || true)" = "$tag" ]; then
@@ -163,17 +164,17 @@ INFO
   say "Installing the app"
   pct exec "$ctid" -- apk add --no-cache -q nginx
   tmp="$(mktemp -d)"
-  update_script > "$tmp/update-scorer"
+  update_script > "$tmp/update-scorer" # goes in /usr/bin because "pct exec" does not search /usr/local/bin
   nginx_conf > "$tmp/default.conf"
-  pct push "$ctid" "$tmp/update-scorer" /usr/local/bin/update-scorer --perms 755
+  pct push "$ctid" "$tmp/update-scorer" /usr/bin/update-scorer --perms 755
   pct push "$ctid" "$tmp/default.conf" /etc/nginx/http.d/default.conf --perms 644
   rm -rf "$tmp"
-  pct exec "$ctid" -- /usr/local/bin/update-scorer
+  pct exec "$ctid" -- /usr/bin/update-scorer
   pct exec "$ctid" -- nginx -t -q
   pct exec "$ctid" -- rc-update -q add nginx default
   pct exec "$ctid" -- rc-service nginx start
   if [ "$auto" = yes ]; then
-    pct exec "$ctid" -- ln -sf /usr/local/bin/update-scorer /etc/periodic/weekly/update-scorer
+    pct exec "$ctid" -- ln -sf /usr/bin/update-scorer /etc/periodic/weekly/update-scorer
     pct exec "$ctid" -- rc-update -q add crond default
     pct exec "$ctid" -- rc-service -q crond start || true
   fi
