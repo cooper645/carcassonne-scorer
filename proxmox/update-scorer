@@ -1,0 +1,52 @@
+#!/bin/sh
+# Installs the latest Carcassonne Scorer release. Run: update-scorer
+set -eu
+REPO=cooper645/carcassonne-scorer
+WEB="${WEB:-/var/www/carcassonne-scorer}"
+OWN_BOARD="${OWN_BOARD:-/root/board.jpg}" # put your own board photo here to keep it across updates
+
+info=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" || true)
+tag=$(printf '%s\n' "$info" | sed -n 's/.*"tag_name": *"\(v[0-9][0-9.]*\)".*/\1/p')
+[ -n "$tag" ] || { echo "Could not reach GitHub to find the latest version. Nothing was changed." >&2; exit 1; }
+
+# An older copy of this script could leave out the assets folder, so check for that as well as the version.
+all_there() { [ -d "$WEB/assets" ] || ! grep -q '"assets/' "$WEB/index.html" 2>/dev/null; }
+
+if [ "$(cat "$WEB/.version" 2>/dev/null || true)" = "$tag" ] && all_there; then
+  echo "Carcassonne Scorer $tag is already the latest version."
+else
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  wget -qO "$tmp/app.tar.gz" "https://github.com/$REPO/archive/refs/tags/$tag.tar.gz"
+  mkdir "$tmp/src" "$tmp/web"
+  tar -xzf "$tmp/app.tar.gz" -C "$tmp/src"
+  cd "$tmp"/src/*/
+  if [ -d assets ]; then
+    for f in index.html sw.js manifest.webmanifest board.jpg assets; do cp -R "$f" "$tmp/web/"; done
+  else
+    # Versions up to 2.3.1 kept every file together, listed in the Dockerfile.
+    # shellcheck disable=SC2046
+    cp $(sed -n 's/^COPY \(.*\) \/usr\/share\/nginx\/html\/.*$/\1/p' Dockerfile) "$tmp/web/"
+  fi
+  [ -s "$tmp/web/index.html" ] || { echo "The download looks incomplete. Nothing was changed." >&2; exit 1; }
+  echo "$tag" > "$tmp/web/.version"
+  chmod -R u=rwX,go=rX "$tmp/web"
+  mkdir -p "$(dirname "$WEB")"
+  rm -rf "$WEB.new" "$WEB.old"
+  cp -R "$tmp/web" "$WEB.new"
+  if [ -d "$WEB" ]; then mv "$WEB" "$WEB.old"; fi
+  mv "$WEB.new" "$WEB"
+  rm -rf "$WEB.old"
+  echo "Carcassonne Scorer $tag installed."
+  # Keep this script up to date too. It is swapped in one go, as it is still running.
+  if [ -s proxmox/update-scorer ] && [ -f /usr/bin/update-scorer ]; then
+    cp proxmox/update-scorer /usr/bin/update-scorer.new
+    chmod 755 /usr/bin/update-scorer.new
+    mv /usr/bin/update-scorer.new /usr/bin/update-scorer
+  fi
+fi
+
+if [ -f "$OWN_BOARD" ]; then
+  cp "$OWN_BOARD" "$WEB/board.jpg"
+  chmod 644 "$WEB/board.jpg"
+fi

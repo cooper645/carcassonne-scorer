@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carcassonne Scorer</title>
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e2229">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carcassonne">
 <style>
-  @font-face { font-family: Almendra; src: url(almendra-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: Almendra; src: url(assets/almendra-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
   /* Citadel: warm stone by candlelight */
   :root {
@@ -429,7 +429,7 @@
 
   <div id="setupView" class="setup-box">
     <div id="updateNote" class="update-note hidden">
-      <div><b id="updateText"></b><br><a id="updateNotes" target="_blank" rel="noopener">What's new</a> · <a href="https://github.com/cooper645/carcassonne-scorer#updating" target="_blank" rel="noopener">How to update</a></div>
+      <div><b id="updateText"></b><br><a id="updateNotes" target="_blank" rel="noopener">What's new</a> · <a href="https://github.com/cooper645/carcassonne-scorer/blob/main/docs/setup.md#updating" target="_blank" rel="noopener">How to update</a></div>
       <button class="secondary" onclick="dismissUpdate()" aria-label="Hide until the next version">✕</button>
     </div>
     <h2 style="margin-top:0; font-size:1.1rem;">New Game Setup</h2>
@@ -655,9 +655,9 @@
           <button class="secondary" onclick="startCalibration()">Calibrate board photo</button>
           <button class="secondary" onclick="copySpots()">Copy board positions</button>
         </span>
-        <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">Help</a>
+        <a class="btn-link" href="https://github.com/cooper645/carcassonne-scorer/blob/main/docs/gameplay.md" target="_blank" rel="noopener">Help</a>
         <a class="btn-link coffee" href="https://buymeacoffee.com/cooper645" target="_blank" rel="noopener"><span data-ic="coffee"></span> Buy me a coffee</a>
-        <a id="menuUpdate" class="btn-link go-link hidden" href="https://github.com/cooper645/carcassonne-scorer#updating" target="_blank" rel="noopener"></a>
+        <a id="menuUpdate" class="btn-link go-link hidden" href="https://github.com/cooper645/carcassonne-scorer/blob/main/docs/setup.md#updating" target="_blank" rel="noopener"></a>
         <button id="btnUpdates" class="secondary hidden" onclick="toggleUpdates()"></button>
         <button id="btnReset" class="danger" onclick="resetGame()">New game</button>
       </div>
@@ -748,7 +748,7 @@
   </div>
 
   <footer>
-    <a href="https://github.com/cooper645/carcassonne-scorer#readme" target="_blank" rel="noopener">README &amp; help</a> ·
+    <a href="https://github.com/cooper645/carcassonne-scorer/blob/main/docs/gameplay.md" target="_blank" rel="noopener">Help</a> ·
     <a href="https://www.hans-im-glueck.de/wp-content/uploads/2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf" target="_blank" rel="noopener">Official Big Box rules</a> ·
     <a href="https://github.com/cooper645/carcassonne-scorer" target="_blank" rel="noopener">GitHub repo</a>
     <div><a class="coffee" href="https://buymeacoffee.com/cooper645" target="_blank" rel="noopener"><span data-ic="coffee"></span> Buy me a coffee</a></div>
@@ -2744,7 +2744,7 @@
   /* ---------- Updates (self-hosted copies) ---------- */
 
   // Must match the release tag, without the v. The Docker workflow checks this.
-  const APP_VERSION = '2.3.1';
+  const APP_VERSION = '2.3.2';
   const RELEASES_API = 'https://api.github.com/repos/cooper645/carcassonne-scorer/releases/latest';
   const CHECK_EVERY = 24 * 60 * 60 * 1000;
   // The live site updates itself, so only copies hosted elsewhere need to look.
