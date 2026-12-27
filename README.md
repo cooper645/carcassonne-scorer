@@ -3,6 +3,10 @@
 > [!NOTE]
 > A web-based score tracker for Carcassonne and its expansions. It runs entirely in the browser, with no accounts, no backend and no database.
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFD24A?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/cooper645)
+
+Free for everyone, with no adverts. If it's made your game nights easier, you can [buy me a coffee](https://buymeacoffee.com/cooper645).
+
 ## Start here
 
 ### 👉 [Open Carcassonne Scorer](https://cooper645.github.io/carcassonne-scorer/)
@@ -258,10 +262,6 @@ carcassonne-scorer/
     ├── SECURITY.md            How to report a security issue
     └── pull_request_template.md   Template for pull requests
 ```
-
-## Support this project
-
-Carcassonne Scorer is free for everyone, with no adverts, and nothing is locked behind a payment. If it's made your game nights easier, you can [buy me a coffee](https://buymeacoffee.com/cooper645). It's appreciated, never expected.
 
 ## Notes
 
