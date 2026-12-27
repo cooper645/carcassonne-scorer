@@ -419,6 +419,8 @@
   .book-row > a, .book-row > button { flex: 1; text-align: center; padding: 11px 8px; }
   .book-row small { flex-basis: 100%; }
   .go-link { background: var(--success) !important; color: var(--go-text) !important; }
+  .vote-note { margin: 0 0 12px; font-size: 0.9rem; color: var(--muted); }
+  .vote-note a { color: var(--text); font-weight: 600; display: inline-block; padding: 6px 0; }
 </style>
 </head>
 <body>
@@ -1109,7 +1111,7 @@
     h += '<div class="controls-row" style="margin-bottom:10px;">' +
       '<button class="secondary" onclick="setAllExpansions(true)">Select all</button>' +
       '<button class="secondary" onclick="setAllExpansions(false)">Clear all</button>';
-    h += '</div>';
+    h += '</div><p class="vote-note">Missing an expansion? <a href="https://docs.google.com/forms/d/e/1FAIpQLSf3DyuoQ9BM40PfaUIRH5zhujBeQh9cB8NLhthoDjq3d9wgzw/viewform" target="_blank" rel="noopener">Vote for the next one</a></p>';
     return h;
   }
 

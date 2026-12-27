@@ -31,7 +31,7 @@ You only need the [hosting](#hosting) or [fork](#fork-and-host-your-own) section
 
 Pick any mix of them when you set up a game, or none for the base game. See [what the app does for each one](#supported-expansions).
 
-**Need one that isn't here?** More will be added as we get them. If you need one sooner, [request it here](https://github.com/cooper645/carcassonne-scorer/issues/new?template=feature_request.md) (you'll need a free GitHub account) and say which edition you have.
+**Need one that isn't here?** [Vote for the next expansion](https://docs.google.com/forms/d/e/1FAIpQLSf3DyuoQ9BM40PfaUIRH5zhujBeQh9cB8NLhthoDjq3d9wgzw/viewform), no account needed. More will be added as we get them. If you have a GitHub account, you can also [send a detailed request](https://github.com/cooper645/carcassonne-scorer/issues/new?template=feature_request.md).
 
 ## Features
 
