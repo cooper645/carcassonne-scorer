@@ -169,9 +169,39 @@ To use a photo of your own scoring board, put `board.jpg` in the same folder and
       - ./board.jpg:/usr/share/nginx/html/board.jpg:ro
 ```
 
+### Option C: Proxmox VE
+
+Paste this into the shell of your Proxmox **host** (select the node, then **Shell**):
+
+```bash
+bash -c "$(wget -qO- https://raw.githubusercontent.com/cooper645/carcassonne-scorer/main/proxmox/install.sh)"
+```
+
+It creates a small Alpine container (128 MB memory, 1 GB disk, no Docker), installs the app and shows you the address to open. It lists the settings and asks before creating anything, and it doesn't touch your other containers.
+
+It runs as root, so you may want to [read the script](proxmox/install.sh) first.
+
+To choose your own settings, put them in front, for example:
+
+```bash
+CTID=150 STORAGE=local-lvm IP=192.168.1.50/24 GATEWAY=192.168.1.1 bash -c "$(wget -qO- https://raw.githubusercontent.com/cooper645/carcassonne-scorer/main/proxmox/install.sh)"
+```
+
+You can also set `CT_NAME`, `BRIDGE`, `VLAN`, `TEMPLATE_STORAGE` and `AUTO_UPDATE=yes`. `YES=1` skips the questions.
+
+To use a photo of your own scoring board, save it in the container as `/root/board.jpg`, then run the update command below.
+
 ### Updating
 
-The app tells you when there's a new version, on the new game screen and in the **⋯** menu. To update, run this in the folder with your `docker-compose.yml`:
+The app tells you when there's a new version, on the new game screen and in the **⋯** menu.
+
+**Proxmox:** run this in the Proxmox shell, with your container's ID. If you chose weekly updates during the install, there's nothing to do.
+
+```bash
+pct exec 105 -- update-scorer
+```
+
+**Docker:** run this in the folder with your `docker-compose.yml`:
 
 ```bash
 docker compose pull && docker compose up -d
@@ -179,7 +209,7 @@ docker compose pull && docker compose up -d
 
 Your games are safe, because they're saved in your browser and not in the container.
 
-- **Automatic updates:** to update every Monday at 4am, run `crontab -e` and add this line, with your own folder:
+- **Automatic updates with Docker:** to update every Monday at 4am, run `crontab -e` and add this line, with your own folder:
 
 ```
 0 4 * * 1 cd /path/to/carcassonne-scorer && docker compose pull -q && docker compose up -d
@@ -215,6 +245,7 @@ carcassonne-scorer/
 ├── almendra-bold.woff2        Lettering for titles and player names
 ├── almendra-OFL.txt           Licence for that font
 ├── Dockerfile                 Builds a small Nginx container serving the app
+├── proxmox/install.sh         One-line installer for Proxmox VE
 ├── docker-compose.yml         Runs the ready-made image on port 8085
 ├── LICENSE                    MIT License
 ├── README.md                  This file
