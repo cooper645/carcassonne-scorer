@@ -382,9 +382,8 @@
   .tower-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; color: var(--page-text); font-size: 0.95rem; }
   .tower-bar button .ico { --ico-cut: var(--btn); }
   .tower-bar button { padding: 10px 14px; }
-  .thief-nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-  .thief-nums button, .thief-nums input { width: 100%; height: 46px; padding: 0; text-align: center; font-size: 1.2rem; font-weight: 600; background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 8px; }
-  .thief-nums input { font-size: 1rem; }
+  .thief-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .thief-nums button { width: 100%; height: 46px; padding: 0; text-align: center; font-size: 1.2rem; font-weight: 600; background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 8px; }
   .thief-nums .on { border-color: var(--accent); background: var(--sel); }
   .thief-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
   .thief-row .who { flex: 1; min-width: 110px; display: flex; align-items: center; gap: 7px; font-weight: 600; }
@@ -626,9 +625,7 @@
           <button class="secondary sm-x" onclick="closeThief()" aria-label="Close">✕</button>
         </div>
         <div class="sm-sec-title">Number on the thief symbol</div>
-        <div id="thiefNums" class="thief-nums sm-sec">
-          <input id="thiefOther" type="number" inputmode="numeric" min="1" max="99" placeholder="Other" aria-label="Other number" oninput="setThief(this.value, true)">
-        </div>
+        <div id="thiefNums" class="thief-nums sm-sec"></div>
         <div id="thiefBody"></div>
       </div>
     </div>
@@ -2601,25 +2598,20 @@
     render();
   }
 
+  const THIEF_NUMS = [2, 3, 4, 5, 6, 7]; // the only numbers on the 2025 thief tiles
   let thief = { n: 0, pieces: {} };
 
   function openThief() {
     if (state.finalScoring) return;
     thief = { n: 0, pieces: {} };
-    $('thiefNums').querySelectorAll('button').forEach(b => b.remove());
-    $('thiefOther').insertAdjacentHTML('beforebegin', [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button data-n="' + n + '" onclick="setThief(' + n + ')">' + n + '</button>').join(''));
-    $('thiefOther').value = '';
+    $('thiefNums').innerHTML = THIEF_NUMS.map(n => '<button data-n="' + n + '" onclick="setThief(' + n + ')">' + n + '</button>').join('');
     $('thiefModal').classList.remove('hidden');
     renderThief();
   }
 
   function closeThief() { $('thiefModal').classList.add('hidden'); }
 
-  function setThief(v, typed) {
-    thief.n = Math.min(99, Math.max(0, parseInt(v, 10) || 0));
-    if (!typed) $('thiefOther').value = '';
-    renderThief();
-  }
+  function setThief(n) { thief.n = n; renderThief(); }
 
   function setThiefPiece(pid, piece) { thief.pieces[pid] = piece; renderThief(); }
   function thiefEach() { return thief.n + (state.stolenTile || 0); }
@@ -2632,9 +2624,7 @@
   }
 
   function renderThief() {
-    const typed = $('thiefOther').value !== '';
-    $('thiefNums').querySelectorAll('button').forEach(b => b.classList.toggle('on', !typed && Number(b.dataset.n) === thief.n));
-    $('thiefOther').classList.toggle('on', typed);
+    $('thiefNums').querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === thief.n));
     const scoring = state.players.filter(p => p.watch > 0);
     const old = state.stolenTile;
     $('thiefSub').textContent = (scoring.length ? 'Watchmen score' : 'No watchmen: the tile is stolen') + (old ? '. Stolen tile: ' + old : '');
@@ -2744,7 +2734,7 @@
   /* ---------- Updates (self-hosted copies) ---------- */
 
   // Must match the release tag, without the v. The Docker workflow checks this.
-  const APP_VERSION = '2.3.2';
+  const APP_VERSION = '2.3.3';
   const RELEASES_API = 'https://api.github.com/repos/cooper645/carcassonne-scorer/releases/latest';
   const CHECK_EVERY = 24 * 60 * 60 * 1000;
   // The live site updates itself, so only copies hosted elsewhere need to look.
