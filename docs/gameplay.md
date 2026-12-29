@@ -39,7 +39,7 @@
 - **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
 - **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
-- **Watchmen (Towers & Thieves):** count each player's watchmen, then tap **Thief tile drawn** and pick the number. The app scores everyone at once, keeps track of the stolen tile and pays the 2 points when a watchman is replaced.
+- **Watchmen (Towers & Thieves):** count each player's watchmen, then tap **Thief tile drawn** and pick the number (2 to 7). The app scores everyone at once, keeps track of the stolen tile and pays the 2 points when a watchman is replaced.
 - **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses, then announces the winner once you've added the last points.
 - **Play again:** start a new game with the same players, colours and expansions.
 - Undo (up to 40 steps, kept even if you refresh or close the app), a collapsible game log (collapsed by default to save screen space), and automatic saving in your browser.
