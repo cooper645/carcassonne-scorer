@@ -14,7 +14,7 @@
 3. **Tap a player's card** to open their score popup. Key in the points on the keypad, tap where they came from (City, Road and so on), then tap **Add**. Use **−** beside the points for deductions, or the **Helper** button, which opens its own popup, to work a value out. With Mage or Witch selected in the helper, **Use this value** keeps the breakdown: the base points go to City or Road and the Mage/Witch change goes to its own source (a Witch reduction is negative).
 4. Adjust Cloth, Barrels, Wheat and Gold with the − / + buttons on the popup's second tab as they are collected. The popup stays open so you can change several things at once.
 5. **Towers & Thieves only:** tap **+** beside **Watchmen on towers** (second tab of the player's popup) when a watchman is placed. When a thief tile turns up, tap **Thief tile drawn** above the player cards. With The Messengers, **Auto** picks each player's best piece, or you can choose.
-6. Use **Place Robber** on the second tab of the player's popup to attach a robber to an opponent. A second popup asks who to rob, and you tap their name. Use **Recall** if you place one in error. The popup also warns you if someone's Robber is on that player.
+6. **The Robbers only:** when a tile with a bag turns up, tap **Robber tile drawn** above the player cards. One page shows whose Robber is in supply and who the others are robbing. Tap who each Robber should be on, or **Supply** to take one back, then save. With two players it's already filled in, so you only need to confirm. A player's score popup also warns you if someone's Robber is on them.
 7. At the end of the game, open the **⋯** menu and tap **Final Scoring**. The confirmation lists the bonuses that will be added.
 8. Enter any remaining end-game points (fields, unfinished features), then tap **All points added: show the winner**. Adding more points afterwards reopens the scoring.
 9. **Messengers only:** when a score stops a piece on a free dark space, tap **Yes** if it is that player's turn. In the tile popup, pick the tile drawn (or **Take 2 points instead**) and which piece moves. Close it with ✕ to do it later using **Resolve tile** on the banner.
@@ -38,7 +38,7 @@
 - **Update notice:** self-hosted copies tell you when a new version is out.
 - **Works offline:** after one visit over https, the app opens without a connection.
 - **Score queue:** score several features in one turn (for example City 8 and Road 2), then apply them together as one score while each feature is still credited to its own source. It matters for Robbers (they steal half of the whole turn) and for Messengers (one piece moves by the total).
-- **Robbers:** attach to an opponent through a popup and steal half of their next score (rounded up), whichever piece they move.
+- **Robbers:** place, move or take back everyone's Robber on one page. Each steals half of their opponent's next score (rounded up), whichever piece moves.
 - **Watchmen (Towers & Thieves):** count each player's watchmen, then tap **Thief tile drawn** and pick the number (2 to 7). The app scores everyone at once, keeps track of the stolen tile and pays the 2 points when a watchman is replaced.
 - **Final Scoring:** combines tracks _(Meeple & Messenger)_, adds goods and gold bonuses, then announces the winner once you've added the last points.
 - **Play again:** start a new game with the same players, colours and expansions.
@@ -64,7 +64,7 @@
 | The Ferries | No scoring, nothing tracked |
 | The Gold Mines | 🪙Gold bar counter, added at Final Scoring |
 | Magician & Witch | Mage (+1 per tile) and Witch (halves, rounded up) options in the Score helper for cities and roads, plus a manual +/- source |
-| The Robbers | 🦹Robber placement through a popup, stealing half of the robbed player's next score |
+| The Robbers | 🦹Robber tile popup for placing and moving Robbers, stealing half of the robbed player's next score |
 | The Crop Circles | No scoring, nothing tracked |
 
 ### Sold separately
